@@ -3,6 +3,7 @@
 | run | n | EM | F1 | Rec. | Uns.↓ | turns | lucky/correct |
 |---|---|---|---|---|---|---|---|
 | baselines/hotpotqa_test_bm25_subquery_smoke | 3 | 0.333 | 0.467 | 0.500 | 0.000 | 1.00 | 0.000 |
+| baselines/hotpotqa_test_e5_subquery_smoke | 3 | 0.667 | 0.667 | 1.000 | 0.000 | 2.33 | 0.000 |
 
 ## Retrieval-only (raw question as query)
 
