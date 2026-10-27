@@ -1,0 +1,94 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\usepackage{multirow}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+
+\title{Earned, Not Lucky: Evidence-, History-, and Attention-Aware Retrieval for Frozen Search Agents \\ \large Project Milestone 1 --- CS 646, Fall 2026}
+
+\author{Srishti Singh, Srijan Kumar Dubey, Tanush Mohindra, Vaibhav Kumar, Yuan-Jhe Yin}
+\affiliation{\institution{University of Massachusetts Amherst}\country{USA}}
+
+\begin{document}
+\maketitle
+
+\section{Problem statement and research questions}
+A search agent answers a question $Q$ over turns. At turn $t$ it writes reasoning $r_t$ and a sub-query $q_t$, a retriever returns $k{=}3$ passages $D_t$, and after $n$ turns it emits an answer $A$, giving a trajectory $\tau=(r_1,q_1,D_1,\dots,r_n,q_n,D_n,A)$. We study a retriever $\mathcal{R}^*$ for a \emph{frozen} agent (its weights never change) that uses three signals the trajectory already contains. With gold supporting passages $E^{\mathrm{gold}}$,
+\[
+\mathrm{faithful}(\tau)\iff \mathrm{EM}(A,A^{\mathrm{gold}})=1 \wedge \mathrm{overlap}(D_{1..n},E^{\mathrm{gold}})\ge\delta,
+\]
+and at inference $D_t=\mathcal{R}^*(q_t\oplus\phi(s_t))$, where $\phi$ keeps the few history tokens of $s_t=(r_{1..t},q_{1..t-1},D_{1..t-1})$ most attended by $q_t$'s tokens while the agent writes them, and already-read passages $M_t$ are penalised. A third signal $a_t(d)$ is the agent's attention from its next-step tokens to each $d\in D_t$: a free per-passage usefulness score.
+
+\textbf{RQ1 (evidence).} Does training only on faithful trajectories, with passages from \emph{lucky} ones (EM$=$1, no evidence overlap) as hard negatives, beat correctness-filtered training at matched data size?
+\textbf{RQ2 (history).} Does attention-selected history $\phi(s_t)$ plus the $M_t$ penalty improve retrieval \emph{without training}?
+\textbf{RQ3 (attention as supervision).} Is $a_t$ a usable relevance label that can replace a critic~\cite{alam2026criticr} or browse signals~\cite{zhou2026lrat}?
+\textbf{RQ4 (policy shift).} Do gains survive when the retriever trained on agent $A$'s trajectories is deployed under agent $B$?
+Phase~1 (this course) tests RQ1--RQ3 at small scale; RQ4 is run as a pilot with released sibling checkpoints of the same agent family.
+
+\section{Motivation and related work}
+\textbf{Correct answers are not always earned.} Retrievers for frozen agents are trained on trajectories kept by answer correctness or an LLM verdict~\cite{alam2026criticr,chen2026iter,liu2026agenticr,zhou2026lrat}; none checks that gold evidence was retrieved, although for a Qwen2.5-7B agent 42\% of correct HotpotQA and 47\% of correct MuSiQue answers have no gold-evidence overlap~\cite{wang2026pathrouter}. Search-R1~\cite{jin2025searchr1} trains the agent over a fixed retriever and PathRouter~\cite{wang2026pathrouter} reweights RL rewards by evidence overlap; we instead move the evidence check into the \emph{retriever's} training data.
+\textbf{History is concatenated, never selected.} Agentic-R~\cite{liu2026agenticr} prepends the question ($Q\,[\mathrm{SEP}]\,q_t$), AgentIR~\cite{chen2026agentir} embeds $r_t{+}q_t$, ITER~\cite{chen2026iter} adds past sub-queries, and all three report that history helps only when the retriever is fine-tuned on it; HAConvDR~\cite{mo2024haconvdr} keeps a conversational turn only if it improves retrieval. DRAGIN~\cite{su2024dragin} and Zhao and Huang~\cite{zhao2026attention} show that a model's attention already selects the tokens that matter, but only for single-pass RAG or human turns. We bring training-free, attention-based selection to self-generated agent history.
+\textbf{Supervision needs a judge.} Critic-R uses a 72B critic and LRAT an LLM filter; Critic-R's ablation shows the agent's post-read reasoning carries most of the signal (removing it costs 1.8--3.0 EM). FiD-KD~\cite{izacard2021distilling} and REPLUG~\cite{shi2024replug} distil reader signals into single-turn retrievers. The attention the agent pays while writing that reasoning is the same signal, free, and we extend the distillation idea to multi-turn agents. EKA~\cite{wang2025eka} (retrieve before planning) is kept as an ablation.
+
+\section{Proposed approach}
+\textbf{Components.} (i) A frozen Search-R1 agent (Qwen2.5-3B-Instruct, PPO, v0.3) run with the released prompt and \texttt{<search>}/\texttt{<information>} protocol; every turn is logged. (ii) Frozen retrievers: BM25 and E5-base-v2 plus the released Agentic-R\_e5 and Critic-Embed checkpoints as reference rows. (iii) A \emph{teacher-forced attention pass}: one forward pass per logged trajectory with hooks that sum attention (a) from the next-step tokens after each \texttt{<information>} block to each passage span, giving $a_t(d)$, and (b) from $q_t$'s tokens to the history tokens, giving $\phi(s_t)$; position bias is removed by subtracting a per-slot mean. (iv) The only trained object: a zero-initialised rank-16 residual adapter $q'=\mathrm{norm}(q+B A q)$ on cached E5 query embeddings ($\approx$25K parameters, minutes on CPU), trained with InfoNCE under five label conditions, size-matched: C1 correctness-only, C1$'$ all trajectories~\cite{zhou2026lrat}, C2 faithful-only, C3 faithful $+$ lucky negatives, C4 attention labels ($a_t$ as soft relevance). (v) A replay harness that re-embeds the query under the Table~1(c) input conditions on logged trajectories and reports retrieval metrics only; the oracle keeps a history item only if appending it raises gold recall~\cite{mo2024haconvdr}.
+
+\textbf{Original contribution.} Three things are new: the evidence-overlap filter (faithful vs.\ lucky) as retriever supervision, attention-selected history with a read-passage penalty at zero training cost, and decoder attention as a relevance label for a multi-turn agent. Everything else---agent, retrievers, corpus construction, EM/F1---is reused from public releases. No agent, critic, or large retriever is trained in this project.
+
+\textbf{Design choices and risks.} Rank-16 adapters on cached embeddings keep every condition comparable and cheap, at the cost of not testing full fine-tuning (Phase~2). API agents are excluded because attention is not exposed. If E1 shows fewer than 5\% lucky trajectories or an attention AUC near 0.5, we pivot to the released critic labels of~\cite{alam2026criticr} for C4.
+
+\section{Baselines and implementation progress}
+\textbf{Baselines.} Table~\ref{tab:plan}(a) lists the frozen retrievers: BM25 and E5-base-v2 are the agent's native setting; Agentic-R\_e5~\cite{liu2026agenticr} and Critic-Embed~\cite{alam2026criticr} are the two released agent-specific retrievers closest to our question and are run as released (no training). Label baselines C1/C1$'$ follow correctness filtering and LRAT's ``all trajectories'' finding; input baselines follow Agentic-R and AgentIR.
+
+\textbf{What is built (all code public in our repository).} We audited and pinned 13 upstream repositories (Search-R1, Graph-R1, Critic-R, ITER, AgentIR, Agentic-R, LRAT, EKA, DRAGIN, HAConvDR, BrowseComp-Plus, FiD, FlashRAG). All of them require vLLM, faiss-gpu or flash-attention and run only on NVIDIA GPUs, so we re-implemented the parts we need as a single package that runs unchanged on Apple-silicon laptops (MPS) and CUDA: (1) corpus construction in the Graph-R1 setting~\cite{luo2026graphr1}; (2) BM25 (bm25s~\cite{bm25s}) and exact dense search with a registry of released encoders (E5, Agentic-R\_e5, Critic-Embed, LRAT, ITER, AgentIR) that reproduces each model's own query format; (3) a Search-R1-compatible \texttt{/retrieve} server so the upstream inference drivers can be pointed at our corpus; (4) a frozen-agent rollout loop with per-turn trajectory logging, history modes and read-passage exclusion; (5) EM/F1, gold recall per turn and trajectory, correct-but-unsupported rate, faithful/lucky labelling and paired bootstrap. For Critic-Embed we follow the authors' inference server (mean pooling followed by stella's dense projection), which differs from their training script (last-token pooling); we document this discrepancy.
+
+\textbf{Results so far.} Table~\ref{tab:results} reports our own runs. Retrieval-only rows use the raw question as the query and need no agent; they establish the difficulty of the corpus (every question's distractors are in the index). The agent rows are a functional pilot on this laptop (greedy decoding, $k{=}3$, at most four searches); the full 500-question runs are queued for the shared GPU.
+
+\begin{table}[t]
+\caption{Phase 1 corpus (seed 0) and our first measurements. Rec@$k$: gold-passage recall when the raw question is the query. Agent rows: frozen Search-R1 3B-it (PPO v0.3).}
+\label{tab:results}
+\small
+\begin{tabular}{llrrrr}
+\toprule
+\multicolumn{6}{l}{\textit{Corpus:} HotpotQA 1,500/500 q, 10 cand.\ paras/q; MuSiQue 1,500/500 q, 20 paras/q; union 44,666 passages}\\
+\midrule
+Retriever & Dataset & Rec@1 & Rec@3 & Rec@5 & Rec@10 \\
+\midrule
+BM25 & HotpotQA & 0.385 & 0.615 & 0.699 & 0.801 \\
+BM25 & MuSiQue  & 0.228 & 0.351 & 0.404 & 0.474 \\
+E5-base-v2 & HotpotQA & E5H1 & E5H3 & E5H5 & E5H10 \\
+E5-base-v2 & MuSiQue  & E5M1 & E5M3 & E5M5 & E5M10 \\
+\midrule
+\multicolumn{6}{l}{\textit{Agent pilot (HotpotQA test, BM25, $n$=3, laptop, 94 s/q):} EM 0.33, F1 0.47, Rec.\ 0.50, Uns.\ 0.00, 1.0 searches/q}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Reproducibility.} Python 3.11, PyTorch 2.11, Transformers 4.x; agent in bf16 (6.2\,GB), greedy, \texttt{max\_new\_tokens}=512, $\le$4 search turns, $k{=}3$; BM25 $k_1{=}0.9$, $b{=}0.4$; E5 max length 256, mean pooling, cosine; corpus seed 0. Commands and pinned submodule commits are in the repository README.
+
+\section{Benchmarks and experimental plan}
+\textbf{Data.} HotpotQA~\cite{yang2018hotpotqa} (distractor setting, HF \texttt{hotpotqa/hotpot\_qa}) and MuSiQue~\cite{trivedi2022musique} (answerable subset, HF \texttt{dgslibisey/MuSiQue}). Following the Graph-R1 setting used by PathRouter and EKA, we sample 1,500 train and 500 test questions per dataset (test from the official dev splits) and index the union of all candidate paragraphs of the sampled questions: 19,338 (HotpotQA) and 25,384 (MuSiQue) unique passages, 44,666 in the union. Gold passages are native to the corpus, so gold-evidence recall needs no mapping. Phase~2 moves to wiki-18 (21M passages) with 2Wiki, NQ, PopQA, Bamboogle and BrowseComp-Plus~\cite{chen2026bcp}; the released LRAT, ITER and AgentIR checkpoints are already wired into our encoder registry for that step.
+
+\textbf{Metrics.} EM and F1 (Search-R1 normalisation); gold-evidence recall per turn and per trajectory; correct-but-unsupported rate (EM$=$1 and no gold passage retrieved); number of searches. For RQ3, AUC of position-debiased $a_t$ against gold membership with a shuffled-attention control. Paired bootstrap over questions; three seeds per adapter.
+
+\textbf{Experiments.} E1 (go/no-go): roll out the agent on the 3,000 training questions, label faithful/lucky/wrong, run the attention pass, report lucky share and attention AUC. E2: adapters under C1--C4 at matched data size (Table~1b). E3: input conditions replayed on logged test trajectories with the same frozen retriever, including a shuffled-attention control and the oracle (Table~1c). E4: live rollouts for the 2--3 best settings against the released retrievers (Table~1a). RQ4 pilot: the A-trained adapter and the released retrievers deployed under sibling Search-R1 checkpoints (3B-it GRPO, 3B base PPO; 7B on GPU). All conditions share one agent, prompt, corpus, $k$ and turn limit; only the retriever's labels or input change, so comparisons are fair by construction. Budget: about 3K agent runs for labels and 1K-question live runs per setting, 15--25 GPU-hours on one 16--24\,GB GPU; laptop pilots at 100 questions.
+
+\section{Team collaboration plan}
+\begin{itemize}
+\item \textbf{Srishti Singh} --- infrastructure and data (done), E4 live rollouts, GPU scheduling, repository upkeep.
+\item \textbf{Srijan Kumar Dubey} --- E1 attention pass and analysis (hooks, position debiasing, AUC); RQ3 write-up.
+\item \textbf{Tanush Mohindra} --- E2 adapter: label conditions C1--C4, training, three-seed evaluation; RQ1 write-up.
+\item \textbf{Vaibhav Kumar} --- E3 history replay: input conditions, oracle, shuffled control; RQ2 write-up.
+\item \textbf{Yuan-Jhe Yin} --- evaluation and statistics (bootstrap, tables), RQ4 pilot with sibling checkpoints, final report integration.
+\end{itemize}
+Each experiment has a script under \texttt{scripts/experiments/} whose outputs land in \texttt{results/} as metrics JSON and a shared summary table, so members can run pieces independently on laptops and merge on the GPU box.
+
+\section{Current progress and next steps}
+\textbf{Done:} proposal-scale datasets and corpus; four frozen retrievers running on laptop and GPU; agent rollout and attention/adapter/replay code paths; BM25 (and E5) retrieval rows; a working agent pilot.
+\textbf{In progress:} 100-question agent pilot with E5, Agentic-R and Critic-Embed; E1 on training questions.
+\textbf{Next (by Nov 6):} go/no-go decision from E1; \textbf{by Nov 13:} Tables~1(b),(c); \textbf{by Nov 20:} Table~1(a) and RQ4 pilot; then analysis and final report.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+\end{document}

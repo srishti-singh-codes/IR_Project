@@ -55,15 +55,38 @@ def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5
             agent: str = "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3", limit: int = 0,
             history_mode: str = "subquery", exclude_read: bool = False, topk: int = 3, max_turns: int = 4,
             max_new_tokens: int = 512, temperature: float = 0.0, seed: int = 0, tag: str = "",
-            server_url: str = "", dtype: str = "auto"):
-    """Run the frozen Search-R1 agent over a split and log trajectories to results/."""
+            server_url: str = "", dtype: str = "auto", adapter: str = ""):
+    """Run the frozen Search-R1 agent over a split and log trajectories to results/.
+
+    --adapter <path.pt> applies a trained rank-16 residual adapter (adapter/train.py) to the dense query embeddings.
+    history-mode attention / attention_penalty at live time (attention computed during generation) is E4 work in
+    progress; use history/replay.py for the offline (E3) version.
+    """
     from .agent.searchr1 import Retriever, SearchR1Agent, run_dataset
     from .retrieval.server import build_retriever
+    if history_mode in ("attention", "attention_penalty", "oracle"):
+        raise typer.BadParameter(f"live history-mode '{history_mode}' is not implemented yet; see history/replay.py (E3)")
     exs = [json.loads(l) for l in open(DATA / dataset / f"{split}.jsonl")]
     if limit:
         exs = exs[:limit]
-    ret = Retriever(url=server_url, topk=topk) if server_url else \
-        Retriever(index=build_retriever(retriever, DATA / corpus / "corpus.jsonl", INDEX / corpus), topk=topk)
+    if server_url:
+        ret = Retriever(url=server_url, topk=topk)
+    else:
+        idx = build_retriever(retriever, DATA / corpus / "corpus.jsonl", INDEX / corpus)
+        if adapter:
+            import torch
+            from .adapter.model import ResidualAdapter
+            ad = ResidualAdapter.load(adapter) if hasattr(ResidualAdapter, "load") else None
+            if ad is None:
+                ad = ResidualAdapter(idx.emb.shape[1]); ad.load_state_dict(torch.load(adapter, map_location="cpu"))
+            ad.eval()
+            _enc = idx.encoder.encode_queries
+            def _adapted(texts):
+                with torch.no_grad():
+                    return ad(torch.from_numpy(_enc(texts))).numpy()
+            idx.encoder.encode_queries = _adapted
+            tag = (tag + "_" if tag else "") + "adapter-" + Path(adapter).stem
+        ret = Retriever(index=idx, topk=topk)
     ag = SearchR1Agent(agent, dtype=dtype, max_new_tokens=max_new_tokens, max_turns=max_turns,
                        temperature=temperature, seed=seed)
     name = f"{dataset}_{split}_{retriever}_{history_mode}{'_norepeat' if exclude_read else ''}{('_' + tag) if tag else ''}"

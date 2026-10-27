@@ -1,0 +1,27 @@
+# Every released checkpoint we reuse (no training of agents or large retrievers anywhere in the project).
+# `er download-models --all` fetches the Phase 1 set; Phase 2 ids are downloaded lazily on first use.
+
+agents:                       # frozen Search-R1 policies (Jin et al.); all Qwen2.5, trained on NQ+HotpotQA
+  A:  PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3     # Phase 1 agent (instruct, PPO)
+  B1: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-grpo-v0.3    # RQ4: same base, different RL algo
+  B2: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-em-ppo-v0.3        # RQ4: base (non-instruct) model
+  B3: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-ppo-v0.3        # RQ4 / Phase 2: 7B (CUDA, ~15 GB bf16)
+  B4: liuwenhan/triviaqa_hotpotqa_train-search-r1-ppo-qwen2.5-7b-em-iter1 # Agentic-R's co-trained agent (policy shift the other way)
+
+retrievers:                   # keys = earned_retrieval.retrieval.encoders.REGISTRY
+  bm25:          {phase: 1, note: bm25s k1=0.9 b=0.4}
+  e5:            {id: intfloat/e5-base-v2,                 phase: 1, dim: 768}
+  agentic-r:     {id: liuwenhan/Agentic-R_e5,              phase: 1, dim: 768,  paper: "[7]"}
+  critic-embed:  {id: zarif98sjs/Critic-Embed,             phase: 1, dim: 768,  paper: "[1]", note: "stella-400M + base 2_Dense_768"}
+  lrat-e5:       {id: Yuqi-Zhou/LRAT-multilingual-e5-large, phase: 2, dim: 1024, paper: "[14]"}
+  lrat-qwen3:    {id: Yuqi-Zhou/LRAT-Qwen3-Embedding-0.6B, phase: 2, dim: 1024, paper: "[14]"}
+  iter-0.6b:     {id: ielabgroup/ITER-Qwen3-Embedding-0.6B, phase: 2, dim: 1024, paper: "[2]"}
+  iter-4b:       {id: ielabgroup/ITER-Qwen3-Embedding-4B,   phase: 2, dim: 2560, paper: "[2]", note: CUDA}
+  agentir:       {id: Tevatron/AgentIR-4B,                 phase: 2, dim: 2560, paper: "[4]", note: "fp16 fits 16 GB Mac"}
+
+datasets:
+  phase1: [hotpotqa, musique]                                  # Graph-R1 setting, built by `er build-data`
+  phase2: [2wikimultihopqa, nq, popqa, bamboogle]              # RUC-NLPIR/FlashRAG_datasets + wiki-18 (21M)
+  phase2_deep_research: [browsecomp-plus]                      # Tevatron/browsecomp-plus (+ corpus)
+  trajectories_released:                                       # agent trajectories we can reuse without rollouts
+    - Yuqi-Zhou/LRAT-Train          # 26K Tongyi-DeepResearch trajectories, 91K pairs (InfoSeek seeds)

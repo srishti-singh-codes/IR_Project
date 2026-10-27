@@ -20,7 +20,8 @@ own device-agnostic code and keep the originals pinned as submodules for referen
 | `docs/DATA.md` | Dataset construction (Graph-R1 setting), formats, statistics |
 | `third_party/` | 13 upstream repos as git submodules (pinned commits) |
 | `src/earned_retrieval/` | Our package (`er` CLI): data, retrieval, agent rollouts, metrics, + RQ modules |
-| `scripts/` | `setup_env.sh`, `run_baselines.sh`, `collect_results.py` |
+| `scripts/` | `setup_env.sh`, `run_baselines.sh`, `collect_results.py`, `experiments/{e1..e4,rq4,phase2}` |
+| `report/milestone1/` | Milestone 1 report source + PDF |
 | `configs/phase1.yaml` | Phase 1 settings from the proposal |
 | `data/` | `processed/<dataset>/{corpus.jsonl,train.jsonl,test.jsonl,*.parquet}`, `indexes/` (git-ignored) |
 | `results/baselines/`, `results/ours/` | Trajectory logs (ignored) + `*.metrics.json` and `summary.md` (tracked) |
@@ -49,9 +50,13 @@ upstream Search-R1 / Critic-R / Agentic-R inference drivers can be pointed at ou
 | `retrieval/` | BM25, E5-base-v2, Agentic-R, Critic-Embed, (AgentIR) — Table 1(a) | done |
 | `agent/searchr1.py` | frozen Search-R1 rollouts with trajectory logging, history modes, M_t exclusion | done |
 | `eval/metrics.py` | EM, F1, gold recall, unsupported rate, faithful/lucky labels, paired bootstrap | done |
-| `attention/` | E1: teacher-forced attention pass → a_t(d), φ(s_t) | planned |
-| `adapter/` | E2: rank-16 residual adapter, label conditions C1–C4 — Table 1(b) | planned |
-| `history/` | E3: input conditions replayed on logged traces — Table 1(c) | planned |
+| `attention/` | E1: teacher-forced attention pass → a_t(d), φ(s_t); AUC / lucky-share analysis | done (tested on pilot) |
+| `adapter/` | E2: rank-16 residual adapter, label conditions C1, C1′, C2, C3, C4 — Table 1(b) | done (tested on pilot) |
+| `history/` | E3: input conditions replayed on logged traces, oracle, shuffled control — Table 1(c) | done (tested on pilot) |
+| `scripts/experiments/` | E1–E4 + RQ4 + Phase 2 data runners (`LIMIT=n` for pilots) | done |
+| `report/milestone1/` | Milestone 1 report (ACM sigconf, `tectonic main.tex`) | done |
+
+Full experiment plan with commands: [docs/EXPERIMENT_PLAN.md](docs/EXPERIMENT_PLAN.md). Checkpoints reused: [configs/checkpoints.yaml](configs/checkpoints.yaml).
 
 ## Compute notes
 

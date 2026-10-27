@@ -40,6 +40,22 @@ REGISTRY: dict[str, EncoderSpec] = {
     "critic-embed": EncoderSpec("zarif98sjs/Critic-Embed", "mean",
                                 "Instruct: Given a query, retrieve relevant passages that answer the query.\nQuery: ",
                                 "", 256, trust_remote_code=True, projection="NovaSearch/stella_en_400M_v5:2_Dense_768"),
+    # ---- released agent-trajectory retrievers (Phase 2 reference rows; no training needed) ----
+    # LRAT [14]: e5 variant uses mean pooling, Qwen3 variant uses last-token ("eos"); prefix from LRAT/searcher.
+    "lrat-e5": EncoderSpec("Yuqi-Zhou/LRAT-multilingual-e5-large", "mean",
+                           "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+                           "", 512),
+    "lrat-qwen3": EncoderSpec("Yuqi-Zhou/LRAT-Qwen3-Embedding-0.6B", "last",
+                              "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+                              "", 512),
+    # ITER [2]: Qwen3-Embedding fine-tunes, last-token pooling; its i7 history-conditioned query is built by
+    # history/replay.py (ITER/src/memory_utils.py is the reference format).
+    "iter-0.6b": EncoderSpec("ielabgroup/ITER-Qwen3-Embedding-0.6B", "last",
+                             "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+                             "", 2048),
+    "iter-4b": EncoderSpec("ielabgroup/ITER-Qwen3-Embedding-4B", "last",
+                           "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+                           "", 2048),
     "agentir": EncoderSpec(
         "Tevatron/AgentIR-4B", "last",
         "Instruct: Given a user's reasoning followed by a web search query, retrieve relevant passages that "

@@ -50,12 +50,16 @@ class Trajectory:
 
 
 class StopOnSequence(transformers.StoppingCriteria):
-    def __init__(self, seqs, tok):
-        self.targets = [tok.encode(s, add_special_tokens=False) for s in seqs]
+    """String-level stop: decode the last few generated tokens and stop once '</search>' appears.
+    (Token-id matching, as in Search-R1/infer.py, misses merged tokens such as '>\n\n' and lets the agent run on.)"""
+
+    def __init__(self, seqs, tok, window: int = 8):
+        self.tok, self.window = tok, window
+        self.strings = sorted({s.strip() for s in seqs})
 
     def __call__(self, input_ids, scores, **kw):
-        tail = input_ids[0].tolist()
-        return any(tail[-len(t):] == t for t in self.targets if len(tail) >= len(t))
+        tail = self.tok.decode(input_ids[0, -self.window:], skip_special_tokens=False)
+        return any(s in tail for s in self.strings)
 
 
 def _last(pattern, text):

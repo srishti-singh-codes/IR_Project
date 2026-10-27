@@ -1,8 +1,7 @@
-"""RQ3 / E1 — attention signals from one teacher-forced pass over a logged trajectory (TODO, Phase 1 E1).
+"""RQ3 / E1 — attention signals from one teacher-forced pass over a logged trajectory.
 
-Plan: re-tokenise `raw` from a trajectory record with the frozen agent, run a single forward pass with
-`attn_implementation="eager"` and `output_attentions=True` (works on CUDA/MPS/CPU), and reduce attention from
-(a) the next-step tokens after each <information> block to each passage span  -> a_t(d), the per-passage usefulness
-(b) the sub-query tokens q_t to the history span s_t                           -> phi(s_t) token selection (RQ2)
-Position bias is removed by subtracting the per-slot mean over the corpus of trajectories.
+* spans.py           : char -> token spans of question, r_t, q_t, D_t (per doc), next-step tokens, history s_t
+* teacher_forced.py  : forward pass with eager attention + per-layer hooks -> a_t(d) (per-passage usefulness)
+                       and phi_t (sub-query -> history token attention)
+* analysis.py        : E1 go/no-go: position-debiased AUC of a_t vs gold membership, shuffled control, lucky share
 """
