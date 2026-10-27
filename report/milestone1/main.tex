@@ -39,20 +39,19 @@ Phase~1 (this course) tests RQ1--RQ3 at small scale; RQ4 is run as a pilot with 
 \textbf{Design choices and risks.} Rank-16 adapters on cached embeddings keep every condition comparable and cheap, at the cost of not testing full fine-tuning (Phase~2). API agents are excluded because attention is not exposed. If E1 shows fewer than 5\% lucky trajectories or an attention AUC near 0.5, we pivot to the released critic labels of~\cite{alam2026criticr} for C4.
 
 \section{Baselines and implementation progress}
-\textbf{Baselines.} Table~\ref{tab:plan}(a) lists the frozen retrievers: BM25 and E5-base-v2 are the agent's native setting; Agentic-R\_e5~\cite{liu2026agenticr} and Critic-Embed~\cite{alam2026criticr} are the two released agent-specific retrievers closest to our question and are run as released (no training). Label baselines C1/C1$'$ follow correctness filtering and LRAT's ``all trajectories'' finding; input baselines follow Agentic-R and AgentIR.
+\textbf{Baselines.} Table~1(a) of the proposal lists the frozen retrievers: BM25 and E5-base-v2 are the agent's native setting; Agentic-R\_e5~\cite{liu2026agenticr} and Critic-Embed~\cite{alam2026criticr} are the two released agent-specific retrievers closest to our question and are run as released (no training). Label baselines C1/C1$'$ follow correctness filtering and LRAT's ``all trajectories'' finding; input baselines follow Agentic-R and AgentIR.
 
 \textbf{What is built (all code public in our repository).} We audited and pinned 13 upstream repositories (Search-R1, Graph-R1, Critic-R, ITER, AgentIR, Agentic-R, LRAT, EKA, DRAGIN, HAConvDR, BrowseComp-Plus, FiD, FlashRAG). All of them require vLLM, faiss-gpu or flash-attention and run only on NVIDIA GPUs, so we re-implemented the parts we need as a single package that runs unchanged on Apple-silicon laptops (MPS) and CUDA: (1) corpus construction in the Graph-R1 setting~\cite{luo2026graphr1}; (2) BM25 (bm25s~\cite{bm25s}) and exact dense search with a registry of released encoders (E5, Agentic-R\_e5, Critic-Embed, LRAT, ITER, AgentIR) that reproduces each model's own query format; (3) a Search-R1-compatible \texttt{/retrieve} server so the upstream inference drivers can be pointed at our corpus; (4) a frozen-agent rollout loop with per-turn trajectory logging, history modes and read-passage exclusion; (5) EM/F1, gold recall per turn and trajectory, correct-but-unsupported rate, faithful/lucky labelling and paired bootstrap. For Critic-Embed we follow the authors' inference server (mean pooling followed by stella's dense projection), which differs from their training script (last-token pooling); we document this discrepancy.
 
 \textbf{Results so far.} Table~\ref{tab:results} reports our own runs. Retrieval-only rows use the raw question as the query and need no agent; they establish the difficulty of the corpus (every question's distractors are in the index). The agent rows are a functional pilot on this laptop (greedy decoding, $k{=}3$, at most four searches); the full 500-question runs are queued for the shared GPU.
 
 \begin{table}[t]
-\caption{Phase 1 corpus (seed 0) and our first measurements. Rec@$k$: gold-passage recall when the raw question is the query. Agent rows: frozen Search-R1 3B-it (PPO v0.3).}
+\caption{Phase 1 corpus (seed 0: HotpotQA 1,500/500 questions, 10 candidate paragraphs each; MuSiQue 1,500/500, 20 each; union 44,666 passages) and our first measurements. Rec@$k$: gold-passage recall with the raw question as query, 500 test questions. Pilot: frozen Search-R1 3B-it (PPO v0.3), 3 HotpotQA test questions on a laptop (MPS).}
 \label{tab:results}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{llrrrr}
 \toprule
-\multicolumn{6}{l}{\textit{Corpus:} HotpotQA 1,500/500 q, 10 cand.\ paras/q; MuSiQue 1,500/500 q, 20 paras/q; union 44,666 passages}\\
-\midrule
 Retriever & Dataset & Rec@1 & Rec@3 & Rec@5 & Rec@10 \\
 \midrule
 BM25 & HotpotQA & 0.385 & 0.615 & 0.699 & 0.801 \\
@@ -60,8 +59,10 @@ BM25 & MuSiQue  & 0.228 & 0.351 & 0.404 & 0.474 \\
 E5-base-v2 & HotpotQA & 0.438 & 0.782 & 0.839 & 0.894 \\
 E5-base-v2 & MuSiQue  & 0.227 & 0.349 & 0.401 & 0.465 \\
 \midrule
-\multicolumn{6}{l}{\textit{Agent pilot, HotpotQA test, $n$=3, laptop (MPS):} BM25: EM 0.33, F1 0.47, Rec.\ 0.50, 1.0 searches/q, 94 s/q}\\
-\multicolumn{6}{l}{\hphantom{\textit{Agent pilot, HotpotQA test, $n$=3, laptop (MPS):}} E5: EM 0.67, F1 0.67, Rec.\ 1.00, Uns.\ 0.00, 2.3 searches/q, 58 s/q}\\
+Agent pilot & & EM & F1 & Rec. & searches/q \\
+\midrule
+BM25 & HotpotQA ($n$=3) & 0.33 & 0.47 & 0.50 & 1.0 \\
+E5-base-v2 & HotpotQA ($n$=3) & 0.67 & 0.67 & 1.00 & 2.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
