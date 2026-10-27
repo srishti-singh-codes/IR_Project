@@ -1,0 +1,24 @@
+# Phase 1 (course scope) configuration — proposal Section 7.
+agent:
+  model: PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3   # frozen, bf16
+  max_turns: 4
+  max_new_tokens: 512
+  temperature: 0.0          # greedy for labels/replay; use 0.7 + 3 seeds for live rollouts if sampling
+  topk: 3
+data:
+  datasets: [hotpotqa, musique]
+  n_train: 1500
+  n_test: 500
+  seed: 0
+  corpus: union             # union of candidate paragraphs of all sampled questions (~60K)
+retrievers:
+  bm25: {k1: 0.9, b: 0.4}
+  e5: intfloat/e5-base-v2
+  agentic-r: liuwenhan/Agentic-R_e5
+  critic-embed: zarif98sjs/Critic-Embed
+labels:
+  delta: 1.0                # faithful <=> EM=1 and gold recall >= delta
+adapter:
+  rank: 16
+  zero_init: true
+  seeds: [0, 1, 2]

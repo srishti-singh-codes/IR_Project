@@ -1,0 +1,39 @@
+[submodule "third_party/Search-R1"]
+	path = third_party/Search-R1
+	url = https://github.com/PeterGriffinJin/Search-R1.git
+[submodule "third_party/Graph-R1"]
+	path = third_party/Graph-R1
+	url = https://github.com/LHRLAB/Graph-R1.git
+[submodule "third_party/Critic-R"]
+	path = third_party/Critic-R
+	url = https://github.com/zarif98sjs/Critic-R.git
+[submodule "third_party/ITER"]
+	path = third_party/ITER
+	url = https://github.com/ielab/ITER.git
+[submodule "third_party/AgentIR"]
+	path = third_party/AgentIR
+	url = https://github.com/texttron/AgentIR.git
+[submodule "third_party/Agentic-R"]
+	path = third_party/Agentic-R
+	url = https://github.com/8421BCD/Agentic-R.git
+[submodule "third_party/LRAT"]
+	path = third_party/LRAT
+	url = https://github.com/Yuqi-Zhou/LRAT.git
+[submodule "third_party/EarlyKnowledgeAlignment"]
+	path = third_party/EarlyKnowledgeAlignment
+	url = https://github.com/yxzwang/EarlyKnowledgeAlignment.git
+[submodule "third_party/DRAGIN"]
+	path = third_party/DRAGIN
+	url = https://github.com/oneal2000/DRAGIN.git
+[submodule "third_party/HAConvDR"]
+	path = third_party/HAConvDR
+	url = https://github.com/fengranMark/HAConvDR.git
+[submodule "third_party/BrowseComp-Plus"]
+	path = third_party/BrowseComp-Plus
+	url = https://github.com/texttron/BrowseComp-Plus.git
+[submodule "third_party/FiD"]
+	path = third_party/FiD
+	url = https://github.com/facebookresearch/FiD.git
+[submodule "third_party/FlashRAG"]
+	path = third_party/FlashRAG
+	url = https://github.com/RUC-NLPIR/FlashRAG.git

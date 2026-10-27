@@ -1,0 +1,60 @@
+# Earned, Not Lucky: Evidence-, History-, and Attention-Aware Retrieval for Frozen Search Agents
+
+UMass Amherst CS 646 (Fall 2026) course project — Srishti Singh, Srijan Kumar Dubey, Tanush Mohindra, Vaibhav Kumar, Yuan-Jhe Yin.
+
+This repository tracks everything for the project: the research record (papers, notes), the baselines we re-run,
+our own implementation, and results. Proposal: [research/papers/IR_Project_Proposal.pdf](research/papers/IR_Project_Proposal.pdf).
+
+**All code under `src/` runs on macOS (Apple Silicon / MPS), NVIDIA CUDA, and CPU** — the device is auto-detected
+(`ER_DEVICE=cuda|mps|cpu` overrides). The upstream baseline repositories in `third_party/` are CUDA-only as
+released (vLLM / faiss-gpu / flash-attn); we reproduce their *retrievers and evaluation protocol* through our
+own device-agnostic code and keep the originals pinned as submodules for reference runs on a GPU box.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `research/papers/` | Proposal, milestone requirements, downloaded papers |
+| `research/notes/` | Reading notes, related-work table ([papers.md](research/notes/papers.md)) |
+| `docs/BASELINES.md` | Every cited repo: what it is, which Table-1 row it backs, how to run it (Mac vs CUDA) |
+| `docs/DATA.md` | Dataset construction (Graph-R1 setting), formats, statistics |
+| `third_party/` | 13 upstream repos as git submodules (pinned commits) |
+| `src/earned_retrieval/` | Our package (`er` CLI): data, retrieval, agent rollouts, metrics, + RQ modules |
+| `scripts/` | `setup_env.sh`, `run_baselines.sh`, `collect_results.py` |
+| `configs/phase1.yaml` | Phase 1 settings from the proposal |
+| `data/` | `processed/<dataset>/{corpus.jsonl,train.jsonl,test.jsonl,*.parquet}`, `indexes/` (git-ignored) |
+| `results/baselines/`, `results/ours/` | Trajectory logs (ignored) + `*.metrics.json` and `summary.md` (tracked) |
+
+## Quick start
+
+```bash
+git clone --recurse-submodules <this repo> && cd IR_Project
+bash scripts/setup_env.sh            # macOS or Linux; add --cuda on an NVIDIA box to also install vLLM
+uv run er build-data                 # HotpotQA + MuSiQue, 1500 train / 500 test each, ~60K-passage corpus
+uv run er download-models            # Search-R1 3B-it v0.3 (agent), e5-base-v2, Agentic-R_e5, Critic-Embed
+uv run er build-index --retriever bm25
+uv run er build-index --retriever e5
+uv run er rollout --dataset hotpotqa --retriever e5 --limit 20   # smoke test; drop --limit for the 500-q test set
+uv run er evaluate results/baselines/hotpotqa_test_e5_subquery.jsonl
+```
+
+`uv run er serve --retriever e5` starts a Search-R1-compatible `POST /retrieve` server on :8000, so the
+upstream Search-R1 / Critic-R / Agentic-R inference drivers can be pointed at our corpus unchanged.
+
+## Phase 1 pipeline (proposal Table 1 / Table 2)
+
+| Module | Experiment | Status |
+|---|---|---|
+| `data/build_corpus.py` | corpus + splits in the Graph-R1 setting | done |
+| `retrieval/` | BM25, E5-base-v2, Agentic-R, Critic-Embed, (AgentIR) — Table 1(a) | done |
+| `agent/searchr1.py` | frozen Search-R1 rollouts with trajectory logging, history modes, M_t exclusion | done |
+| `eval/metrics.py` | EM, F1, gold recall, unsupported rate, faithful/lucky labels, paired bootstrap | done |
+| `attention/` | E1: teacher-forced attention pass → a_t(d), φ(s_t) | planned |
+| `adapter/` | E2: rank-16 residual adapter, label conditions C1–C4 — Table 1(b) | planned |
+| `history/` | E3: input conditions replayed on logged traces — Table 1(c) | planned |
+
+## Compute notes
+
+* Search-R1 3B-it in bf16 is ~6.2 GB; it runs on a 16 GB Apple Silicon Mac (MPS) at roughly 0.5–1 min per
+  question with greedy decoding, and far faster with vLLM on CUDA (`--extra cuda`).
+* All retrievers index the 60K corpus in minutes on CPU/MPS; dense search is exact (torch matmul), no faiss-gpu.

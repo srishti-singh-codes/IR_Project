@@ -1,0 +1,51 @@
+[project]
+name = "earned-retrieval"
+version = "0.1.0"
+description = "Earned, Not Lucky: Evidence-, History-, and Attention-Aware Retrieval for Frozen Search Agents (UMass CS646 F26)"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "torch>=2.5",
+    "transformers>=4.46,<5",
+    "sentence-transformers>=3.0",
+    "accelerate>=1.0",
+    "datasets>=3.0",
+    "huggingface-hub>=0.26",
+    "bm25s[full]>=0.2.6",
+    "faiss-cpu>=1.8",
+    "numpy>=1.26,<3",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "scikit-learn>=1.5",
+    "scipy>=1.13",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "requests>=2.32",
+    "tqdm>=4.66",
+    "pyyaml>=6.0",
+    "rich>=13",
+    "typer>=0.12",
+    "matplotlib>=3.9",
+    "safetensors>=0.4",
+    "sentencepiece>=0.2",
+    "protobuf>=4",
+]
+
+[project.optional-dependencies]
+# Fast rollouts on CUDA machines only (vLLM has no macOS/MPS build).
+cuda = ["vllm>=0.6.3"]
+dev = ["pytest>=8", "ruff>=0.6", "ipykernel", "jupyter"]
+
+[project.scripts]
+er = "earned_retrieval.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/earned_retrieval"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"

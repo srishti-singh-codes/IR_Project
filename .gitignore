@@ -1,0 +1,26 @@
+# env
+.venv/
+__pycache__/
+*.pyc
+.python-version.local
+.env
+.DS_Store
+.ipynb_checkpoints/
+
+# data & models (regenerate with `er build-data` / `er download-models`)
+data/raw/
+data/processed/
+data/indexes/
+models/
+*.index
+*.npy
+*.faiss
+
+# results: keep metrics json + small summaries, ignore raw trajectories
+results/**/*.jsonl
+!results/**/README.md
+
+# logs
+logs/
+wandb/
+*.log
