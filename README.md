@@ -16,6 +16,7 @@ own device-agnostic code and keep the originals pinned as submodules for referen
 |---|---|
 | `research/papers/` | Proposal, milestone requirements, downloaded papers |
 | `research/notes/` | Reading notes, related-work table ([papers.md](research/notes/papers.md)) |
+| `docs/GUIDE.md` | **Start here**: what was built, how to read every codebase and module |
 | `docs/BASELINES.md` | Every cited repo: what it is, which Table-1 row it backs, how to run it (Mac vs CUDA) |
 | `docs/DATA.md` | Dataset construction (Graph-R1 setting), formats, statistics |
 | `third_party/` | 13 upstream repos as git submodules (pinned commits) |
