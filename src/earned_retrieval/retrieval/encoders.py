@@ -28,13 +28,17 @@ class EncoderSpec:
     normalize: bool = True
     trust_remote_code: bool = False
     sentence_transformer_prompt: str | None = None   # for stella-style prompt_name models
+    projection: str | None = None                    # "<hf_repo>:<subdir>" holding a sentence-transformers Dense layer
 
 
 REGISTRY: dict[str, EncoderSpec] = {
     "e5": EncoderSpec("intfloat/e5-base-v2", "mean", "query: ", "passage: ", 256),
     "agentic-r": EncoderSpec("liuwenhan/Agentic-R_e5", "mean", "query: ", "passage: ", 256),
-    "critic-embed": EncoderSpec("zarif98sjs/Critic-Embed", "st", "", "", 512, trust_remote_code=True,
-                                sentence_transformer_prompt="s2p_query"),
+    # Follows Critic-R's inference server (search-r1/search/retrieval_server__stella400M.py): "Instruct: ...\nQuery: "
+    # prefix, masked mean pooling, then stella's 2_Dense_768 projection (taken from the base model), max_length 256.
+    "critic-embed": EncoderSpec("zarif98sjs/Critic-Embed", "mean",
+                                "Instruct: Given a query, retrieve relevant passages that answer the query.\nQuery: ",
+                                "", 256, trust_remote_code=True, projection="NovaSearch/stella_en_400M_v5:2_Dense_768"),
     "agentir": EncoderSpec(
         "Tevatron/AgentIR-4B", "last",
         "Instruct: Given a user's reasoning followed by a web search query, retrieve relevant passages that "
@@ -61,8 +65,21 @@ class DenseEncoder:
         else:
             self.tok = AutoTokenizer.from_pretrained(self.spec.hf_id, trust_remote_code=self.spec.trust_remote_code,
                                                      padding_side="left" if self.spec.pooling == "last" else "right")
-            self.model = AutoModel.from_pretrained(self.spec.hf_id, torch_dtype=self.dtype,
-                                                   trust_remote_code=self.spec.trust_remote_code).to(self.device).eval()
+            kw = {}
+            if self.spec.trust_remote_code and self.device.type != "cuda":
+                # stella's NewModel defaults to xformers memory-efficient attention + unpadding (CUDA only).
+                kw.update(use_memory_efficient_attention=False, unpad_inputs=False)
+            self.model = AutoModel.from_pretrained(self.spec.hf_id, dtype=self.dtype,
+                                                   trust_remote_code=self.spec.trust_remote_code, **kw).to(self.device).eval()
+            self.proj = None
+            if self.spec.projection:
+                from huggingface_hub import hf_hub_download
+                repo, sub = self.spec.projection.split(":")
+                sd = torch.load(hf_hub_download(repo, f"{sub}/pytorch_model.bin"), map_location="cpu", weights_only=True)
+                sd = {k.replace("linear.", ""): v for k, v in sd.items()}
+                self.proj = torch.nn.Linear(sd["weight"].shape[1], sd["weight"].shape[0])
+                self.proj.load_state_dict(sd)
+                self.proj = self.proj.to(self.device, self.dtype).eval()
 
     # ----- text formatting ------------------------------------------------------------------
     def format_query(self, sub_query: str, question: str | None = None, reasoning: str | None = None,
@@ -100,6 +117,8 @@ class DenseEncoder:
                 v = h[:, 0]
             else:  # last token (left padded)
                 v = h[:, -1]
+            if self.proj is not None:
+                v = self.proj(v)
             if self.spec.normalize:
                 v = F.normalize(v, p=2, dim=-1)
             out.append(v.float().cpu().numpy())

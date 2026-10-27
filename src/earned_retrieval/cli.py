@@ -74,6 +74,32 @@ def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5
 
 
 @app.command()
+def retrieval_eval(retriever: str = "bm25", dataset: str = "hotpotqa", split: str = "test", corpus: str = "union",
+                   topk: int = 10, limit: int = 0):
+    """Agent-free sanity baseline: gold-passage recall@{1,3,5,topk} when the raw question is the query."""
+    from .retrieval.server import build_retriever
+    exs = [json.loads(l) for l in open(DATA / dataset / f"{split}.jsonl")]
+    if limit:
+        exs = exs[:limit]
+    idx = build_retriever(retriever, DATA / corpus / "corpus.jsonl", INDEX / corpus)
+    qs = [e["question"] for e in exs]
+    if hasattr(idx, "encoder"):
+        qs = [idx.encoder.format_query(q, question=q) for q in qs]
+    res = idx.search(qs, topk=topk)
+    ks = sorted({1, 3, 5, topk})
+    out = {"retriever": retriever, "dataset": dataset, "split": split, "n": len(exs)}
+    for k in ks:
+        out[f"recall@{k}"] = sum(len(set(h["document"]["id"] for h in r[:k]) & set(e["gold_ids"])) / len(e["gold_ids"])
+                                 for r, e in zip(res, exs)) / len(exs)
+        out[f"all_gold@{k}"] = sum(set(e["gold_ids"]) <= set(h["document"]["id"] for h in r[:k])
+                                   for r, e in zip(res, exs)) / len(exs)
+    typer.echo(json.dumps(out, indent=2))
+    p = RESULTS / "baselines" / f"retrieval_{dataset}_{split}_{retriever}.metrics.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(out, indent=2))
+
+
+@app.command()
 def evaluate(path: str, delta: float = 1.0):
     """EM / F1 / gold recall / unsupported rate / turns for a trajectory jsonl."""
     from .eval.metrics import summarize

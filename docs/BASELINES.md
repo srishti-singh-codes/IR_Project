@@ -24,6 +24,21 @@ Not cloned: **PathRouter** [11] (arXiv 2606.16409) has no public code as of 2026
 lucky-share numbers (42% HotpotQA / 47% MuSiQue for Qwen2.5-7B) as the motivation statistic only;
 **REPLUG** [9] has no official release; **Zhao & Huang** [13] (CAICE 2026) has no public code found.
 
+## Reproduction notes / caveats
+
+* **Critic-Embed** ships only the fine-tuned stella backbone. Its training script pools the last token with no
+  projection, but the released *inference* server (`search-r1/search/retrieval_server__stella400M.py`) uses masked
+  mean pooling followed by the base model's `2_Dense_768` projection and `max_length=256`, with the instruction
+  "Given a query, retrieve relevant passages that answer the query." We follow the inference server, loading the
+  projection from `NovaSearch/stella_en_400M_v5`. On MPS/CPU the stella remote code is run with
+  `use_memory_efficient_attention=False, unpad_inputs=False` (xformers is CUDA-only); numerics are identical.
+* **Agentic-R** was released for a 7B Search-R1 agent trained with it; we run it under the common frozen 3B
+  agent, which is exactly the policy-shift setting the proposal (RQ4) is about.
+* **Corpus size**: the union of candidate paragraphs of 2×2,000 questions is 44,666 unique passages after
+  deduplicating paragraphs shared across questions (the proposal estimated ~60K before dedup).
+* **BM25** is `bm25s` (k1=0.9, b=0.4, English stopwords) rather than Pyserini/Lucene, to avoid a Java dependency;
+  scores differ slightly from Search-R1's pyserini server but the ranking family is the same.
+
 ## Running the upstream code on a CUDA box (reference numbers)
 
 Each submodule keeps its own conda recipe; see its README. Shared pieces we already provide:

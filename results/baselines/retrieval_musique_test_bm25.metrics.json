@@ -1,0 +1,14 @@
+{
+  "retriever": "bm25",
+  "dataset": "musique",
+  "split": "test",
+  "n": 500,
+  "recall@1": 0.22816666666666646,
+  "all_gold@1": 0.0,
+  "recall@3": 0.3506666666666668,
+  "all_gold@3": 0.062,
+  "recall@5": 0.4038333333333336,
+  "all_gold@5": 0.088,
+  "recall@10": 0.4736666666666669,
+  "all_gold@10": 0.136
+}
