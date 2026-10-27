@@ -13,6 +13,7 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 from torch.nn import functional as F
+from tqdm import tqdm
 from transformers import AutoModel, AutoTokenizer
 
 from ..device import get_device, get_dtype
@@ -106,7 +107,8 @@ class DenseEncoder:
                                   convert_to_numpy=True, show_progress_bar=len(texts) > 1000, **kw).astype(np.float32)
         prefix = self.spec.query_prefix if is_query else self.spec.passage_prefix
         out = []
-        for i in range(0, len(texts), self.batch_size):
+        rng = range(0, len(texts), self.batch_size)
+        for i in tqdm(rng, desc=f"encode[{self.name}]", disable=len(texts) < 1000):
             batch = self.tok([prefix + t for t in texts[i:i + self.batch_size]], padding=True, truncation=True,
                              max_length=self.spec.max_length, return_tensors="pt").to(self.device)
             h = self.model(**batch, return_dict=True).last_hidden_state
