@@ -57,7 +57,7 @@ upstream Search-R1 / Critic-R / Agentic-R inference drivers can be pointed at ou
 | `scripts/experiments/` | E1–E4 + RQ4 + Phase 2 data runners (`LIMIT=n` for pilots) | done |
 | `report/milestone1/` | Milestone 1 report (ACM sigconf, `tectonic main.tex`) | done |
 
-**Team hub (shared notes, PDFs, rendered docs):** https://claude.ai/artifact/XGQ8F46dHdcwBxbi2DRCqE · **Tutorial PDF** (maths, papers, freezing analysis): [docs/tutorial/main.pdf](docs/tutorial/main.pdf) · docs site: `mkdocs serve`.
+**Team hub (shared notes, PDFs, rendered docs):** https://claude.ai/artifact/XGQ8F46dHdcwBxbi2DRCqE#notes · **Tutorial PDF** (maths, papers, freezing analysis): [docs/tutorial/main.pdf](docs/tutorial/main.pdf) · docs site: `mkdocs serve`.
 
 Full experiment plan with commands: [docs/EXPERIMENT_PLAN.md](docs/EXPERIMENT_PLAN.md). Checkpoints reused: [configs/checkpoints.yaml](configs/checkpoints.yaml).
 
