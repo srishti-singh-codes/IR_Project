@@ -1,0 +1,588 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array,longtable}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\tcbuselibrary{breakable}
+\hypersetup{colorlinks=true,linkcolor=blue!60!black,urlcolor=blue!60!black,citecolor=blue!60!black}
+\setlist{nosep}
+\definecolor{tok}{RGB}{225,236,255}
+\definecolor{attn}{RGB}{255,230,200}
+\definecolor{mlp}{RGB}{220,245,220}
+\definecolor{gold}{RGB}{255,245,180}
+\definecolor{lucky}{RGB}{255,210,210}
+\newtcolorbox{idea}[1]{colback=blue!4,colframe=blue!50!black,title={#1},breakable}
+\newtcolorbox{example}[1]{colback=green!4,colframe=green!40!black,title={#1},breakable}
+\newtcolorbox{warn}[1]{colback=red!4,colframe=red!50!black,title={#1},breakable}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\sm}{\operatorname{softmax}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+
+\title{Earned, Not Lucky --- A Reader's Guide\\[4pt]
+\large The maths, the models, the fourteen papers, the proposal, and\\ what ``freezing'' really buys us}
+\author{Prepared for the CS 646 project team, UMass Amherst}
+\date{27 October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent This document is a self-contained tutorial. Part~I builds the mathematics from scratch: vectors and
+similarity, the transformer layer and \emph{attention} (the signal our whole project is built on), how a
+language model generates text, how BM25 and dense retrievers score passages, how retrievers are trained with
+contrastive losses and small adapters, and how Search-R1 was trained with reinforcement learning. Part~II
+restates our proposal in those terms, one research question at a time. Part~III summarises each of the fourteen
+cited papers: the problem, the method (with its key equation), the headline result, and what we reuse.
+Part~IV answers the question raised after the proposal was written: should the agent and the retriever be
+frozen? It lays out what changes when each is unfrozen, which confounds appear, and a ladder of experiment sets
+from ``laptop'' to ``multi-GPU'', with a recommendation. A glossary closes the document.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+%======================================================================
+\part{The mathematics, from the ground up}
+%======================================================================
+
+\section{Vectors, dot products and ``similarity''}
+
+Every object in this project---a word piece, a passage, a query---is turned into a list of numbers called a
+\textbf{vector} $x\in\R^d$ ($d$ is the \emph{dimension}, e.g.\ $768$ for E5-base). Two operations matter.
+
+\paragraph{Dot product.} $x\cdot y=\sum_{i=1}^d x_i y_i$. Large when the two vectors point the same way.
+
+\paragraph{Cosine similarity.} $\cos(x,y)=\dfrac{x\cdot y}{\norm{x}\,\norm{y}}$, where $\norm{x}=\sqrt{\sum_i x_i^2}$ is
+the length. It ignores length and only measures direction; it lies in $[-1,1]$. If we first
+\emph{normalise} ($\hat x = x/\norm{x}$), cosine becomes a plain dot product $\hat x\cdot\hat y$. Our dense index
+stores normalised passage vectors and ranks by dot product---that \emph{is} cosine similarity.
+
+\begin{example}{Worked example}
+$x=(1,2)$, $y=(2,1)$. $x\cdot y = 1\cdot2+2\cdot1=4$. $\norm{x}=\norm{y}=\sqrt5$. $\cos=4/5=0.8$. Two vectors
+pointing at $45^\circ$ from each other. Now $y=(-2,-1)$: $\cos=-0.8$ (opposite).
+\end{example}
+
+\section{Softmax: turning scores into a probability distribution}
+
+Given scores $s_1,\dots,s_n$ (any real numbers), $\sm(s)_i=\dfrac{e^{s_i}}{\sum_j e^{s_j}}$. The outputs are
+positive and sum to $1$, so they can be read as ``how much of my budget goes to item $i$''. Larger scores get
+exponentially more. A \textbf{temperature} $\tau$ divides the scores first: $\sm(s/\tau)$; small $\tau$ makes the
+distribution sharper (winner takes more).
+
+\begin{example}{Worked example}
+$s=(2,1,0)$: $e^2{=}7.39,\ e^1{=}2.72,\ e^0{=}1$, sum $11.1$ $\Rightarrow$ $\sm=(0.67,0.24,0.09)$.
+With $\tau=0.5$ (scores doubled): $(0.87,0.12,0.02)$.
+\end{example}
+
+\section{From text to vectors: tokens and embeddings}
+
+A \textbf{tokenizer} splits text into pieces from a fixed vocabulary (Qwen2.5 has ${\sim}151$K pieces; ``retrieval''
+might be one piece, ``Levertov'' three). Each piece gets an integer id. An \textbf{embedding matrix}
+$E\in\R^{V\times d}$ maps id $i$ to row $E_i\in\R^d$. So a sentence of $L$ tokens becomes a matrix
+$X\in\R^{L\times d}$ (one row per token). Everything downstream operates on $X$.
+
+\section{The transformer layer and attention}
+
+A decoder-only language model (Qwen2.5-3B, used by Search-R1) is a stack of $N$ identical \textbf{layers}
+($N{=}36$ for the 3B model, $d{=}2048$). Figure~\ref{fig:transformer} shows the shape.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=5mm,every node/.style={font=\small}]
+\node[draw,fill=tok,minimum width=7.2cm,minimum height=7mm] (emb) {token embeddings $X\in\R^{L\times d}$ (+ position info)};
+\node[draw,fill=attn,minimum width=7.2cm,minimum height=7mm,above=of emb] (a1) {multi-head self-attention};
+\node[draw,fill=mlp,minimum width=7.2cm,minimum height=7mm,above=of a1] (m1) {MLP (feed-forward, per token)};
+\node[above=2mm of m1] (dots) {$\vdots$ \quad ($N$ layers, each = attention + MLP, with residual connections)};
+\node[draw,fill=attn,minimum width=7.2cm,minimum height=7mm,above=2mm of dots] (aN) {multi-head self-attention};
+\node[draw,fill=mlp,minimum width=7.2cm,minimum height=7mm,above=of aN] (mN) {MLP};
+\node[draw,minimum width=7.2cm,minimum height=7mm,above=of mN] (head) {LM head: $\sm(h_L W)$ = probability of next token};
+\draw[-{Stealth}] (emb) -- (a1); \draw[-{Stealth}] (a1) -- (m1); \draw[-{Stealth}] (m1) -- (dots);
+\draw[-{Stealth}] (dots) -- (aN); \draw[-{Stealth}] (aN) -- (mN); \draw[-{Stealth}] (mN) -- (head);
+\end{tikzpicture}
+\caption{A decoder-only transformer. The hidden state after layer $\ell$ is $H^{(\ell)}\in\R^{L\times d}$; the last layer's row for the last token predicts the next token. Each attention block (orange) produces an $L\times L$ matrix of \emph{attention weights} per head; our $a_t(d)$ and $\phi(s_t)$ are read off these matrices. The MLP (green) sees one token at a time; only attention mixes information across tokens.}
+\label{fig:transformer}
+\end{figure}
+
+\subsection{Self-attention, step by step}
+
+Attention lets each token look at the other tokens and pull in what it needs. For one head with hidden size $d_h$
+($d_h = d/\text{heads}$; Qwen2.5-3B has 16 heads of size 128), three learned matrices
+$W_Q,W_K,W_V\in\R^{d\times d_h}$ turn the token matrix $X$ into \textbf{queries}, \textbf{keys} and \textbf{values}:
+\[
+Q=XW_Q,\qquad K=XW_K,\qquad V=XW_V\qquad(\text{each }L\times d_h).
+\]
+Then
+\[
+\boxed{\;A=\sm\!\Big(\frac{QK^{\top}}{\sqrt{d_h}}+M\Big)\in\R^{L\times L},\qquad \text{output}=AV\in\R^{L\times d_h}.\;}
+\]
+Read $A_{ij}$ as ``how much token $i$ attends to token $j$''. Row $i$ of $A$ sums to~$1$ (softmax is applied per
+row). $M$ is the \textbf{causal mask}: $M_{ij}=-\infty$ for $j>i$, so a token can only look backwards
+(a language model must not see the future). The $\sqrt{d_h}$ keeps the dot products from growing with the
+dimension. Multi-head attention runs $h$ such heads in parallel on different $W$'s and concatenates the outputs.
+
+\begin{example}{Worked example with three tokens, $d_h=2$}
+Suppose after projection the queries and keys are
+$q_1=(1,0),\,q_2=(0,1),\,q_3=(1,1)$ and $k_1=(1,0),\,k_2=(0,1),\,k_3=(1,1)$. For token 3 (the last one, which may
+attend to all three) the raw scores are $q_3\cdot k_1=1,\ q_3\cdot k_2=1,\ q_3\cdot k_3=2$; divide by $\sqrt2$:
+$(0.71,0.71,1.41)$; softmax: $A_{3,\cdot}=(0.25,0.25,0.50)$. Token 3 takes half its information from itself and a
+quarter from each of the earlier tokens. For token 1, the mask hides tokens 2 and 3, so $A_{1,\cdot}=(1,0,0)$.
+\end{example}
+
+\subsection{Why attention weights are a free ``usefulness'' signal}
+
+When the agent writes its reasoning after reading three retrieved passages, every generated token has an
+attention row over all earlier tokens, including the tokens of each passage. Summing the row's mass over the span
+of passage $d$ gives ``how much did this generated token draw on passage $d$''. Averaging over the generated tokens
+of the next step, over heads and over layers gives our score
+\[
+a_t(d)=\frac{1}{|\mathcal{L}|\,h\,|S_{t+1}|}\sum_{\ell\in\mathcal{L}}\sum_{\text{head}=1}^{h}\sum_{i\in S_{t+1}}\ \sum_{j\in \text{span}(d)}A^{(\ell,\text{head})}_{ij},
+\]
+where $S_{t+1}$ are the next-step token positions. No extra model, no labels: one \emph{teacher-forced} forward
+pass (feed the already-generated text back in and read the matrices). The same trick with the sub-query tokens
+$q_t$ as rows and the history tokens as columns gives $\phi(s_t)$: which history tokens the agent was looking at
+while writing its query.
+
+\begin{warn}{Position bias}
+Attention has a known bias toward early positions and toward separators. Passage~1 may get more mass than
+passage~3 just by being first. We remove this by subtracting, per \emph{slot} (rank 1, 2, 3), the mean score over
+many trajectories: $a'_t(d)=a_t(d)-\bar a[\text{slot}(d)]$. E1 checks whether the debiased score still predicts
+which passages are gold (AUC, Section~\ref{sec:metrics}).
+\end{warn}
+
+\subsection{How generation works}
+
+Given a prompt, the model computes the next-token distribution, picks a token (\emph{greedy} = the most probable;
+\emph{sampling} with temperature = random draw), appends it, and repeats. A \textbf{stop sequence} ends generation
+when a certain string appears (we stop at \texttt{</search>} so we can run the retriever). Teacher forcing means
+feeding a whole finished text through the model in one pass instead of generating it; it yields the same hidden
+states and attention matrices the model had while generating (up to numerical noise), which is why one pass is
+enough to read $a_t(d)$.
+
+\section{Retrieval: scoring passages for a query}
+
+\subsection{BM25 (lexical)}
+
+BM25 scores a passage $p$ for a query $q$ by counting shared words, with two corrections: rare words count more
+(IDF) and very long passages are discounted.
+\[
+\text{BM25}(q,p)=\sum_{w\in q}\ \underbrace{\log\frac{N-n_w+0.5}{n_w+0.5}}_{\text{IDF: rare words weigh more}}\cdot
+\underbrace{\frac{f_{w,p}\,(k_1+1)}{f_{w,p}+k_1\big(1-b+b\,\frac{|p|}{\text{avg}|p|}\big)}}_{\text{saturating term frequency, length-normalised}}
+\]
+$N$ = number of passages, $n_w$ = passages containing $w$, $f_{w,p}$ = count of $w$ in $p$, $|p|$ = length.
+$k_1{=}0.9$ and $b{=}0.4$ are the Search-R1/Pyserini defaults we keep. BM25 cannot match synonyms (``director'' vs.\
+``directed by'' only partially), which is why dense retrievers exist.
+
+\subsection{Dense (bi-encoder) retrieval}
+
+A \textbf{bi-encoder} runs the same transformer encoder (E5-base: 12 layers, $d{=}768$, BERT-style, no causal mask)
+separately on the query and on each passage, then \textbf{pools} the $L\times d$ output into one vector
+(Figure~\ref{fig:biencoder}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},node distance=4mm]
+\node[draw,fill=tok,minimum width=3.6cm] (q) {``query: who directed Ed Wood''};
+\node[draw,fill=attn,minimum width=3.6cm,above=of q] (qe) {encoder (12 layers)};
+\node[draw,fill=mlp,minimum width=3.6cm,above=of qe] (qp) {mean pooling $\to$ $\hat q\in\R^{768}$};
+\node[draw,fill=tok,minimum width=3.6cm,right=2.2cm of q] (p) {``passage: Ed Wood is a 1994 \dots''};
+\node[draw,fill=attn,minimum width=3.6cm,above=of p] (pe) {encoder (same weights)};
+\node[draw,fill=mlp,minimum width=3.6cm,above=of pe] (pp) {mean pooling $\to$ $\hat p\in\R^{768}$};
+\node[draw,above=8mm of $(qp)!0.5!(pp)$] (dot) {score $=\hat q\cdot\hat p$ (cosine)};
+\draw[-{Stealth}] (q)--(qe); \draw[-{Stealth}] (qe)--(qp); \draw[-{Stealth}] (p)--(pe); \draw[-{Stealth}] (pe)--(pp);
+\draw[-{Stealth}] (qp)--(dot); \draw[-{Stealth}] (pp)--(dot);
+\end{tikzpicture}
+\caption{Bi-encoder. Passages are encoded once and stored (the \emph{index}); at query time only the query is encoded and compared against all stored vectors.}
+\label{fig:biencoder}
+\end{figure}
+
+\textbf{Mean pooling}: $\hat x=\frac{1}{L}\sum_{i=1}^{L}H^{(N)}_i$ (average of the last layer's token vectors), then
+normalise. \textbf{Last-token pooling} (Qwen3-Embedding, AgentIR, ITER, LRAT-Qwen3): take the last token's vector.
+\textbf{Prefixes}: E5 was trained with ``query: '' / ``passage: ''; instruction-tuned embedders use
+``Instruct: \ldots\textbackslash nQuery: ''. Using the wrong prefix silently degrades a model, which is why our encoder registry
+stores each model's format. With a 44,666-passage corpus the index is a $44{,}666\times768$ matrix; scoring a
+query is one matrix--vector product, exact and instant on any device.
+
+\subsection{Training a retriever: the contrastive (InfoNCE) loss}
+
+A retriever is trained on triples (query $q$, positive passage $p^{+}$, negatives $p^{-}_1\ldots p^{-}_m$). The
+loss treats scoring as classification ``which of these passages is the right one'':
+\[
+\mathcal{L}_{\text{InfoNCE}}=-\log\frac{\exp(\hat q\cdot\hat p^{+}/\tau)}{\exp(\hat q\cdot\hat p^{+}/\tau)+\sum_{j=1}^{m}\exp(\hat q\cdot\hat p^{-}_j/\tau)}
+\]
+(a softmax over the candidate set, then negative log-probability of the positive). \emph{In-batch negatives}: the
+positives of the other queries in the batch serve as negatives for free. \emph{Hard negatives}: passages that
+look relevant but are not (e.g.\ what BM25 ranks highly, or---our idea---passages that \emph{lucky} trajectories
+used). Hard negatives are what teaches a model fine distinctions. Every paper in Part~III that ``trains a
+retriever'' minimises some version of this loss; they differ only in \emph{where the positives and negatives come
+from}, which is exactly the axis of RQ1 and RQ3.
+
+\subsection{Adapters: training 25K parameters instead of 110M}
+
+Full fine-tuning updates every weight of the encoder ($\sim$110M for E5-base) and requires re-encoding the whole
+corpus after every change. A \textbf{residual low-rank adapter} leaves the encoder alone and corrects only the
+\emph{query} vector:
+\[
+q'=\operatorname{normalise}\big(q+B\,A\,q\big),\qquad A\in\R^{r\times d},\ B\in\R^{d\times r},\ r=16,\ d=768.
+\]
+$A$ projects to 16 numbers, $B$ projects back. $B$ starts at zero so $q'=q$ at initialisation (the adapter cannot
+hurt before it learns). Parameters: $2\cdot16\cdot768=24{,}576$. Training data is cached vectors, so each run is
+minutes on a CPU and the passage index never changes. This is the same idea as LoRA inside a transformer, applied
+once at the output. Its limitation: it can only rotate/shift the query vector; it cannot teach the encoder new
+word meanings. That is the honest reason the proposal says Phase~1 ``cannot show gains against 4B retrievers''.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},node distance=6mm]
+\node[draw,fill=tok] (q) {$q\in\R^{768}$ (frozen E5)};
+\node[draw,fill=mlp,right=of q] (A) {$A$: $768\to16$};
+\node[draw,fill=mlp,right=of A] (B) {$B$: $16\to768$ (zero-init)};
+\node[draw,circle,right=of B,inner sep=1pt] (plus) {$+$};
+\node[draw,right=of plus] (out) {normalise $\to q'$};
+\draw[-{Stealth}] (q)--(A); \draw[-{Stealth}] (A)--(B); \draw[-{Stealth}] (B)--(plus); \draw[-{Stealth}] (plus)--(out);
+\draw[-{Stealth}] (q.south) |- ++(0,-6mm) -| (plus.south);
+\end{tikzpicture}
+\caption{The rank-16 residual adapter. Only the green boxes are trained.}
+\end{figure}
+
+\section{Search agents and how Search-R1 was trained}
+
+\subsection{The agent loop}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},node distance=7mm]
+\node[draw,fill=tok,minimum width=3cm] (Q) {question $Q$ + instructions};
+\node[draw,fill=attn,right=of Q,minimum width=3.4cm] (think) {agent writes\\ \texttt{<think>} $r_t$ \texttt{</think>}\\ \texttt{<search>} $q_t$ \texttt{</search>}};
+\node[draw,fill=mlp,right=of think,minimum width=3cm] (ret) {retriever returns\\ top-$k$ passages $D_t$};
+\node[draw,fill=gold,right=of ret,minimum width=3cm] (info) {appended as\\ \texttt{<information>} $D_t$ \texttt{</information>}};
+\node[draw,below=9mm of think,minimum width=3.4cm] (ans) {or: \texttt{<answer>} $A$ \texttt{</answer>} $\Rightarrow$ stop};
+\draw[-{Stealth}] (Q)--(think); \draw[-{Stealth}] (think)--(ret); \draw[-{Stealth}] (ret)--(info);
+\draw[-{Stealth}] (info.south) |- ++(0,-5mm) -| node[pos=0.25,below]{$t\leftarrow t+1$, everything stays in the context} (think.south);
+\draw[-{Stealth},dashed] (think)--(ans);
+\end{tikzpicture}
+\caption{One Search-R1 trajectory $\tau=(r_1,q_1,D_1,\dots,r_n,q_n,D_n,A)$. The whole history is text in the model's context window, which is why attention over it is available.}
+\end{figure}
+
+\subsection{Reinforcement learning in one page}
+
+Search-R1 starts from Qwen2.5-3B-Instruct and trains it to use the search tool with \textbf{outcome reward}:
+run the loop on a training question, compute $R=\mathrm{EM}(A,A^{\text{gold}})\in\{0,1\}$ (plus a small format
+reward), and push up the probability of the token sequences that led to $R{=}1$. The policy-gradient idea:
+\[
+\nabla_\theta J=\mathbb{E}_{\tau\sim\pi_\theta}\Big[\sum_{i}\nabla_\theta\log\pi_\theta(y_i\mid y_{<i})\cdot\hat{A}_i\Big],
+\]
+where $\hat A_i$ is an \emph{advantage} (how much better than expected this outcome was). PPO estimates it with a
+learned value model and clips updates for stability; GRPO (DeepSeek-style) samples a group of $G$ trajectories per
+question and uses $\hat A=(R-\text{mean}_G)/\text{std}_G$, no value model. Retrieved tokens are \emph{masked out} of
+the loss (the agent is not trained to predict passages). Importantly, the \textbf{retriever is fixed} during this
+training (E5 over wiki-18), so the agent's search habits are tuned to one particular retriever: this is the
+``policy shift'' problem of RQ4 seen from the other side.
+
+\section{Evaluation metrics}\label{sec:metrics}
+
+\begin{itemize}
+\item \textbf{EM} (exact match): $1$ if the normalised answer string (lower-case, no punctuation/articles) equals a
+gold answer, else $0$. \textbf{F1}: token overlap, $2PR/(P+R)$ with $P$ = fraction of predicted tokens that are
+in the gold answer, $R$ = fraction of gold tokens predicted.
+\item \textbf{Gold recall} per turn: $|D_t\cap E^{\text{gold}}|/|E^{\text{gold}}|$; per trajectory with
+$\bigcup_t D_t$. \textbf{Correct-but-unsupported}: EM$=1$ and trajectory recall $=0$.
+\item \textbf{faithful / lucky / wrong}: faithful $\iff$ EM$=1$ and recall $\ge\delta$ (we use $\delta=1$, all gold
+passages seen); lucky $\iff$ EM$=1$ but recall $<\delta$; wrong $\iff$ EM$=0$.
+\item \textbf{AUC} (area under the ROC curve): take every retrieved passage with its score $a_t(d)$ and its gold
+label; AUC is the probability that a random gold passage scores higher than a random non-gold one. $0.5$ = no
+signal, $1$ = perfect ranking.
+\item \textbf{Paired bootstrap}: resample questions with replacement 2,000 times, recompute the difference
+between two systems each time; the 2.5\%/97.5\% quantiles give a confidence interval that respects that both
+systems saw the same questions.
+\end{itemize}
+
+%======================================================================
+\part{The proposal, explained}
+%======================================================================
+
+\section{The object of study}
+
+We never change the agent. We study a retriever $\mathcal{R}^*$ that, at turn $t$, receives not just the
+sub-query $q_t$ but
+\[
+D_t=\mathcal{R}^*\big(q_t\oplus\phi(s_t)\big),\qquad s_t=(r_{1..t},q_{1..t-1},D_{1..t-1}),
+\]
+i.e.\ the sub-query concatenated ($\oplus$) with a \emph{selected} subset $\phi(s_t)$ of the history, with
+already-read passages $M_t=\bigcup_{t'<t}D_{t'}$ penalised (not returned again). Three signals from the trajectory
+drive this: (1) whether gold evidence was actually retrieved (faithful vs.\ lucky), (2) the attention
+$\phi$ from $q_t$'s tokens to the history, (3) the attention $a_t(d)$ from the next step to each passage.
+
+\section{Research questions, each as a concrete comparison}
+
+\begin{longtable}{p{2.2cm}p{6.2cm}p{6.6cm}}
+\toprule
+RQ & What is compared & Where it shows up \\
+\midrule
+RQ1 evidence & Adapter trained on C2 (faithful only) and C3 (faithful + lucky passages as hard negatives) vs.\ C1
+(correct only) and C1$'$ (all trajectories), same number of pairs & Table 1(b), experiment E2; E1 first checks that
+lucky trajectories exist ($\ge5\%$ of correct) \\
+RQ2 history & Retriever input: $q_t$ only; $+$past sub-queries (ITER/Agentic-R style); $+$reasoning (AgentIR
+style); $+\phi$ (attention-selected tokens); $+\phi+M_t$ penalty; oracle (keep an item only if it raises gold recall);
+shuffled-$\phi$ control. No training. & Table 1(c), E3 (replay on logged trajectories; retrieval metrics only) \\
+RQ3 attention as label & AUC of $a_t(d)$ vs.\ gold (E1); adapter trained on C4 (attention labels) vs.\ C2/C3 & Table
+1(b), E1+E2 \\
+RQ4 policy shift & Adapter trained on agent A's trajectories, evaluated under agent B (same family, different RL
+run or size) & pilot: sibling Search-R1 checkpoints; full: Phase 2 \\
+\bottomrule
+\end{longtable}
+
+\section{The experiments E1--E4 and what each can conclude}
+
+\textbf{E1 (go/no-go).} Roll the frozen agent over 1,500 train questions per dataset with E5; label each
+trajectory; run the attention pass. Outputs: lucky share; AUC of debiased $a_t(d)$. If lucky $<5\%$ there is nothing
+for RQ1 to fix; if AUC$\approx0.5$ attention carries no label signal and C4 is dropped in favour of released critic
+labels. \textbf{E2.} Five adapters $\times$ three seeds per dataset, size-matched; metric = replayed gold recall@3
+on test sub-queries. \textbf{E3.} Six input conditions plus control, same frozen retriever, replayed. \textbf{E4.}
+The 2--3 best settings run \emph{live} (the agent actually sees the new passages), reported as EM/F1/recall/unsupported
+against BM25, E5, Agentic-R and Critic-Embed in the same loop. Only E4 can show that better retrieval changes
+answers; E2/E3 isolate retrieval effects without the cost of live runs.
+
+\begin{idea}{Why ``same agent, same prompt, same corpus, same $k$'' matters}
+Every row of Table~1 differs from its neighbour in exactly one thing (the retriever's labels, or its input). That
+is what makes a difference attributable. The moment the agent is also changed, a gain could come from the agent, the
+retriever, or their interaction---Part~IV is about that trade.
+\end{idea}
+
+%======================================================================
+\part{The fourteen papers (and two settings)}
+%======================================================================
+
+Each entry: the problem, the method with its key idea in formulas, the result, and what we take.
+
+\section{Agent training}
+
+\subsection*{[6] Search-R1 (Jin et al., COLM 2025)}
+\textbf{Problem.} Teach an LLM to interleave reasoning and search calls without supervised demonstrations.
+\textbf{Method.} RL (PPO or GRPO, Section~5.2) with reward $R=\mathrm{EM}+$format over a fixed E5/wiki-18 retriever;
+retrieved tokens masked from the loss; multi-turn with \texttt{<think>/<search>/<information>/<answer>} tags.
+\textbf{Result.} 3B and 7B Qwen2.5 models learn to search 1--4 times; large gains over RAG and prompting baselines on
+NQ, HotpotQA, etc. \textbf{We take} the frozen 3B-instruct PPO checkpoint, its prompt and protocol, and its sibling
+checkpoints (GRPO, base, 7B) as agents $B$ for RQ4.
+
+\subsection*{[11] PathRouter (Wang et al., 2026)}
+\textbf{Problem.} Outcome-only RL rewards lucky trajectories (correct answer without the evidence) the same as
+earned ones (\emph{reward aliasing}). \textbf{Method.} In the Graph-R1 setting, score each trajectory by answer
+correctness \emph{and} overlap between the retrieved path and the gold evidence; use a frozen gold-evidence teacher
+for weak trajectories. \textbf{Result.} 42\% / 47\% of a 7B agent's correct HotpotQA / MuSiQue answers have no gold
+overlap; fixing the reward raises 7B average F1 from 57.8 to 62.7 over Graph-R1. \textbf{We take} the lucky-share
+statistic as motivation and the same evidence-overlap test---but we move it from the agent's reward into the
+retriever's training data. No public code.
+
+\subsection*{[Setting] Graph-R1 (Luo et al., ICML 2026) and [12] EKA (Wang et al., 2025)}
+Graph-R1 trains an agent to query a knowledge hypergraph with RL; its released datasets (2Wiki, HotpotQA, MuSiQue,
+NQ, PopQA, TriviaQA) define the corpus as the union of each question's candidate paragraphs, which PathRouter and EKA
+reuse and we rebuild. EKA (\emph{Early Knowledge Alignment}) retrieves top-$k$ passages for the original question
+\emph{before} the agent starts planning and prepends them, so planning is grounded; training-free at inference. We
+keep it as an ablation (``give the agent evidence up front'') that our selection method should beat or combine with.
+
+\section{Retriever training from agent feedback}
+
+\subsection*{[5] FiD-KD (Izacard \& Grave, ICLR 2021)}
+\textbf{Problem.} Train a retriever without passage labels. \textbf{Method.} A Fusion-in-Decoder reader (T5) answers
+from 100 passages; the reader's \emph{cross-attention} mass on each passage is used as the relevance target, and the
+retriever is trained to match that distribution (KL divergence) --- the earliest ``attention as label'' result.
+\textbf{Result.} Iterating reader $\to$ retriever $\to$ reader improves both on NQ/TriviaQA. \textbf{We take} the
+principle (C4) and extend it from a single-pass reader to a multi-turn decoder-only agent whose attention we read
+with hooks.
+
+\subsection*{[9] REPLUG (Shi et al., NAACL 2024)}
+\textbf{Problem.} Improve a black-box LM (API) with retrieval. \textbf{Method.} Prepend each retrieved passage
+separately, ensemble the LM's next-token probabilities weighted by retrieval scores; train the retriever so its
+score distribution matches the LM's likelihood distribution over passages (\emph{LM-supervised retrieval}, again a KL).
+\textbf{Result.} Gains for GPT-3 on language modelling and QA without touching the LM. \textbf{We take} the
+``frozen LM, trained retriever'' stance; our signal is attention rather than output likelihood, and multi-turn.
+
+\subsection*{[7] Agentic-R (Liu et al., Findings ACL 2026)}
+\textbf{Problem.} Off-the-shelf retrievers are trained for humans, not for an agent's sub-queries. \textbf{Method.}
+Define passage \emph{utility} from rollouts: a passage is positive if including it raises the agent's chance of a
+correct answer; train E5 on these labels with the input ``\texttt{query: }$Q$ \texttt{[SEP]} $q_t$''; iterate
+agent and retriever training (co-training). \textbf{Result.} Consistent gains with their co-trained 7B agent; they
+also report that history concatenation and the retriever's gains partly fail under a different agent (policy shift).
+\textbf{We take} the released \texttt{Agentic-R\_e5} as a Table~1(a) row, its input format as one history
+condition, and its 7B agent as RQ4 agent $B_4$.
+
+\subsection*{[1] Critic-R (Alam, Salemi, Zamani, Findings EMNLP 2026)}
+\textbf{Problem.} Who tells the retriever it failed? \textbf{Method.} A 72B critic reads the agent's post-read
+reasoning and judges whether the retrieved context suffices; \emph{Critic-R-Zero} rewrites the query/instruction at
+inference until the critic is satisfied; \emph{Critic-Embed} fine-tunes a stella-400M retriever contrastively on
+successful vs.\ failed refinement trajectories (\emph{intra-trajectory} contrast). \textbf{Result.} $\sim$12\% relative
+gain (Zero) and $\sim$7.5\% (Embed) on HotpotQA/2Wiki/MuSiQue/Bamboogle; ablation: removing the post-read reasoning
+from the critic's input costs 1.8--3.0 EM. \textbf{We take} \texttt{Critic-Embed} as a row; the ablation is our
+argument that the agent's own post-read attention carries the same signal without a 72B judge.
+
+\subsection*{[14] LRAT (Zhou et al., SIGIR 2026)}
+\textbf{Problem.} Retrievers are trained on human click/relevance data; agents search differently. \textbf{Method.}
+Collect 26K long-horizon trajectories from a strong deep-research agent (Tongyi-DeepResearch-30B); mine supervision
+from \emph{browse} actions (opened documents = positive), unbrowsed rejections (negatives), and post-browse reasoning,
+with graded relevance weights; train e5-large / Qwen3-Embedding. \textbf{Result.} Better retrieval and end-task
+success on InfoSeek and BrowseComp-Plus; incorrect trajectories still provide useful signal. \textbf{We take} the
+released retrievers (Phase 2 rows), the ``all trajectories'' label baseline C1$'$, and their trajectory dataset as a
+free source of agent behaviour.
+
+\subsection*{[2] ITER (Chen et al., 2026)}
+\textbf{Problem.} By the eighth search most results are documents the agent has already seen; a retriever that sees
+only $q_t$ cannot tell new from consumed evidence. \textbf{Method.} History-conditioned query (main question +
+pre-search reasoning + current sub-query + previous sub-queries, structured) and \emph{trajectory-relative}
+negatives: redundancy (read before and useful, weight 3), hard (read before, useless), weak (returned, never opened);
+InfoNCE over Qwen3-Embedding. \textbf{Result.} 0.6B ITER beats LRAT on all 12 backbone$\times$benchmark pairs
+(+6.9\% InfoSeek, +15.4\% BrowseComp-Plus); redundancy negatives are the strongest signal. \textbf{We take} the
+``past sub-queries'' condition, the idea that already-read documents should be pushed down (our $M_t$ penalty does
+this with no training), and the released checkpoints for Phase~2.
+
+\section{History as context}
+
+\subsection*{[4] AgentIR (Chen et al., 2026)}
+\textbf{Problem.} The agent's reasoning trace carries intent the bare query loses. \textbf{Method.} Embed
+``Reasoning: $r_t$ \ldots Query: $q_t$'' jointly with a 4B Qwen3 embedder (last-token pooling); DR-Synth synthesises
+training data from ordinary QA sets. \textbf{Result.} 68\% on BrowseComp-Plus with Tongyi-DeepResearch, beating an
+8B conventional embedder. \textbf{We take} the ``+ reasoning'' input condition (applied to frozen E5) and the
+AgentIR-4B checkpoint as a Phase 2 row.
+
+\subsection*{[8] HAConvDR (Mo et al., Findings ACL 2024)}
+\textbf{Problem.} In conversational search only $\sim$20\% of the history is relevant; concatenating it adds noise.
+\textbf{Method.} Pseudo relevance judgments: keep a previous turn only if adding it improves retrieval of the current
+turn's gold passage (\emph{context-denoised} training); learn to mimic this. \textbf{Result.} Gains on TopiOCQA/QReCC.
+\textbf{We take} the ``keep it only if it helps'' rule verbatim as our \emph{oracle} row, the upper bound for any
+selection method.
+
+\subsection*{[10] DRAGIN (Su et al., ACL 2024)}
+\textbf{Problem.} When should a generating LM retrieve, and with what query? \textbf{Method.} Trigger retrieval when a
+token has high uncertainty (entropy) and high influence on later tokens (attention); form the query from the
+tokens the current position attends to most (\emph{attention-weighted query formulation}). \textbf{Result.}
+Beats fixed-interval and other dynamic RAG triggers on 2Wiki/HotpotQA/IIRC/StrategyQA with the same LM.
+\textbf{We take} attention-as-selector ($\phi$); DRAGIN applies it within one answer, we apply it to the agent's
+own multi-turn history, and we also use it as a training label.
+
+\subsection*{[13] Attention-driven keyword extraction for conversational RAG (Zhao \& Huang, CAICE 2026)}
+Uses the LM's attention over the dialogue history to pick keywords for the retrieval query, for human--assistant
+conversations. Evidence that attention selects the useful history tokens; we move it to self-generated agent turns.
+
+\section{Benchmark}
+
+\subsection*{[3] BrowseComp-Plus (Chen et al., ACL 2026)}
+Deep-research benchmark that fixes the corpus (so retriever and agent effects can be separated), with reasoning-heavy
+BrowseComp questions and relevance judgments. Phase~2 target; AgentIR/ITER/LRAT all report on it.
+
+%======================================================================
+\part{Should anything be frozen? Experiments, confounds and compute}
+%======================================================================
+
+\section{What ``frozen'' buys and costs}
+
+Three things could be trained: the agent (3B LM), the retriever encoder (110M for E5), and the adapter (25K).
+The proposal freezes the first two. Table~\ref{tab:freeze} lays out the four meaningful configurations.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{p{2.8cm}p{3.6cm}p{3.6cm}p{4.4cm}}
+\toprule
+Configuration & What a gain can be attributed to & Compute (Phase-1 corpus) & Risk / what it cannot show \\
+\midrule
+\textbf{F0} agent frozen, encoder frozen, adapter trained (proposal) & Only the labels or the input of the retriever.
+Cleanest attribution for RQ1--3. & Minutes per adapter on CPU; rollouts 15--25 GPU-h total & Ceiling is low: a rotation
+of the query vector cannot learn new lexical matches; absolute numbers will be modest. \\
+\textbf{F1} agent frozen, encoder fully fine-tuned & Labels/input, \emph{plus} encoder capacity. Still attributable to
+retrieval. & $\sim$1 GPU-h per condition (E5-base, 10--25K pairs, 3 epochs) + re-index 44K passages per run (1 min
+GPU). 5 conditions $\times$ 3 seeds $\approx$ 15--20 GPU-h. & Overfitting to 1,500 train questions; needs dev split
+for early stopping; label-condition differences may shrink as capacity dominates. \\
+\textbf{F2} agent trained (RL or SFT) with retriever frozen & The agent's search behaviour. This is what Search-R1,
+PathRouter, EKA study. & GRPO on 3B: 8$\times$A100 for several hours per run (veRL + vLLM); 3 seeds $\times$ conditions
+is 100s of GPU-h. & Not our question; and every retriever comparison becomes confounded because the agent adapts to
+each retriever. \\
+\textbf{F3} co-training (Agentic-R style) & Joint system only. & Sum of F1 and F2 per iteration, $\times$ iterations. &
+Cannot attribute; cannot answer RQ4 (``retriever under a different agent'') because retriever and agent are
+entangled. \\
+\bottomrule
+\end{tabular}
+\caption{Freezing configurations.}
+\label{tab:freeze}
+\end{table}
+
+\begin{idea}{The core argument for a frozen agent}
+RQ1--RQ3 are questions about \emph{supervision} and \emph{input} for the retriever. If the agent also changes, the
+only clean comparison left is ``whole system A vs.\ whole system B'', and nothing in Table~1 can be filled in
+row-by-row. Freezing the agent is not a compute shortcut; it is what makes the research questions answerable.
+RQ4 then tests the price of that choice (does a retriever tuned under one frozen agent transfer?).
+\end{idea}
+
+\begin{idea}{The honest argument against freezing the \emph{encoder}}
+The adapter is deliberately tiny. If the label conditions C2/C3/C4 differ by a point of recall, a sceptic will ask
+whether the differences survive at real capacity. F1 (full encoder fine-tuning, agent still frozen) answers that at
+moderate cost and keeps attribution intact. The right plan is therefore F0 \emph{then} F1 for the two best and two
+worst conditions, not F0 instead of F1.
+\end{idea}
+
+\section{Which experiments, at which scale}
+
+\subsection*{Ladder 1 --- Lean (one laptop, or one 16--24 GB GPU; the proposal's budget)}
+\begin{enumerate}[leftmargin=1.4em]
+\item Frozen agent A, frozen E5 + BM25 + released Agentic-R / Critic-Embed: Table 1(a) rows (E4), 500 test
+questions each. On a Mac this is ${\sim}60$ s/question; on one GPU with vLLM ${\sim}1$--2 s/question.
+\item E1 on 3,000 train trajectories; adapter conditions C1--C4 (E2); input conditions (E3). All CPU after rollouts.
+\item RQ4 pilot with sibling 3B checkpoints (GRPO, base), replay only (no new rollouts needed beyond one per agent).
+\end{enumerate}
+\emph{Concludes:} do lucky trajectories exist and change labels; does attention carry signal; does selected history beat
+concatenation \emph{at adapter capacity}. Cost: 15--25 GPU-h, or weeks of laptop time for rollouts.
+
+\subsection*{Ladder 2 --- Medium (one or two 40--80 GB GPUs, a few days)}
+\begin{enumerate}[leftmargin=1.4em]
+\item Everything in Ladder 1, plus \textbf{F1}: full E5 fine-tuning for C1 vs.\ C3 vs.\ C4 (3 seeds), re-index, live E4.
+\item 7B agent (Search-R1 7B PPO) as agent $B_3$ for RQ4, live.
+\item Phase-2 corpus for one dataset (wiki-18 is 21M passages: E5 encoding ${\sim}3$ GPU-h, 60 GB index; or reuse the
+released Search-R1 E5 index).
+\item Critic-R-Zero reference row (needs a critic LLM served with vLLM; a 7B--14B critic instead of 72B is an acceptable
+scaled-down reference).
+\end{enumerate}
+\emph{Concludes:} whether the label effects scale with capacity and corpus size; policy shift across sizes. Cost:
+50--150 GPU-h.
+
+\subsection*{Ladder 3 --- Huge (8$\times$A100/H100, the ``published-scale'' version)}
+\begin{enumerate}[leftmargin=1.4em]
+\item Fine-tune a 0.6B--4B instruction embedder (Qwen3-Embedding) under C3/C4 with ITER-style negatives;
+compare to released ITER/LRAT/AgentIR on BrowseComp-Plus with a deep-research agent (Tongyi-DeepResearch-30B).
+\item \textbf{F2 control}: one GRPO run of the agent with our retriever vs.\ with E5, to show whether retriever gains
+and agent gains are additive (this is the only reason to unfreeze the agent, and only as a control).
+\item RQ4 across model families (Qwen $\to$ Llama agents).
+\end{enumerate}
+\emph{Concludes:} external validity. Cost: 150--250 A100-h for the proposal's Phase 2; 500+ with the F2 control.
+
+\section{Recommendation}
+
+Keep the agent frozen throughout (it is the design, not a shortcut). Keep the encoder frozen for the full
+Phase-1 grid (F0), because the grid has 5 label conditions $\times$ 6 input conditions $\times$ 2 datasets $\times$ 3
+seeds and only cached-vector training makes that affordable and comparable. Then spend the first GPU budget on
+\textbf{F1 for four cells} (C1, C3, C4 and the best history condition) to show the effects survive capacity. Treat
+agent training (F2) strictly as a single control run in Phase 2, never as part of the main comparison. This ordering
+answers the reviewer's ``is it just the tiny adapter?'' without ever losing the ability to say \emph{why} a number moved.
+
+%======================================================================
+\part*{Glossary}
+\addcontentsline{toc}{part}{Glossary}
+\begin{description}[leftmargin=3.2cm,style=nextline]
+\item[Agent / policy] The LLM that decides what to search and what to answer; ``policy'' is the RL word for it.
+\item[Trajectory $\tau$] One full run on one question: all reasoning, queries, retrieved passages, answer.
+\item[Frozen] Weights are not updated; the model is used only for inference.
+\item[Teacher forcing] Feeding a complete text through the model in one pass (instead of generating it) to read its internal states.
+\item[Hook] A function attached to a layer that receives its outputs during a forward pass; how we read attention.
+\item[Bi-encoder] Retriever that encodes query and passage separately; enables a precomputed index.
+\item[Pooling] Reducing $L$ token vectors to one (mean, CLS, or last token).
+\item[InfoNCE] The contrastive loss that trains retrievers: softmax over positive and negative passages.
+\item[Hard negative] A non-relevant passage that looks relevant; the most informative kind of negative.
+\item[Adapter / LoRA] Small trainable matrices added to a frozen model.
+\item[Policy shift] Using a retriever under a different agent than the one whose trajectories trained it.
+\item[Replay] Re-running retrieval on logged trajectories without re-running the agent.
+\item[Oracle] An upper bound computed with access to gold labels; not deployable.
+\item[Bootstrap] Resampling to estimate the uncertainty of a metric difference.
+\end{description}
+
+\end{document}

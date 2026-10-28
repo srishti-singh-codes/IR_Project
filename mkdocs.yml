@@ -1,0 +1,33 @@
+# Repo docs as a website: `uv run --with mkdocs-material mkdocs serve` (local) or `mkdocs gh-deploy` (GitHub Pages).
+site_name: Earned, Not Lucky
+site_description: Evidence-, history-, and attention-aware retrieval for frozen search agents (UMass CS 646, Fall 2026)
+repo_url: https://github.com/srishti-singh-codes/IR_Project
+docs_dir: .
+site_dir: site
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      toggle: {icon: material/brightness-7, name: Dark}
+    - scheme: slate
+      primary: teal
+      toggle: {icon: material/brightness-4, name: Light}
+  features: [navigation.sections, navigation.top, content.code.copy, search.suggest]
+markdown_extensions: [tables, toc, admonition, pymdownx.superfences, pymdownx.arithmatex]
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+nav:
+  - Home: README.md
+  - Guide: docs/GUIDE.md
+  - Codebases & baselines: docs/BASELINES.md
+  - Data: docs/DATA.md
+  - Experiment plan: docs/EXPERIMENT_PLAN.md
+  - Papers: research/notes/papers.md
+  - Results: results/summary.md
+exclude_docs: |
+  third_party/
+  .venv/
+  site/
+  data/
+  models/
