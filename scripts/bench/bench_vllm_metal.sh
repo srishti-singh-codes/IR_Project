@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# After bench.sh (HF + MLX) has finished and vllm-metal is installed: serve the bf16 MLX conversion of the
+# Timing only: requests use ignore_eos / fixed max_tokens, so continuations include made-up <information> text.
+# After the engine benchmark has finished and vllm-metal (brew) is installed: serve the bf16 MLX conversion of the
 # Search-R1 agent with vllm-metal, then measure single-stream and 8-concurrent throughput and greedy parity.
 set -u
 M=/private/tmp/claude-501/-Users-srishti-Github-IR-Project/d71f9567-49cd-4a81-b974-e099911e2bb7/scratchpad/mlx

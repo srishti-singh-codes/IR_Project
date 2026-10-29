@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Wait for the critic-embed encoder to release the GPU, then time (1) Transformers on MPS at batch 1/2/4/8,
+# Times (1) Transformers on MPS at batch 1/2/4/8, (2) MLX bf16 single and batched, (3) greedy parity.
+# Note: generation is deliberately NOT stopped at </search> here (fixed token budget for timing), so the
+# printed continuations contain made-up <information> text; the real agent loop stops and retrieves.
+# Waits for the critic-embed encoder to release the GPU, then times (1) Transformers on MPS at batch 1/2/4/8,
 # (2) MLX bf16 single-stream and batched, and (3) greedy-output parity HF vs MLX on 3 prompts.
 set -u
 R=/Users/srishti/Github/IR_Project
-S=/private/tmp/claude-501/-Users-srishti-Github-IR-Project/d71f9567-49cd-4a81-b974-e099911e2bb7/scratchpad/mlx
+S="${MLX_DIR:-/private/tmp/claude-501/-Users-srishti-Github-IR-Project/d71f9567-49cd-4a81-b974-e099911e2bb7/scratchpad/mlx}"   # venv with mlx-lm
+export MLX_MODEL="${MLX_MODEL:-$S/searchr1-3b-it-bf16}"           # bf16 conversion: python -m mlx_lm convert --hf-path <agent> --mlx-path ... --dtype bfloat16
 while pgrep -f "er build-index --retriever critic-embed" >/dev/null; do sleep 30; done
 while pgrep -f "er retrieval-eval" >/dev/null; do sleep 15; done
 echo "GPU free at $(date)"
@@ -41,28 +45,29 @@ EOF
 echo "===== MLX bf16"
 cd "$S"
 HF_HUB_OFFLINE=1 .venv/bin/python - <<'EOF' 2>&1 | grep -v -i "warn\|deprecat"
-import time, json, sys
+import time, json
 import mlx.core as mx
 from mlx_lm import load, generate, batch_generate
-sys.path.insert(0, "/Users/srishti/Github/IR_Project/src")
-from earned_retrieval.data.build_corpus import SEARCH_R1_PROMPT
-t0=time.time(); model, tok = load("/private/tmp/claude-501/-Users-srishti-Github-IR-Project/d71f9567-49cd-4a81-b974-e099911e2bb7/scratchpad/mlx/searchr1-3b-it-bf16"); print(f"load {time.time()-t0:.1f}s")
-qs=[json.loads(l)["question"] for l in open("/Users/srishti/Github/IR_Project/data/processed/hotpotqa/test.jsonl")][:8]
-prompts=[tok.apply_chat_template([{"role":"user","content":SEARCH_R1_PROMPT.format(question=q)}], add_generation_prompt=True, tokenize=False) for q in qs]
 from mlx_lm.sample_utils import make_sampler
+# Search-R1 prompt inlined (the MLX venv does not have the project package)
+P=("Answer the given question. You must conduct reasoning inside <think> and </think> first every time you get new information. "
+   "After reasoning, if you find you lack some knowledge, you can call a search engine by <search> query </search> and it will return the top searched results between <information> and </information>. "
+   "You can search as many times as your want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. "
+   "For example, <answer> Beijing </answer>. Question: {question}\n")
+t0=time.time(); model, tok = load(__import__("os").environ["MLX_MODEL"]); print(f"load {time.time()-t0:.1f}s")
+qs=[json.loads(l)["question"] for l in open("/Users/srishti/Github/IR_Project/data/processed/hotpotqa/test.jsonl")][:8]
+texts=[tok.apply_chat_template([{"role":"user","content":P.format(question=q)}], add_generation_prompt=True, tokenize=False) for q in qs]
+ids=[tok.encode(t) for t in texts]          # batch_generate takes token-id lists
 greedy=make_sampler(temp=0.0)
-generate(model, tok, prompt=prompts[0], max_tokens=16, verbose=False, sampler=greedy)
-t0=time.time(); out=generate(model, tok, prompt=prompts[0], max_tokens=96, verbose=False, sampler=greedy); d=time.time()-t0
-n=len(tok.encode(out)); print(f"MLX batch=1 wall={d:.1f}s tokens/s={n/d:.1f} (generated {n})  peak_mem={mx.get_peak_memory()/1e9:.1f}GB")
+generate(model, tok, prompt=texts[0], max_tokens=16, verbose=False, sampler=greedy)
+t0=time.time(); out=generate(model, tok, prompt=texts[0], max_tokens=96, verbose=False, sampler=greedy); d=time.time()-t0
+n=len(tok.encode(out)); print(f"MLX batch=1 wall={d:.1f}s tokens/s={n/d:.1f} (generated {n}) peak_mem={mx.get_peak_memory()/1e9:.1f}GB")
 for bs in (2,4,8):
-    try:
-        t0=time.time(); res=batch_generate(model, tok, prompts=prompts[:bs], max_tokens=96, verbose=False, sampler=greedy); d=time.time()-t0
-        n=sum(len(tok.encode(t)) for t in res.texts); print(f"MLX batch={bs} wall={d:.1f}s tokens/s total={n/d:.1f} per-seq={n/d/bs:.1f} peak_mem={mx.get_peak_memory()/1e9:.1f}GB")
-    except Exception as e:
-        print(f"MLX batch={bs} failed: {type(e).__name__}: {str(e)[:120]}")
-long=prompts[0]+("Doc 1(Title: x) " + "lorem ipsum dolor sit amet "*60)*6
+    t0=time.time(); res=batch_generate(model, tok, prompts=ids[:bs], max_tokens=96, verbose=False, sampler=greedy); d=time.time()-t0
+    n=sum(len(tok.encode(t)) for t in res.texts); print(f"MLX batch={bs} wall={d:.1f}s tokens/s total={n/d:.1f} per-seq={n/d/bs:.1f} peak_mem={mx.get_peak_memory()/1e9:.1f}GB")
+long=texts[0]+("Doc 1(Title: x) " + "lorem ipsum dolor sit amet "*60)*6
 t0=time.time(); generate(model, tok, prompt=long, max_tokens=32, verbose=False, sampler=greedy); print(f"MLX long-context prompt_len={len(tok.encode(long))} 32 new tokens wall={time.time()-t0:.1f}s")
 for i in range(3):
-    o=generate(model, tok, prompt=prompts[i], max_tokens=80, verbose=False, sampler=greedy); print(f"MLX greedy[{i}]:", json.dumps(o))
+    o=generate(model, tok, prompt=texts[i], max_tokens=80, verbose=False, sampler=greedy); print(f"MLX greedy[{i}]:", json.dumps(o))
 EOF
 echo "===== done $(date)"
