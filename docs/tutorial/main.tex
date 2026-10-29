@@ -386,20 +386,67 @@ NQ, HotpotQA, etc. \textbf{We take} the frozen 3B-instruct PPO checkpoint, its p
 checkpoints (GRPO, base, 7B) as agents $B$ for RQ4.
 
 \subsection*{[11] PathRouter (Wang et al., 2026)}
-\textbf{Problem.} Outcome-only RL rewards lucky trajectories (correct answer without the evidence) the same as
-earned ones (\emph{reward aliasing}). \textbf{Method.} In the Graph-R1 setting, score each trajectory by answer
-correctness \emph{and} overlap between the retrieved path and the gold evidence; use a frozen gold-evidence teacher
-for weak trajectories. \textbf{Result.} 42\% / 47\% of a 7B agent's correct HotpotQA / MuSiQue answers have no gold
-overlap; fixing the reward raises 7B average F1 from 57.8 to 62.7 over Graph-R1. \textbf{We take} the lucky-share
-statistic as motivation and the same evidence-overlap test---but we move it from the agent's reward into the
-retriever's training data. No public code.
+\textbf{Problem: answer--path reward aliasing.} Outcome-only RL pays the same reward for a correct answer built on
+retrieved evidence and for a correct answer recalled from memory with useless retrieval (their Figure~1b: F1 $1.00$,
+evidence overlap $0.04$), and punishes a wrong answer with good evidence like a total failure. A scalar reward also
+never says \emph{which} query was wrong (search-update ambiguity).
+\textbf{Method.} Two diagnostics per sampled trajectory $\tau_i$:
+\[
+C_i=\mathbb 1\big[\mathrm{EM}(a_i,a^*)>0\ \vee\ \mathrm{F1}(a_i,a^*)\ge\theta_C\big],\qquad
+P_i=\frac{1}{|S_{gt}|}\sum_{s\in S_{gt}}\mathrm{F1}\big(\mathrm{retrieved}(\tau_i),\,s\big),
+\]
+i.e.\ $C$ = answer correct (with $\theta_C{=}0.5$), $P$ = mean token-F1 between everything retrieved and each gold
+supporting passage $s$ (threshold $\theta_P{=}0.1$). These route every trajectory into four cells: faithful success
+($C{\uparrow}P{\uparrow}$), \emph{shortcut} ($C{\uparrow}P{\downarrow}$), evidence-present reasoning failure
+($C{\downarrow}P{\uparrow}$), joint failure. The GRPO advantage is rescaled per cell,
+$\tilde A(\tau_i)=w_{\text{route}}(C_i,P_i)\,\hat A(\tau_i)$ with weights $1.0/0.5/0.3$ (faithful and joint
+failure / shortcut / evidence-present failure), and for low-$P$ trajectories only, a frozen reference model that
+\emph{sees the gold passages} teaches the student's reasoning and query tokens through a forward KL on its top-128
+vocabulary entries. Reward $R=r_a+0.5\,r_p+r_s$ with $r_a{=}$F1, $r_p{=}P_i$, and shaping terms (exploration $+0.2$,
+lazy $-0.25$, timeout $-0.5$, redundancy $-0.1$).
+\textbf{Result.} 7B average F1 over Graph-R1 $57.82\to62.74$ (HotpotQA $+7.4$, MuSiQue $+8.2$); the shortcut share of
+correct trajectories falls (HotpotQA $23.4\to20.3$, MuSiQue $16.4\to11.7$ percentage points of all trajectories).
+Ablations: uniform KL is \emph{worse} than no KL; selective KL on low-$P$ trajectories is what helps.
+\begin{warn}{Where our ``42\% / 47\%'' comes from, exactly}
+Figure~3 of PathRouter (Graph-R1-7B, ``Base'' rows) gives the trajectory mix in percent: HotpotQA faithful $32.0$,
+shortcut $23.4$; MuSiQue faithful $18.8$, shortcut $16.4$. Hence $23.4/(32.0+23.4)=42.2\%$ and
+$16.4/(18.8+16.4)=46.6\%$ of \emph{correct-by-$\theta_C$} trajectories have token overlap with gold below
+$\theta_P=0.1$. That is not ``EM-correct with no gold passage retrieved'' (our definition), and their UAR
+(fraction of answer tokens absent from every retrieved passage) is a third quantity. We measure our own rate with
+explicit denominators and quote theirs with their definition.
+\end{warn}
+\textbf{We take.} The $2\times2$ taxonomy as \emph{offline data routing}: $C(\tau)=\mathbb 1[\mathrm{EM}{=}1]$ and
+passage-ID coverage $E(\tau)=|U(\tau)\cap G_Q|/|G_Q|$ (our corpus makes lexical overlap unnecessary). Cells decide how
+much to trust a trajectory's attention pseudo-labels; gold positives are kept across outcomes. The RL machinery
+itself cannot apply to a frozen agent, and there is no public code.
 
-\subsection*{[Setting] Graph-R1 (Luo et al., ICML 2026) and [12] EKA (Wang et al., 2025)}
-Graph-R1 trains an agent to query a knowledge hypergraph with RL; its released datasets (2Wiki, HotpotQA, MuSiQue,
-NQ, PopQA, TriviaQA) define the corpus as the union of each question's candidate paragraphs, which PathRouter and EKA
-reuse and we rebuild. EKA (\emph{Early Knowledge Alignment}) retrieves top-$k$ passages for the original question
-\emph{before} the agent starts planning and prepends them, so planning is grounded; training-free at inference. We
-keep it as an ablation (``give the agent evidence up front'') that our selection method should beat or combine with.
+\subsection*{[Setting] Graph-R1 (Luo et al., ICML 2026)}
+Graph-R1 trains an agent to query a knowledge hypergraph with RL. Its released datasets (2Wiki, HotpotQA, MuSiQue,
+NQ, PopQA, TriviaQA) define the corpus as the union of each question's candidate paragraphs. PathRouter and EKA
+evaluate in this setting and we rebuild it from the public HotpotQA/MuSiQue sources.
+
+\subsection*{[12] EKA: Multi-hop Reasoning via Early Knowledge Alignment (Wang et al., 2025)}
+\textbf{Problem: plan failure.} Iterative agents write their first plan and query before seeing any evidence, so the
+plan rests on parametric guesses (a wrong bridge entity, an over-packed query). Once the guess is in the history it
+propagates: a \emph{successful} search for the wrong entity still ends in the wrong answer.
+\textbf{Method.} Retrieve once with the raw question before any generation, $P_0=\mathrm{Retrieve}(q,D,k)$, and insert
+$P_0$ in the agent's native observation format so the first reasoning step is sampled from
+$\pi_\theta(\cdot\mid q,P_0)$ instead of $\pi_\theta(\cdot\mid q)$; then run the unchanged loop. Nothing else changes:
+no rewriting, no reranking, no new loss. Two modes: during RL training (rollouts start from $(q,P_0)$) or
+training-free at inference on a frozen checkpoint; only the second applies to us. The appendix motivates it with
+$V_{t-1}-V_t=I(A^*;P_t\mid Q,\mathcal H_{t-1})$: each retrieval removes answer uncertainty, and starting from
+$\mathcal H_0=\{P_0\}$ removes some before the first plan.
+\textbf{Result.} Trained mode, Graph-R1 setting: Search-R1-GRPO average F1 $43.80\to55.44$, Search-R1-PPO
+$46.23\to53.90$, Graph-R1-7B $57.82\to60.65$. Search-R1 setting (full Wikipedia, E5): average F1 $38.50\to44.80$.
+Training-free on large frozen models (their Table~5): Qwen2.5-32B MuSiQue F1 $8.29\to13.04$, Qwen3-235B HotpotQA
+$37.80\to48.82$. Average turns fall $3.26\to2.22$.
+\textbf{Caveats.} Their ``retrieval precision'' is embedding cosine between retrieved and gold text, not recall@$k$;
+fewer turns is not lower cost because the initial call is outside the turn count; trained-mode gains ($+6$ to $+12$
+F1) are not what a frozen 3B checkpoint should be expected to show; no equal-budget comparison, no seeds.
+\textbf{We take.} One extra retrieval with the raw question, $k_0{=}3$, inserted as an ordinary observation and
+\emph{counted against the same call budget} (no-EKA: $0+5$ calls; EKA: $1+4$), run as a $2\times2$ factorial against
+attention-selected input with interaction $\Delta=(Y_D-Y_C)-(Y_B-Y_A)$; live rollouts only; coverage found
+\emph{after} $P_0$ reported separately.
 
 \section{Retriever training from agent feedback}
 
@@ -479,9 +526,37 @@ Beats fixed-interval and other dynamic RAG triggers on 2Wiki/HotpotQA/IIRC/Strat
 \textbf{We take} attention-as-selector ($\phi$); DRAGIN applies it within one answer, we apply it to the agent's
 own multi-turn history, and we also use it as a training label.
 
-\subsection*{[13] Attention-driven keyword extraction for conversational RAG (Zhao \& Huang, CAICE 2026)}
-Uses the LM's attention over the dialogue history to pick keywords for the retrieval query, for human--assistant
-conversations. Evidence that attention selects the useful history tokens; we move it to self-generated agent turns.
+\subsection*{[13] Attention-Driven Keyword Extraction for Conversational RAG (Zhao \& Huang, CAICE 2026)}
+\textbf{Problem.} A conversational question (``what happened after the suspect was arrested?'') cannot be retrieved
+alone; an LLM rewrite fixes that but (a) omits keywords from earlier turns and (b) hallucinates terms. Using the whole
+history as the query adds noise.
+\textbf{Method: read the rewriter's own attention.} While the LLM writes rewrite tokens $i=1..m$, $A^{(l,h)}_{ij}$ is its
+attention from output token $i$ to history token $j$ (layer $l$, head $h$). Four steps:
+\begin{enumerate}[leftmargin=1.6em]
+\item \emph{Aggregate heads.} Either average the heads of one layer, $s^{(l)}_j=\sum_i\frac1H\sum_h A^{(l,h)}_{ij}$, or
+      pick \emph{expert heads} $\mathcal E$ by validation retrieval accuracy and average only those,
+      $s_j=\frac{1}{|\mathcal E|}\sum_{(l,h)\in\mathcal E}\sum_i A^{(l,h)}_{ij}$.
+\item \emph{Choose output rows by attention entropy.} Renormalise each row over non-stopword history positions,
+      $\tilde A_{ij}=A_{ij}/\sum_{k\in\mathcal D_{\text{non-stop}}}A_{ik}$, compute
+      $\mathcal H_i=-\sum_j\tilde A_{ij}\log\tilde A_{ij}$, and keep the top-$\alpha\%$ rows ($\alpha{\approx}60$).
+      High entropy = attention spread across several turns = a token that \emph{integrates} context; low entropy =
+      a narrowly syntactic token.
+\item \emph{Top-$K$ words per kept row, then union}: $\mathcal K=\bigcup_{i\in\mathcal T_{\text{sel}}}\mathrm{topK}_j(w_j;A_{ij})$,
+      $K{=}3$, deduplicated.
+\item \emph{Hybrid query} $q''=q'\oplus\mathcal K$ (rewrite plus keywords). The same $s_j$ summed per turn, thresholded,
+      also selects which history turns to keep for generation (KBC).
+\end{enumerate}
+\textbf{Result} (CORAL, Qwen2.5-1.5B, their Table~1): BM25 NDCG@3 rewrite $33.1\to$ hybrid $37.1$; ANCE
+$29.8\to31.9$, but ANCE with keywords \emph{alone} drops to $27.8$. $K{=}3$ and $\alpha{=}60\%$ are the best settings;
+the best single layer is at $60$--$70\%$ depth (layer 22 of 36 for the 3B model) and heads vary enormously
+(layer-15 heads of the 7B model range $12.7$--$35.2$).
+\textbf{Caveats.} One dataset and model family; layer/head choices are not known to transfer; ``zero extra cost''
+only holds if attention is already materialised (fused kernels do not expose it); bags of words lose negation and
+relations.
+\textbf{We take.} This is the closest ancestor of our $\phi(s_t)$: rows = the agent's own sub-query tokens, columns =
+its history; entropy-based row selection with a mass check; top-3 attended words per row, reconstructed into short
+readable spans rather than a word bag; and the hybrid rule ``intact $q_t$ plus a short selected context'' (keywords
+alone hurt dense retrievers). $\alpha$, $K$, layers and heads become a dev-set grid for Search-R1, not constants.
 
 \section{Benchmark}
 
@@ -582,6 +657,112 @@ agent training (F2) strictly as a single control run in Phase 2, never as part o
 answers the reviewer's ``is it just the tiny adapter?'' without ever losing the ability to say \emph{why} a number moved.
 
 %======================================================================
+
+%======================================================================
+\part{The combined method and what to change in the proposal}
+%======================================================================
+This part condenses the team's design discussion (full version: \texttt{research/notes/paper\_deep\_dives.md},
+Sections~4--5). It is the plan we will actually run.
+
+\section{Two attention signals, two different moments}
+\begin{center}\small
+\begin{tabular}{p{3.3cm}p{4.4cm}p{6.6cm}}
+\toprule
+Signal & Available when & Use \\
+\midrule
+Pre-search: sub-query tokens $q_t\to$ history $s_t$ & after the agent writes $q_t$, before retrieval & build the retriever input (training-free, RQ2) \\
+Post-read: next reasoning $r_{t+1}\to$ passages $D_t$ & only after the agent has read $D_t$ & offline supervision for the adapter (RQ3); never to choose $D_t$ itself \\
+\bottomrule
+\end{tabular}
+\end{center}
+Keeping the two apart is what makes the inference loop simple (Figure~\ref{fig:loop}) and the study honest: if
+the post-read signal turns out weak, the training-free part still stands.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small,align=center},node distance=6mm]
+\node[draw,fill=attn,minimum width=3.4cm] (ag) {frozen agent:\\ reasoning $r_t$, sub-query $q_t$};
+\node[draw,fill=tok,right=of ag,minimum width=3.4cm] (sel) {select history by\\ $q_t$'s attention $\to\phi(s_t)$};
+\node[draw,fill=mlp,right=of sel,minimum width=3.4cm] (ret) {frozen E5 (+ optional\\ 25K-param adapter)};
+\node[draw,fill=gold,right=of ret,minimum width=2.8cm] (pen) {soft penalty on\\ already-read ids $M_t$};
+\draw[-{Stealth}] (ag)--(sel); \draw[-{Stealth}] (sel)--(ret); \draw[-{Stealth}] (ret)--(pen);
+\draw[-{Stealth}] (pen.south) |- ++(0,-6mm) -| node[pos=0.25,below]{top-3 passages appended; post-read attention logged for offline use} (ag.south);
+\end{tikzpicture}
+\caption{The inference loop. Only the blue box is new at inference time; everything in it is training-free.}
+\label{fig:loop}
+\end{figure}
+
+\section{The training-free core (RQ2)}
+Retriever input $x_t=q_t\oplus\phi(s_t)$ with: attention rows restricted to eligible history (question, reasoning,
+previous sub-queries, previously read passages; never instructions or the query itself); per row, normalised entropy
+over the eligible positions \emph{and} a minimum attention-mass check (a row that barely looks at the history must not
+count as informative after renormalisation); top-60\% rows, top-3 words each, reconstructed into short readable spans
+(keep names, dates, negation), capped at 64--96 tokens, appended after the intact $q_t$ as ``Context: \ldots''.
+Score $s'_t(d)=s_t(d)-\lambda\,\mathbb 1[d\in M_t]$ with $\lambda\in\{0,0.02,0.05\}$ on normalised dot products
+(a soft penalty, not exclusion: re-reading a passage is sometimes right). Mandatory baselines on the same frozen
+retriever: $q_t$ alone; $Q\oplus q_t$ (Agentic-R); $r_t\oplus q_t$ (AgentIR, which already gains without
+training); previous sub-queries $+q_t$ (ITER); most-recent context $+q_t$; random/shuffled selection of the same
+length; DRAGIN-style attention selection at the search boundary; and the HAConvDR oracle. All at matched input budgets.
+
+\section{The optional learned part (RQ1, RQ3)}
+Only the query adapter is trained ($\hat z=\mathrm{normalise}(z+UVz)$; initialise one factor at zero and the other
+randomly, since zero for both gives zero gradients to both). Separate two questions that the proposal's C1--C4 mixed:
+\emph{which trajectories are eligible} (All / Correct / Evidence-filtered = correct with full passage-ID coverage) and
+\emph{what the per-passage target is} (uniform over the passages the agent was shown vs.\ post-read attention). The
+factorial All/exposure, Correct/exposure, Evidence/exposure, Evidence/attention (plus All/attention and a
+gold-positive headroom reference), size-matched and matched on hop count and difficulty, answers: does evidence
+filtering help; do attention targets help; does filtering help the attention teacher. PathRouter's cells set how
+much to trust attention pseudo-labels ($w{=}1$ if $C{=}1,E{=}1$; $\omega\in\{0.5,1\}$ if $C{=}0,E{=}1$; $0$ if
+$E<1$) while gold positives are kept across outcomes. Post-read scores come in two versions, mass and length-normalised
+density, each checked against rank-only, overlap-only and length-only baselines \emph{within} a question, and
+position effects are calibrated with randomised-order development runs rather than a per-slot mean.
+
+\section{EKA as a controlled ablation}
+One raw-question retrieval $D_0$ ($k_0{=}3$) inserted as an observation, counted in the budget ($1+4$ vs $0+5$
+calls), crossed with attention-selected input. Live rollouts only; report coverage after $D_0$ separately; check
+whether attention amplifies a misleading $D_0$.
+
+\section{Experiment order and metrics}
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{100-question pilot}: rollout time and memory, extraction time, how many trajectories survive strict
+      filtering, and whether post-read attention beats rank/overlap/length baselines within questions. If it does
+      not, RQ2 becomes the whole study.
+\item \textbf{Frozen replay} of the eight input conditions on logged trajectories (retrieval metrics only).
+\item \textbf{Adapter label experiments} with the input fixed; then combine the best input with the best labels.
+\item \textbf{Live rollouts} for the strongest baseline and the two best variants chosen on dev; EKA factorial
+      screened on dev first.
+\item \textbf{One intervention}: delete an attended span from the retriever input only and measure
+      $\Delta(c)=\mathrm{Recall@}k(x_t)-\mathrm{Recall@}k(x_t\setminus c)$ against random spans of matched length,
+      stratified by whether the span was a supported fact, an incorrect hypothesis, an unresolved one, or redundant.
+\end{enumerate}
+Metrics in four groups: answer (EM, F1); retrieval (recall@3, candidate recall@20, trajectory coverage,
+full-support coverage); evidence-conditioned outcomes (correct with full / partial / zero support, with both the
+conditional rate $\#\{C{=}1,P{=}0\}/\#\{C{=}1\}$ and the unconditional rate); cost (calls, tokens, attention
+overhead, latency, peak memory). Bootstrap over questions. Splits: 1,300 fit / 200 dev / 500 eval per dataset.
+
+\section{Corrections to the proposal}
+\begin{enumerate}[leftmargin=1.6em]
+\item AgentIR already shows a \emph{training-free} gain from reasoning+query ($48.67\to55.54$ on Tongyi-DR; trained
+      $66.27$). The claim that reasoning-aware input needs retriever training is wrong; $r_t\oplus q_t$ is a required baseline.
+\item The 42\%/47\% statistic is PathRouter's shortcut share at $\theta_P{=}0.1$ token overlap among
+      $\theta_C$-correct trajectories, not ``EM-correct with no gold passage''. Re-measure on our own trajectories.
+\item ``Lucky negatives'' (C3) cannot be inferred from a trajectory label: a correct-without-support trajectory may still
+      contain a valid bridge passage. A negative needs a local relevance decision and a sample audit; defer C3 until
+      reliable pairs exist.
+\item Say ``correct with full annotated coverage'' and ``correct without annotated support'' rather than faithful/lucky
+      when writing; evidence presence is not causal faithfulness.
+\item Per-slot mean subtraction is not enough for position bias (rank correlates with relevance); calibrate with
+      randomised passage order on dev.
+\item ``Attention is free'': no extra model, but extraction has real memory and time cost (full storage $\propto LHn^2$);
+      extract selected layers, heads and rows, reduce immediately, or recompute selected rows from $Q/K$.
+\item Novelty: DRAGIN and Attrieval already use attention to build queries; ITER already penalises repeats; LRAT's
+      first pipeline filters by correctness; AgentIR's DR-Synth uses gold. Our contribution is the temporally separated
+      use of the frozen agent's own attention, under evidence-aware trajectory selection, matched budgets and interventions.
+\item EKA's trained-mode gains are not the expected frozen gain; count $D_0$ in the budget.
+\item The 15--25 GPU-hour estimate holds only at $\approx8$ s per rollout; make it pilot-conditional, and disclose that
+      the agent checkpoint was trained on NQ and HotpotQA.
+\end{enumerate}
+
 \part*{Glossary}
 \addcontentsline{toc}{part}{Glossary}
 \begin{description}[leftmargin=3.2cm,style=nextline]

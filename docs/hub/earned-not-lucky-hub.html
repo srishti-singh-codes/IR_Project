@@ -1,0 +1,291 @@
+<title>Earned Not Lucky Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<style>
+/* Layout: fixed left rail of sections (horizontal tab strip on phones), reading column on the right. */
+:root{
+  --bg:#f7f8f6; --surface:#ffffff; --fg:#1d2320; --muted:#5e6862; --line:#d9ded9;
+  --accent:#1f6f5f; --accent-soft:#e3f0ec; --warn:#9a5b00; --warn-soft:#fff3dc; --code:#eef1ee;
+  --display:"Newsreader",Georgia,serif; --body:"IBM Plex Sans",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#151a18; --surface:#1d2321; --fg:#e8ece9; --muted:#9aa49e; --line:#313a36;
+  --accent:#6fc2ad; --accent-soft:#1d3a33; --warn:#e5b566; --warn-soft:#3a2d14; --code:#232b28; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#151a18; --surface:#1d2321; --fg:#e8ece9; --muted:#9aa49e; --line:#313a36;
+  --accent:#6fc2ad; --accent-soft:#1d3a33; --warn:#e5b566; --warn-soft:#3a2d14; --code:#232b28; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55;margin:0}
+a{color:var(--accent)}
+.shell{display:flex;min-height:100%}
+nav.rail{width:250px;flex:0 0 250px;position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid var(--line);background:var(--surface);
+  padding-block:20px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:12px;display:flex;flex-direction:column;gap:4px}
+.brand{font-family:var(--display);font-size:22px;font-weight:600;line-height:1.15;margin:0 0 2px 8px;text-wrap:balance}
+.brand small{display:block;font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.rail .group{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 8px 2px}
+.rail button{all:unset;cursor:pointer;display:block;padding:7px 10px;border-radius:6px;font-size:14.5px;color:var(--fg)}
+.rail button:hover{background:var(--code)}
+.rail button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.rail button:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{flex:1;min-width:0;padding-block:28px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.page{max-width:820px;margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+h1.title{font-family:var(--display);font-size:38px;font-weight:600;line-height:1.1;margin:4px 0 6px;text-wrap:balance}
+.lede{color:var(--muted);font-size:17px;margin:0 0 22px;max-width:62ch}
+.md{max-width:72ch}
+.md h1{font-family:var(--display);font-size:32px;font-weight:600;line-height:1.15;margin:26px 0 8px;text-wrap:balance}
+.md h2{font-family:var(--display);font-size:25px;font-weight:600;margin:30px 0 8px;padding-top:14px;border-top:1px solid var(--line);text-wrap:balance}
+.md h3{font-size:18px;font-weight:600;margin:22px 0 6px}
+.md p,.md li{max-width:68ch}
+.md code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:.1em .35em;border-radius:4px}
+.md pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;font-family:var(--mono);font-size:13.5px;line-height:1.5}
+.md pre code{background:none;padding:0}
+.md table{border-collapse:collapse;font-size:14px;margin:10px 0}
+.md .tablewrap{overflow-x:auto;margin:12px 0;max-width:100%}
+.md th,.md td{border:1px solid var(--line);padding:6px 9px;vertical-align:top;text-align:left}
+.md th{background:var(--code);font-weight:600}
+.md blockquote{border-left:3px solid var(--accent);margin:12px 0;padding:4px 14px;color:var(--muted)}
+.md img{max-width:100%}
+.md hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card h3{margin:0;font-size:17px;font-family:var(--display);font-weight:600}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card .meta{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:6px;padding:8px 14px;font:500 14px var(--body);cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.status{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:12px 0 22px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-family:var(--display);font-size:28px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.pill{display:inline-block;font-size:11.5px;letter-spacing:.04em;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:600;text-transform:uppercase}
+.pill.update{background:var(--warn-soft);color:var(--warn)}
+.pill.question{background:var(--code);color:var(--muted)}
+.pill.decision{background:var(--accent);color:#fff}
+.timeline{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+.note header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:6px}
+.note h3{margin:0;font-size:17px;font-weight:600;flex:1 1 auto;min-width:0}
+.note .by{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.note .body{white-space:pre-wrap;font-size:15px}
+.note .body a{word-break:break-all}
+.note .actions{margin-top:8px;display:flex;gap:8px}
+.note .actions button{all:unset;cursor:pointer;font-size:12.5px;color:var(--muted);text-decoration:underline}
+form.compose{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;margin:12px 0 24px}
+form.compose .row{display:flex;flex-wrap:wrap;gap:10px}
+form.compose input[type=text],form.compose textarea,form.compose select{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+form.compose input[type=text]{flex:1 1 240px}
+form.compose textarea{width:100%;min-height:110px;resize:vertical}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-size:14px;margin:0 0 14px}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;margin:0 0 18px;color:var(--muted)}
+.toc a{color:var(--muted)}
+.loading{color:var(--muted);font-style:italic}
+@media (max-width:760px){
+  .shell{flex-direction:column}
+  nav.rail{width:auto;flex:none;position:sticky;top:env(safe-area-inset-top,0px);height:auto;border-right:0;border-bottom:1px solid var(--line);
+    flex-direction:row;flex-wrap:nowrap;overflow-x:auto;gap:2px;padding-block:10px;padding-right:max(16px,env(safe-area-inset-right,0px));align-items:center;z-index:5}
+  .brand{display:none}.rail .group{display:none}
+  .rail button{white-space:nowrap;font-size:13.5px;padding:6px 10px}
+  h1.title{font-size:30px}
+}
+@media (prefers-reduced-motion:no-preference){ .rail button{transition:background .12s} }
+</style>
+
+<div class="shell">
+<nav class="rail" aria-label="Sections">
+  <h1 class="brand">Earned, Not Lucky<small>CS 646 · Fall 2026 · project hub</small></h1>
+  <div class="group">Start</div>
+  <button data-tab="overview">Overview</button>
+  <button data-tab="start">Start here (5 days)</button>
+  <button data-tab="notes">Notes &amp; updates</button>
+  <button data-tab="documents">Documents (PDF)</button>
+  <div class="group">Understand</div>
+  <button data-tab="guide">Project guide</button>
+  <button data-tab="papers">Papers</button>
+  <button data-tab="deepdives">Paper deep dives</button>
+  <button data-tab="survey">Survey extras</button>
+  <button data-tab="baselines">Codebases &amp; baselines</button>
+  <button data-tab="data">Data</button>
+  <div class="group">Do</div>
+  <button data-tab="plan">Experiment plan</button>
+  <button data-tab="results">Results</button>
+  <button data-tab="readme">README</button>
+</nav>
+<main><div class="page" id="page"></div></main>
+</div>
+
+<script>
+(function(){
+  const REPO = "https://github.com/srishti-singh-codes/IR_Project";
+  const BLOB = REPO + "/blob/main/";
+  const TABS = {
+    overview:  {title:"Earned, Not Lucky", eyebrow:"Project hub", kind:"overview"},
+    start:     {title:"Start here", eyebrow:"docs/START_HERE.md", file:"docs/START_HERE.md"},
+    notes:     {title:"Notes & updates", eyebrow:"Shared board", kind:"notes"},
+    documents: {title:"Documents", eyebrow:"PDF", kind:"documents"},
+    guide:     {title:"Project guide", eyebrow:"docs/GUIDE.md", file:"docs/GUIDE.md"},
+    papers:    {title:"Papers", eyebrow:"research/notes/papers.md", file:"docs/papers.md"},
+    deepdives: {title:"Paper deep dives", eyebrow:"research/notes/paper_deep_dives.md", file:"docs/paper_deep_dives.md"},
+    survey:    {title:"Survey extras", eyebrow:"research/notes/survey_extra.md", file:"docs/survey_extra.md"},
+    baselines: {title:"Codebases & baselines", eyebrow:"docs/BASELINES.md", file:"docs/BASELINES.md"},
+    data:      {title:"Data", eyebrow:"docs/DATA.md", file:"docs/DATA.md"},
+    plan:      {title:"Experiment plan", eyebrow:"docs/EXPERIMENT_PLAN.md", file:"docs/EXPERIMENT_PLAN.md"},
+    results:   {title:"Results", eyebrow:"results/summary.md", file:"docs/summary.md"},
+    readme:    {title:"README", eyebrow:"README.md", file:"docs/README.md"},
+  };
+  const MD_TO_TAB = {"docs/GUIDE.md":"guide","docs/BASELINES.md":"baselines","docs/DATA.md":"data","docs/EXPERIMENT_PLAN.md":"plan",
+    "docs/START_HERE.md":"start","research/notes/papers.md":"papers","research/notes/paper_deep_dives.md":"deepdives",
+    "research/notes/survey_extra.md":"survey","README.md":"readme","results/summary.md":"results",
+    "GUIDE.md":"guide","BASELINES.md":"baselines","DATA.md":"data","EXPERIMENT_PLAN.md":"plan","START_HERE.md":"start",
+    "../research/notes/papers.md":"papers","../research/notes/paper_deep_dives.md":"deepdives","../research/notes/survey_extra.md":"survey",
+    "../README.md":"readme"};
+  const PDFS = {"tutorial/main.pdf":"tutorial.pdf","docs/tutorial/main.pdf":"tutorial.pdf","report/milestone1/main.pdf":"milestone1.pdf",
+    "../research/papers/IR_Project_Proposal.pdf":"proposal.pdf","research/papers/IR_Project_Proposal.pdf":"proposal.pdf"};
+  const page = document.getElementById("page");
+  const buttons = [...document.querySelectorAll(".rail button")];
+  let current = null, db = null, user = null, unsub = null, canWrite = null, myId = null, profiles = {}, isAdmin = false;
+
+  function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+  function head(tab, lede){ return `<div class="eyebrow">${esc(tab.eyebrow)}</div><h1 class="title">${esc(tab.title)}</h1>${lede?`<p class="lede">${lede}</p>`:""}`; }
+
+  function fixLinks(root){
+    root.querySelectorAll("a[href]").forEach(a => {
+      const href = a.getAttribute("href");
+      if (/^(https?:|#|mailto:)/.test(href)) { if (/^https?:/.test(href)) a.target = "_blank"; return; }
+      const clean = decodeURIComponent(href.replace(/^\.\//,"").split("#")[0]);
+      if (MD_TO_TAB[clean]) { a.href = "#" + MD_TO_TAB[clean]; a.addEventListener("click", e => { e.preventDefault(); show(MD_TO_TAB[clean]); }); return; }
+      if (PDFS[clean]) { a.href = PDFS[clean]; a.target = "_blank"; return; }
+      a.href = BLOB + clean.replace(/^(\.\.\/)+/,""); a.target = "_blank";
+    });
+    root.querySelectorAll("table").forEach(t => { const w = document.createElement("div"); w.className = "tablewrap"; t.parentNode.insertBefore(w, t); w.appendChild(t); });
+    root.querySelectorAll("h2,h3").forEach((h,i) => { if(!h.id) h.id = "s" + i + "-" + h.textContent.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,40); });
+  }
+
+  async function renderMarkdown(tab){
+    page.innerHTML = head(tab) + `<p class="loading">Loading ${esc(tab.file)}…</p>`;
+    try {
+      const r = await fetch(tab.file); if (!r.ok) throw new Error(r.status);
+      const text = await r.text();
+      const html = (window.marked ? marked.parse(text, {gfm:true, breaks:false}) : "<pre>"+esc(text)+"</pre>");
+      page.innerHTML = head(tab, `Source file in the repository: <a href="${BLOB}${esc(tab.eyebrow)}" target="_blank">${esc(tab.eyebrow)}</a>`) + `<div class="md">${html}</div>`;
+      const md = page.querySelector(".md"); fixLinks(md);
+      const hs = [...md.querySelectorAll("h2")];
+      if (hs.length > 2) { const toc = document.createElement("div"); toc.className = "toc"; toc.innerHTML = hs.map(h => `<a href="#${h.id}">${esc(h.textContent)}</a>`).join(""); md.prepend(toc);
+        toc.querySelectorAll("a").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.getElementById(a.getAttribute("href").slice(1))?.scrollIntoView({behavior:"smooth",block:"start"}); })); }
+    } catch (e) {
+      page.innerHTML = head(tab) + `<div class="banner">Could not load this page (${esc(e.message||e)}). Open it on GitHub instead: <a href="${BLOB}${esc(tab.eyebrow)}" target="_blank">${esc(tab.eyebrow)}</a></div>`;
+    }
+  }
+
+  function renderOverview(tab){
+    page.innerHTML = head(tab, "Evidence-, history-, and attention-aware retrieval for frozen search agents. One place for the team: the on-ramp, guides, the codebase map, papers, the plan, results, and a shared board for notes and updates.") + `
+      <div class="status">
+        <div class="stat"><b>13</b><span>upstream repos pinned as submodules</span></div>
+        <div class="stat"><b>44,666</b><span>passages in the union corpus</span></div>
+        <div class="stat"><b>2 × 2,000</b><span>questions (HotpotQA, MuSiQue)</span></div>
+        <div class="stat"><b>0.78</b><span>E5 gold recall@3, HotpotQA (raw question)</span></div>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>New here?</h3><p>Five days from “basic IR and neural nets” to running an experiment: concepts, papers in order, the code, a task.</p><div><button class="btn" data-go="start">Start here</button></div></div>
+        <div class="card"><h3>Tutorial (PDF)</h3><p>18 pages: the maths from scratch, the proposal, the 14 papers, freezing vs fine-tuning, and Part V, the method we will run.</p><div><a class="btn ghost" href="tutorial.pdf" target="_blank">Open tutorial.pdf</a></div></div>
+        <div class="card"><h3>Milestone 1 report</h3><p>ACM sigconf draft with measured baselines. Due 30 Oct, 11:59 PM ET.</p><div><a class="btn ghost" href="milestone1.pdf" target="_blank">Open milestone1.pdf</a></div></div>
+        <div class="card"><h3>Repository</h3><p>Private GitHub repo with the code, data builders, experiment scripts and submodules.</p><div><a class="btn ghost" href="${REPO}" target="_blank">Open on GitHub</a></div></div>
+      </div>
+      <div class="md">
+      <h2>Where things stand</h2>
+      <ul>
+        <li><b>Done:</b> datasets in the Graph-R1 setting, BM25 and E5 indexes, the frozen Search-R1 agent loop on Mac and CUDA, retrieval-only rows, agent pilots, the E1/E2/E3 modules, scripts for E1–E4 and RQ4, the report draft, the tutorial, the on-ramp, deep-dive notes on ADKE / EKA / PathRouter.</li>
+        <li><b>Queued:</b> Agentic-R and Critic-Embed indexes, the 100-question pilot for all four retrievers (<code>LIMIT=100 bash scripts/run_baselines.sh</code>), E1 on the training questions.</li>
+        <li><b>Decisions on record:</b> agent stays frozen; adapter grid first, then full E5 fine-tuning for four cells (tutorial Part IV). Nine corrections to the proposal are listed in tutorial Part V and in the deep-dives page.</li>
+      </ul>
+      <h2>How the pages are kept current</h2>
+      <p>Every page under “Understand” and “Do” is the Markdown file of the same name in the repository, rendered here. Edit the file in git and ask for the hub to be refreshed; post running commentary on the <a href="#notes">Notes &amp; updates</a> board instead.</p>
+      </div>`;
+    page.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+  }
+
+  function renderDocuments(tab){
+    page.innerHTML = head(tab, "The PDFs. Each opens in a new tab; the LaTeX sources live in the repository.") + `
+      <div class="cards">
+        <div class="card"><h3>Reader's guide (tutorial)</h3><p>18 pages. Part I maths from scratch, Part II the proposal, Part III the papers, Part IV freezing and compute ladders, Part V the combined method and corrections to the proposal.</p><span class="meta">docs/tutorial/main.tex</span><div><a class="btn" href="tutorial.pdf" target="_blank">Open</a></div></div>
+        <div class="card"><h3>Milestone 1 report</h3><p>ACM sigconf, 3 pages, with the measured baseline rows and the experiment plan.</p><span class="meta">report/milestone1/main.tex</span><div><a class="btn" href="milestone1.pdf" target="_blank">Open</a></div></div>
+        <div class="card"><h3>Project proposal</h3><p>The original two-page proposal: problem, RQ1–RQ4, Table 1, Table 2, compute.</p><span class="meta">research/papers/IR_Project_Proposal.pdf</span><div><a class="btn" href="proposal.pdf" target="_blank">Open</a></div></div>
+        <div class="card"><h3>Milestone requirements</h3><p>What the course asks for in Milestone 1 (due 30 Oct).</p><span class="meta">research/papers/Milestone1_requirements.pdf</span><div><a class="btn" href="milestone1_requirements.pdf" target="_blank">Open</a></div></div>
+        <div class="card"><h3>The papers themselves</h3><p>Ten PDFs in the literature-survey folder of the repository (AgentIR, Agentic-R, LRAT, SIRA, text ranking, ADKE, Critic-R, ITER, EKA, PathRouter).</p><span class="meta">research/papers/litreture survey/</span><div><a class="btn ghost" href="${REPO}/tree/main/research/papers/litreture%20survey" target="_blank">Open folder on GitHub</a></div></div>
+      </div>`;
+  }
+
+  // ---------------- Notes & updates (shared db) ----------------
+  function fmtDate(iso){ try { return new Date(iso).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}); } catch(e){ return iso; } }
+  function linkify(t){ return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank">$1</a>'); }
+  async function nameFor(id){ if(!user||!id) return "Someone"; if(profiles[id]) return profiles[id]; try { const ps = await user.profiles([id]); profiles[id] = (ps && ps[id] && ps[id].name) || "Someone"; } catch(e){ profiles[id]="Someone"; } return profiles[id]; }
+
+  function renderNotesShell(tab){
+    page.innerHTML = head(tab, "Running commentary for the team: progress updates, questions, decisions. Everyone with access can read; contributors and editors can post.") + `
+      <div id="notes-banner"></div>
+      <form class="compose" id="compose" hidden>
+        <div class="row"><input type="text" id="note-title" placeholder="Title (e.g. E5 pilot finished on HotpotQA)" maxlength="140" required>
+          <select id="note-tag" aria-label="Type"><option value="update">Update</option><option value="note">Note</option><option value="question">Question</option><option value="decision">Decision</option></select></div>
+        <textarea id="note-body" placeholder="What happened, what changed, links to results or commits…" maxlength="4000"></textarea>
+        <div class="row"><button class="btn" type="submit" id="note-submit">Post</button><span id="note-status" class="loading"></span></div>
+      </form>
+      <div class="timeline" id="timeline"><p class="loading">Connecting to the shared board…</p></div>`;
+    const form = document.getElementById("compose");
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const title = document.getElementById("note-title").value.trim(), body = document.getElementById("note-body").value.trim(), tag = document.getElementById("note-tag").value;
+      if (!title) return;
+      const st = document.getElementById("note-status"), btn = document.getElementById("note-submit"); btn.disabled = true; st.textContent = "Posting…";
+      try { await db.collection("notes").add({title, body, tag, author: myId || null, createdAt: new Date().toISOString()});
+        form.reset(); st.textContent = "Posted."; setTimeout(()=> st.textContent = "", 1500); }
+      catch(err){ st.textContent = err && err.code === "invalid_argument" ? "You do not have write access to this board." : "Could not post; try again."; }
+      btn.disabled = false;
+    });
+  }
+  async function paintNotes(snap){
+    const tl = document.getElementById("timeline"); if(!tl) return;
+    if (snap.empty){ tl.innerHTML = `<div class="empty">No notes yet. The first post should probably be “what I am working on this week”.</div>`; return; }
+    const docs = snap.docs.slice().sort((a,b)=> String(b.data().createdAt||"").localeCompare(String(a.data().createdAt||"")));
+    const parts = [];
+    for (const d of docs){ const n = d.data(); const who = await nameFor(n.author);
+      parts.push(`<article class="note" data-id="${esc(d.id)}"><header><span class="pill ${esc(n.tag||"note")}">${esc(n.tag||"note")}</span><h3>${esc(n.title||"")}</h3><span class="by">${esc(who)} · ${esc(fmtDate(n.createdAt))}</span></header>
+        ${n.body?`<div class="body">${linkify(n.body)}</div>`:""}${(canWrite && (n.author===myId || isAdmin))?`<div class="actions"><button data-del="${esc(d.id)}">Delete</button></div>`:""}</article>`); }
+    tl.innerHTML = parts.join("");
+    tl.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => { b.textContent = "Confirm delete?"; b.onclick = async () => { try { await db.collection("notes").doc(b.dataset.del).delete(); } catch(e){ b.textContent = "Could not delete"; } }; }));
+  }
+  async function connectNotes(){
+    if (!window.claude || !window.claude.use) { document.getElementById("timeline").innerHTML = `<div class="empty">The shared board works on claude.ai; open the published link to read and post.</div>`; return; }
+    [db, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+    const tl = document.getElementById("timeline"); if (!tl) return;
+    if (!db){ tl.innerHTML = `<div class="empty">Sign in to see the shared board.</div>`; return; }
+    try { myId = user ? await user.id() : null; canWrite = user ? await user.can("data.write") : null; isAdmin = user ? await user.canEdit() : false; } catch(e){}
+    const form = document.getElementById("compose");
+    if (canWrite === false) document.getElementById("notes-banner").innerHTML = `<div class="banner">You can read this board. Ask Srishti for Contributor access to post.</div>`;
+    else form.hidden = false;
+    if (unsub) unsub();
+    unsub = db.collection("notes").onSnapshot(paintNotes, err => { tl.innerHTML = `<div class="empty">The board is unavailable right now (${esc(err.code)}).</div>`; });
+  }
+
+  function show(name){
+    if (!TABS[name]) name = "overview";
+    if (unsub && name !== "notes") { unsub(); unsub = null; }
+    current = name;
+    buttons.forEach(b => b.setAttribute("aria-current", b.dataset.tab === name ? "page" : "false"));
+    try { history.replaceState(null, "", "#" + name); } catch(e){}
+    const tab = TABS[name];
+    window.scrollTo({top:0});
+    if (tab.kind === "overview") renderOverview(tab);
+    else if (tab.kind === "documents") renderDocuments(tab);
+    else if (tab.kind === "notes") { renderNotesShell(tab); connectNotes(); }
+    else renderMarkdown(tab);
+    try { localStorage.setItem("enl-tab", name); } catch(e){}
+  }
+  buttons.forEach(b => b.addEventListener("click", () => show(b.dataset.tab)));
+  window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS[h] && h !== current) show(h); });
+  let start = location.hash.slice(1); if (!TABS[start]) { try { start = localStorage.getItem("enl-tab") || "overview"; } catch(e){ start = "overview"; } }
+  show(TABS[start] ? start : "overview");
+})();
+</script>

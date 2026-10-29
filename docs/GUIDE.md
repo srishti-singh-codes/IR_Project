@@ -55,7 +55,8 @@ IR_Project/
 │   └── EXPERIMENT_PLAN.md    E1–E4, RQ4, Phase 2: commands, cost, timeline
 ├── research/
 │   ├── papers/               proposal + milestone requirements PDFs
-│   └── notes/papers.md       the 14 references with venue, code links and role in the project
+│   └── notes/                papers.md (reading list), paper_deep_dives.md (ADKE/EKA/PathRouter + combined method),
+│                             survey_extra.md (SIRA, text ranking)
 ├── report/milestone1/        main.tex, refs.bib, main.pdf
 ├── results/
 │   ├── baselines/            *.jsonl trajectories (ignored) + *.metrics.json (tracked)

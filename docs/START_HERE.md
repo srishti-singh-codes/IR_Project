@@ -61,7 +61,7 @@ If attention is new to you, spend the most time on Section 4; everything else in
 
 ## Day 2: the papers, in the order that makes them easy
 
-Read Part III of the tutorial first (one page per paper: problem, method, result, what we take). Then read
+Read Part III of the tutorial first (one page per paper: problem, method, result, what we take), and Part V for the method we will actually run and the corrections to the proposal. Then read
 the PDFs in [research/papers/litreture survey/](../research/papers/litreture%20survey/) in this order, each
 with one question in mind. Detailed notes with formulas and the team's design discussion are in
 [research/notes/paper_deep_dives.md](../research/notes/paper_deep_dives.md); the full list with venues and code
