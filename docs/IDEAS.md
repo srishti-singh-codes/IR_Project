@@ -129,7 +129,7 @@ evaluation are central: one person, one script, three seeds.
 ### Decision (29 Oct, evening): go to the unbiased sample sizes now
 
 2,000 test / 5,000 train per dataset (the power-analysis answer above), built as a prefix extension of the v1 sample
-so the 500 / 1,500 already-run questions keep their ids and chunk names. Cost accepted: the union corpus grows ~3–4×,
+so the 500 / 1,500 already-run questions keep their ids and chunk names. Cost accepted: the union corpus grows 2.7× (44,666 → 122,003 passages, tag `union-n122003-724357a3`),
 so all four indexes are rebuilt (~5 h on the Mac with the fast encoder) and the finished v1 trajectories are rerun on
 the new corpus (retrieval over a different corpus is a different experiment; v1 stays archived as the small-corpus
 sanity table). Chunk layout: the old 4 chunks per split stay; `make_chunks.py --extend` adds extension chunks

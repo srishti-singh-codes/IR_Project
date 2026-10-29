@@ -20,7 +20,7 @@ with v2 rows (every record carries `corpus_tag`; the rollout refuses to resume a
 | Train questions | **5,000** sampled from `train` (90,447) | **5,000** sampled from `train` (19,938) |
 | Test questions | **2,000** sampled from `validation` (7,405) | **2,000** sampled from `validation` (2,417) |
 | Candidate paragraphs / q | 10 (2 gold) | 20 (2–4 gold) |
-| Corpus | union of candidate paragraphs of the 7,000 sampled questions | same |
+| Corpus | union of candidate paragraphs of the 7,000 sampled questions: 63,242 | 59,193; union over both: **122,003** |
 
 `downloadable_files/data/union/corpus.jsonl` is the union over both datasets (one shared index). Passage ids are
 `sha1(title + text)[:16]`, so a paragraph shared by several questions appears once; gold ids point into the
@@ -33,8 +33,8 @@ same corpus, so gold-evidence recall needs no mapping. Actual counts are in `dow
 * `{train,test}.parquet` — veRL prompt rows (`prompt`, `reward_model.ground_truth.target`, `extra_info.gold_ids`).
 * `downloadable_files/indexes/union/` — `<corpus>-n<N>-<fingerprint>__<retriever>__v1.npy` (passage embeddings, row i =
   corpus line i), `.faiss` (faiss-cpu IndexFlatIP, for upstream code), `…__bm25s-k0.9-b0.4__v1/` (bm25s). The fingerprint
-  hashes the ordered passage ids, so an index only loads against the corpus it was built from. The v1 corpus tag was
-  `union-n44666-aa714a82`; the v2 tag is printed by `er build-index` and recorded in `downloadable_files/MANIFEST.json`.
+  hashes the ordered passage ids, so an index only loads against the corpus it was built from. v1 corpus tag
+  `union-n44666-aa714a82` (44,666 passages); **v2 corpus tag `union-n122003-724357a3` (122,003 passages)**.
 * `downloadable_files/chunks/` — seeded 4-way split of each split's question ids (+ 50-question test overlap), one JSON per
   chunk, `CHUNKS.md` claim sheet. `er rollout --chunk <name>` runs exactly those questions into `results/chunks/<name>/`.
 
