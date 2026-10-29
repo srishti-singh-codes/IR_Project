@@ -72,6 +72,16 @@ count equalled the Transformers tokenizer's count (159/161/163/158/170), `finish
 exactly at `</search>`, and no `<information>` tag appeared. So tokenization is identical and stop strings work;
 the server can stand in for `model.generate` in the loop.
 
+**Run-to-run nondeterminism under continuous batching.** Two clients ran this check against the same server at the
+same time (temperature 0). Three of five outputs were identical; on the other two the reasoning wording and even
+the first search query differed ("genera of plant species" vs "both genuses of plant species?"). When requests share
+a decode step, bf16 reductions run in a different order, and greedy decoding turns a last-bit difference into a
+different token. vLLM makes no batch-invariance promise. Consequence: "one engine per table" is necessary but not
+sufficient; reported rows also need a fixed batching configuration (for example `--max-num-seqs 1` for the final
+500-question runs, or the in-process MLX path with a fixed batch), and we report run-to-run variation on a small
+sample alongside the three seeds and bootstrap intervals already planned. For pilots and the 3,000 training
+rollouts the variation is harmless.
+
 ## 3. The options, ranked
 
 | Option | Speed-up over today | Changes the method? | Status |
