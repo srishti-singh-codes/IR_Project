@@ -45,6 +45,22 @@ from ``laptop'' to ``multi-GPU'', with a recommendation. A glossary closes the d
 
 \tableofcontents
 \clearpage
+\section*{How to use this document if you are new}
+\addcontentsline{toc}{section}{How to use this document if you are new}
+You need basic IR (inverted index, BM25, precision/recall) and basic neural networks (layers, gradients,
+embeddings). Nothing else is assumed. Read in this order:
+\begin{enumerate}[leftmargin=1.6em]
+\item \textbf{Day 0.} The two-page proposal (\texttt{research/papers/IR\_Project\_Proposal.pdf}) for the story, ignoring symbols.
+\item \textbf{Day 1.} Part~I here, Sections 1--7, with the worked examples. Section~4 (attention) is the one to
+      slow down on: every signal in the project is read off an attention matrix.
+\item \textbf{Day 2.} Part~II (the proposal in those terms), then Part~III one paper at a time, then the PDFs in
+      \texttt{research/papers/litreture survey/} in the order given in \texttt{docs/START\_HERE.md}.
+\item \textbf{Day 3.} Run the code (\texttt{docs/GUIDE.md}, Section~6) and compute one trajectory's metrics by hand.
+\item \textbf{Day 4--5.} Part~IV here, then Part~V (the combined method), then pick a row of the experiment table.
+\end{enumerate}
+The repository's \texttt{docs/START\_HERE.md} is the day-by-day version of this list with self-check questions.
+
+\clearpage
 
 %======================================================================
 \part{The mathematics, from the ground up}

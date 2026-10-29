@@ -16,5 +16,7 @@
 | 12 | Multi-hop Reasoning via Early Knowledge Alignment (Wang et al.) | arXiv 2512.20144 | github.com/yxzwang/EarlyKnowledgeAlignment | retrieve-before-plan ablation |
 | 13 | Attention-Driven Keyword Extraction for Conversational RAG (Zhao & Huang) | CAICE 2026 | no code found | attention keyword selection, human turns |
 | 14 | Learning to Retrieve from Agent Trajectories — LRAT (Zhou et al.) | SIGIR 2026, arXiv 2604.04949 | github.com/Yuqi-Zhou/LRAT, HF Yuqi-Zhou/LRAT-Train | "all trajectories" label baseline C1′; browse signals; Phase 2 |
+| 15 | Superintelligent Retrieval Agent — SIRA (Yang et al., Meta/Rice) | arXiv 2605.06647 | github.com/facebookresearch/sira | one-shot LLM-controlled BM25 beats E5 on BEIR; Search-R1 (E5) < plain E5 on avg R@10; counter-framing to RQ2, answer-coverage metric caveat; not a baseline row (notes: survey_extra.md) |
+| 16 | Revisiting Text Ranking in Deep Research (Meng, Ou, MacAvaney, Dalton) | SIGIR 2026, arXiv 2602.21456 | github.com/ChuanMeng/text-ranking-in-deep-research | reranking helps frozen-agent recall/accuracy and cuts search calls → candidate cross-encoder baseline row; Q+R rewriting supports `+ reasoning` condition; BM25 strong on passages (notes: survey_extra.md) |
 
 Also pinned: Graph-R1 (github.com/LHRLAB/Graph-R1, ICML 2026) for the dataset setting, FlashRAG for wiki-18.

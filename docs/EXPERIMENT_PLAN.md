@@ -61,3 +61,13 @@ iter-4b / agentir are already in the encoder registry.
 | Nov 7–13 | E2 adapter conditions C1–C4, E3 replay conditions |
 | Nov 14–20 | E4 live rollouts, RQ4 pilot with B1/B2 |
 | Nov 21–Dec 4 | analysis, bootstrap CIs, final report; Phase 2 only if time allows |
+
+## Optional extra rows suggested by the literature survey
+
+* **Reranker row** (from "Revisiting Text Ranking in Deep Research", research/notes/survey_extra.md): E5 top-20
+  reranked to top-3 with a small cross-encoder that runs on MPS. Reranking changes which passages the agent reads,
+  so faithful/lucky labels are recomputed on the reranked rollouts.
+* **Original-question-only retrieval** as a sanity row: SIRA reports Search-R1 + E5 below plain E5 on BEIR, so
+  `er retrieval-eval` (raw question as query) stays in every results table next to the agent rows.
+* **Completion rate** (did the agent emit an `<answer>` within the turn limit) as an extra column; `has_answer`
+  is already in `er evaluate` output.
