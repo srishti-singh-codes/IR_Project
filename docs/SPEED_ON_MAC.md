@@ -82,6 +82,46 @@ sufficient; reported rows also need a fixed batching configuration (for example 
 sample alongside the three seeds and bootstrap intervals already planned. For pilots and the 3,000 training
 rollouts the variation is harmless.
 
+## 2.2 Whole trajectories: 12 questions through all three engines (29 Oct)
+
+Same 12 HotpotQA test questions, full loop (reasoning → search → read → … → answer), real E5 retriever, greedy,
+`</search>`/`</answer>` stops, at most 4 searches. vllm-metal served one sequence at a time; MLX in-process
+single-stream. Scripts: `scripts/bench/engine_compare.py`, `engine_compare_mlx.py`, `compare_all.sh`;
+trajectories in `results/bench/traj_{hf,mlx,vllm}.jsonl`.
+
+| engine | mean s / trajectory | median | 12 questions | mean searches | EM | gold recall | answered |
+|---|---|---|---|---|---|---|---|
+| Transformers on MPS | 46.3 | 39.5 | 9.3 min | 2.00 | 0.67 | 0.92 | 12/12 |
+| MLX | 14.4 | 13.2 | 2.9 min | 2.00 | 0.67 | 0.88 | 12/12 |
+| vllm-metal (1 seq) | 15.4 | 13.9 | 3.1 min | 1.92 | 0.58 | 0.92 | 12/12 |
+
+Per trajectory the laptop speed-up is **3.2×** (46 s → 14 s), less than the 7× token-throughput number because a
+trajectory is dominated by prefill of a growing context and by the retriever, and because these runs were
+single-stream; batched MLX / concurrent vllm-metal would bring it to the 8–10 s estimate.
+
+**Agreement with Transformers, by context length.** Divergence grows with the prompt:
+
+| compared with Transformers | first query (≈160-token prompt) | second query (450–840-token prompt) | same number of searches | same final answer | same EM |
+|---|---|---|---|---|---|
+| MLX | 5/12 | 4/7 | 7/12 | 10/12 | 12/12 |
+| vllm-metal | 7/12 | 4/9 | 9/12 | 9/12 | 11/12 |
+
+So greedy decoding in bf16 is engine-sensitive from the very first token (only about half of first queries match
+word for word), and the longer the context the more often the paths differ. Yet the *outcome* is stable: EM
+identical on 12/12 (MLX) and 11/12 (vllm-metal), gold recall within 0.04. The one EM difference (question
+`5a84bc5b`, vizier of Ebla) is a genuinely ambiguous passage where vllm-metal's second query asked for "the
+successor of Ibbi-Sipish" and the agent answered the king's name instead of the vizier's; all three engines had
+the same gold recall of 1.0 on it. Nothing in the data suggests one engine is "more correct": Transformers and MLX
+tie at 8/12, vllm-metal 7/12, on a 12-question sample where one question flips the score by 0.08.
+
+**Why an engine can look "right" when another is "wrong".** Three mechanisms, all visible in these 12:
+(1) a different wording of the sub-query retrieves a different passage set (`5a89da93`: MLX's single query found
+one of two gold passages, the others found both); (2) a different stopping point (`5ab2da99`: MLX answered after
+one search, the others after two, same answer); (3) a reasoning path that ends on a different entity in an
+ambiguous context (`5a84bc5b`). None is a bug; all are the bf16 rounding-order effect compounded over turns. The
+consequence for the project is the one already stated: pick one engine and one batching setting per table, and
+never read a 1-question difference as a method effect.
+
 ## 3. The options, ranked
 
 | Option | Speed-up over today | Changes the method? | Status |
