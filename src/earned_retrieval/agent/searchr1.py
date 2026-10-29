@@ -183,6 +183,8 @@ class _Progress:
     def __init__(self, total: int, done_before: int, label: str):
         self.total, self.done_before, self.label = total, done_before, label
         self.n = self.em = self.rec = 0.0
+        self.secs: list[float] = []
+        self.slow = 0
         self.t0 = time.time()
         self.lock = threading.Lock()
         print(f"[rollout] {label}: {total} to do ({done_before} already in file)", flush=True)
@@ -194,14 +196,23 @@ class _Progress:
             self.rec += lab["recall_traj"]
             el = time.time() - self.t0
             eta = el / self.n * (self.total - self.n)
+            self.secs.append(rec["secs"])
+            med = sorted(self.secs)[len(self.secs) // 2]
+            flag = ""
+            if len(self.secs) >= 5 and med > 0 and rec["secs"] > 5 * med:
+                self.slow += 1
+                flag = f"  ⚠ {rec['secs'] / med:.0f}x median (machine asleep or server stalled?)"
             print(f"[{int(self.n)}/{self.total}] {rec['qid'][:8]} em={int(lab['em'])} rec={lab['recall_traj']:.2f} "
                   f"turns={rec['n_search']} {rec['secs']:.1f}s | EM {self.em / self.n:.3f} Rec {self.rec / self.n:.3f} "
-                  f"| {el / 60:.1f} min elapsed, ETA {eta / 60:.1f} min", flush=True)
+                  f"| {el / 60:.1f} min elapsed, ETA {eta / 60:.1f} min{flag}", flush=True)
 
     def close(self) -> None:
         el = time.time() - self.t0
+        med = sorted(self.secs)[len(self.secs) // 2] if self.secs else 0
         print(f"[rollout] {self.label}: done {int(self.n)}/{self.total} in {el / 60:.1f} min "
-              f"({el / max(1, self.n):.1f} s/q); EM {self.em / max(1, self.n):.3f} Rec {self.rec / max(1, self.n):.3f}",
+              f"({el / max(1, self.n):.1f} s/q wall-clock, median record {med:.1f} s); "
+              f"EM {self.em / max(1, self.n):.3f} Rec {self.rec / max(1, self.n):.3f}"
+              + (f"; {self.slow} question(s) > 5x median: timings of this run are NOT usable for the cost table" if self.slow else ""),
               flush=True)
 
 

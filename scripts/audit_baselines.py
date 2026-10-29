@@ -190,6 +190,13 @@ def file_checks(path: Path, cid, splits, chunks, tok_cache):
     # WARN: answer string inside the question (not leakage, but worth knowing)
     in_q = sum(1 for r in recs if any(normalize_answer(a) and normalize_answer(a) in normalize_answer(r["question"]) for a in r.get("answers", [])))
     say("WARN" if in_q else "PASS", "F6b", f"gold answer string appears inside the question text: {in_q}/{len(recs)} (comparison/yes-no questions; informational)")
+    # F9 timing validity (a sleeping machine inflates per-record seconds; EM / recall are unaffected)
+    secs = sorted(r.get("secs", 0) for r in recs)
+    if secs and secs[len(secs) // 2] > 0:
+        med = secs[len(secs) // 2]
+        slow = sum(1 for x in secs if x > 5 * med)
+        say("PASS" if not slow else "WARN", "F9", f"timing: median {med:.1f} s/record, max {secs[-1]:.0f} s, {slow} record(s) > 5x median"
+            + (" — do not use this file's timings for Table 4" if slow else ""))
     # F8 metrics
     labs = [label_trajectory(r) for r in recs]
     em = sum(l["em"] for l in labs) / len(labs); rc = sum(l["recall_traj"] for l in labs) / len(labs)
