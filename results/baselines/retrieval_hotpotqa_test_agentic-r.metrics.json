@@ -1,0 +1,14 @@
+{
+  "retriever": "agentic-r",
+  "dataset": "hotpotqa",
+  "split": "test",
+  "n": 500,
+  "recall@1": 0.45,
+  "all_gold@1": 0.0,
+  "recall@3": 0.766,
+  "all_gold@3": 0.554,
+  "recall@5": 0.825,
+  "all_gold@5": 0.66,
+  "recall@10": 0.884,
+  "all_gold@10": 0.77
+}

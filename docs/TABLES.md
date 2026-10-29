@@ -25,14 +25,14 @@ Column definitions used throughout:
 
 ## Table 0. Retrieval-only sanity rows (no agent; raw question as query)
 
-*Engine-independent. n = 500 per dataset.*
+*Engine-independent. n = 500 per dataset. Measured 27–29 Oct 2026; raw question as query, so the released agent-trajectory retrievers (Agentic-R_e5, Critic-Embed) are off-distribution here and roughly tie E5. Their intended comparison is Table 1a, under the agent's sub-queries.*
 
 | retriever | HotpotQA R@1 | R@3 | R@5 | R@10 | all-gold@3 | MuSiQue R@1 | R@3 | R@5 | R@10 | all-gold@3 |
 |---|---|---|---|---|---|---|---|---|---|---|
 | BM25 | 0.385 | 0.615 | 0.699 | 0.801 | 0.324 | 0.228 | 0.351 | 0.404 | 0.474 | 0.062 |
 | E5-base-v2 | 0.438 | 0.782 | 0.839 | 0.894 | 0.600 | 0.227 | 0.349 | 0.401 | 0.465 | 0.078 |
-| Agentic-R_e5 | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
-| Critic-Embed | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
+| Agentic-R_e5 | 0.450 | 0.766 | 0.825 | 0.884 | 0.554 | 0.240 | 0.396 | 0.471 | 0.547 | 0.092 |
+| Critic-Embed | 0.451 | 0.767 | 0.824 | 0.876 | 0.570 | 0.227 | 0.360 | 0.430 | 0.511 | 0.082 |
 | E5 + rank-16 adapter (best cell of Table 1b) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 
 ---

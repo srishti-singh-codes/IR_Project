@@ -58,7 +58,9 @@ class DenseIndex:
             assert emb.shape[0] == len(corpus), f"stale cache {cache}: {emb.shape[0]} != {len(corpus)}"
         else:
             print(f"[dense] encoding {len(corpus)} passages with {encoder.name} on {self.device} …")
-            emb = encoder.encode_passages([d["contents"] for d in corpus])
+            texts = [d["contents"] for d in corpus]
+            emb = _encode_resumable(encoder, texts, index_dir / f"{encoder.name}.parts") if cache \
+                else encoder.encode_passages(texts)
             if cache:
                 cache.parent.mkdir(parents=True, exist_ok=True)
                 np.save(cache, emb)
@@ -73,6 +75,26 @@ class DenseIndex:
 
     def search(self, queries: list[str], topk: int = 3, exclude: list[set[str]] | None = None):
         return self.search_vectors(self.encoder.encode_queries(queries), topk, exclude)
+
+
+def _encode_resumable(encoder, texts: list[str], parts_dir: Path, shard: int = 4096) -> np.ndarray:
+    """Encode in shards saved to parts_dir, so a killed build resumes where it stopped instead of from zero."""
+    parts_dir.mkdir(parents=True, exist_ok=True)
+    out = []
+    for k, i in enumerate(range(0, len(texts), shard)):
+        part = parts_dir / f"{k:04d}_{len(texts)}.npy"  # corpus size in the name guards against a changed corpus
+        if part.exists():
+            out.append(np.load(part))
+            continue
+        print(f"[dense] shard {k + 1}/{-(-len(texts) // shard)}")
+        emb = encoder.encode_passages(texts[i:i + shard])
+        np.save(part, emb)
+        out.append(emb)
+    emb = np.concatenate(out, 0)
+    for p in parts_dir.iterdir():
+        p.unlink()
+    parts_dir.rmdir()
+    return emb
 
 
 def _collect(corpus, ids, doc_idx, scores, topk, exclude):

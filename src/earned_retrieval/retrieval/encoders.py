@@ -8,6 +8,7 @@ Registry keys (use with --retriever):
 """
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 
 import numpy as np
@@ -16,7 +17,7 @@ from torch.nn import functional as F
 from tqdm import tqdm
 from transformers import AutoModel, AutoTokenizer
 
-from ..device import get_device, get_dtype
+from ..device import empty_cache, get_device, get_dtype
 
 
 @dataclass
@@ -69,7 +70,11 @@ class DenseEncoder:
         self.spec = REGISTRY[name]
         self.device = device or get_device()
         self.dtype = get_dtype(self.device, dtype)
-        self.batch_size = batch_size
+        # 16 GB unified memory: bs64 stalled on MPS where bs32 runs at ~1.3-2.5s/batch (M1 Pro).
+        self.batch_size = min(batch_size, 32) if self.device.type == "mps" else batch_size
+        # MPS builds a kernel graph per input shape; length-sorted batches give ~every batch a new length, and a long
+        # run slows to a crawl. Rounding lengths up to a multiple of 64 caps it at max_length/64 shapes.
+        self.pad_multiple = 64 if self.device.type == "mps" else None
         if self.spec.pooling == "st":
             # sentence-transformers handles stella's custom prompts / remote code.
             from sentence_transformers import SentenceTransformer
@@ -86,8 +91,19 @@ class DenseEncoder:
             if self.spec.trust_remote_code and self.device.type != "cuda":
                 # stella's NewModel defaults to xformers memory-efficient attention + unpadding (CUDA only).
                 kw.update(use_memory_efficient_attention=False, unpad_inputs=False)
+                if self.device.type == "mps" and dtype == "auto":
+                    # M1/M2 have no native bf16 (MPS emulates it); fp16 is ~1.5x faster for this encoder.
+                    self.dtype = torch.float16
             self.model = AutoModel.from_pretrained(self.spec.hf_id, dtype=self.dtype,
                                                    trust_remote_code=self.spec.trust_remote_code, **kw).to(self.device).eval()
+            if self.spec.trust_remote_code and self.device.type != "cuda":
+                # Its fallback eager attention is ~120x slower than SDPA on MPS (302s vs 2.5s per 32x256 batch, M1 Pro),
+                # and from_pretrained refuses attn_implementation="sdpa". Swap in the model's own SDPA class:
+                # same weights, only _attention differs.
+                sdpa = getattr(sys.modules[type(self.model).__module__], "NewSdpaAttention", None)
+                if sdpa is not None:
+                    for layer in self.model.encoder.layer:
+                        layer.attention.__class__ = sdpa
             self.proj = None
             if self.spec.projection:
                 from huggingface_hub import hf_hub_download
@@ -122,11 +138,17 @@ class DenseEncoder:
             return self.st.encode(texts, batch_size=self.batch_size, normalize_embeddings=self.spec.normalize,
                                   convert_to_numpy=True, show_progress_bar=len(texts) > 1000, **kw).astype(np.float32)
         prefix = self.spec.query_prefix if is_query else self.spec.passage_prefix
+        # Longest-first so each batch pads to similar lengths (and an OOM shows up on the first batch, not the last).
+        order = sorted(range(len(texts)), key=lambda j: -len(texts[j]))
+        texts = [texts[j] for j in order]
         out = []
         rng = range(0, len(texts), self.batch_size)
-        for i in tqdm(rng, desc=f"encode[{self.name}]", disable=len(texts) < 1000):
+        for n, i in enumerate(tqdm(rng, desc=f"encode[{self.name}]", disable=len(texts) < 1000)):
+            if n and n % 50 == 0:
+                empty_cache(self.device)  # MPS allocator fragments on varying shapes and slows down over a long run
             batch = self.tok([prefix + t for t in texts[i:i + self.batch_size]], padding=True, truncation=True,
-                             max_length=self.spec.max_length, return_tensors="pt").to(self.device)
+                             max_length=self.spec.max_length, return_tensors="pt",
+                             pad_to_multiple_of=self.pad_multiple).to(self.device)
             h = self.model(**batch, return_dict=True).last_hidden_state
             if self.spec.pooling == "mean":
                 m = batch["attention_mask"].unsqueeze(-1).to(h.dtype)
@@ -140,7 +162,10 @@ class DenseEncoder:
             if self.spec.normalize:
                 v = F.normalize(v, p=2, dim=-1)
             out.append(v.float().cpu().numpy())
-        return np.concatenate(out, 0)
+        emb = np.concatenate(out, 0)
+        res = np.empty_like(emb)
+        res[order] = emb
+        return res
 
     def encode_queries(self, texts: list[str]) -> np.ndarray:
         return self.encode(texts, is_query=True)
