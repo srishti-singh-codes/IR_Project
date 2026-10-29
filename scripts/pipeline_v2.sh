@@ -11,7 +11,7 @@
 #   N_TEST=2000 N_TRAIN=5000 bash scripts/pipeline_v2.sh
 set -uo pipefail
 cd "$(dirname "$0")/.."
-if [ -z "${ER_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null 2>&1; then ER_CAFFEINATED=1 exec caffeinate -dims "$0" "$@"; fi
+if [ -z "${ER_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null 2>&1; then ER_CAFFEINATED=1 exec caffeinate -dims bash "$0" "$@"; fi
 N_TEST="${N_TEST:-2000}"; N_TRAIN="${N_TRAIN:-5000}"
 L=logs/pipeline_v2.log; mkdir -p logs
 step() { echo; echo "=== $1  $(date)" | tee -a "$L"; }
