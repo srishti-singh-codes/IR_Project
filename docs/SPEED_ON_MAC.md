@@ -63,6 +63,15 @@ each other. The baseline table (Table 1a) and every live rollout in the report a
 on the Mac for development and pilots, and whichever engine is used on the GPU box for the full runs, stated in
 the report. Replay experiments (E2, E3) do not generate text, so they are engine-independent.
 
+### 2.1 Does vllm-metal honour the loop's protocol? (verified)
+
+The timing runs above deliberately sent no stop strings, so their printed continuations contain invented
+`<information>` text. A separate check (`scripts/bench/stoptest_vllm_metal.sh`) sent five real Search-R1 prompts
+with the loop's stop strings (`</search>`, `</answer>`) at temperature 0. For all five: the server's prompt token
+count equalled the Transformers tokenizer's count (159/161/163/158/170), `finish_reason` was `stop`, the text ended
+exactly at `</search>`, and no `<information>` tag appeared. So tokenization is identical and stop strings work;
+the server can stand in for `model.generate` in the loop.
+
 ## 3. The options, ranked
 
 | Option | Speed-up over today | Changes the method? | Status |
