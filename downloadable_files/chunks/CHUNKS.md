@@ -5,7 +5,7 @@ Seeded random split (seed 0) of each split into 4 disjoint chunks, plus a shared
 | chunk | dataset | split | n | role | owner |
 |---|---|---|---|---|---|
 | `hotpotqa-test-c1of4-ac2940` | hotpotqa | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
-| `hotpotqa-test-c2of4-5a94c7` | hotpotqa | test | 125 | disjoint part; everyone takes one | |
+| `hotpotqa-test-c2of4-5a94c7` | hotpotqa | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
 | `hotpotqa-test-c3of4-661fac` | hotpotqa | test | 125 | disjoint part; everyone takes one | |
 | `hotpotqa-test-c4of4-cb624f` | hotpotqa | test | 125 | disjoint part; everyone takes one | |
 | `hotpotqa-test-overlap50-22dd78` | hotpotqa | test | 50 | shared slice, run by everyone (agreement check) | srishti (Mac, vllm-metal x8) |
@@ -14,7 +14,7 @@ Seeded random split (seed 0) of each split into 4 disjoint chunks, plus a shared
 | `hotpotqa-train-c3of4-86b54c` | hotpotqa | train | 375 | disjoint part; everyone takes one | |
 | `hotpotqa-train-c4of4-8106d3` | hotpotqa | train | 375 | disjoint part; everyone takes one | |
 | `musique-test-c1of4-d9724c` | musique | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
-| `musique-test-c2of4-b7733f` | musique | test | 125 | disjoint part; everyone takes one | |
+| `musique-test-c2of4-b7733f` | musique | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
 | `musique-test-c3of4-78c2fa` | musique | test | 125 | disjoint part; everyone takes one | |
 | `musique-test-c4of4-28dd86` | musique | test | 125 | disjoint part; everyone takes one | |
 | `musique-test-overlap50-4e7e43` | musique | test | 50 | shared slice, run by everyone (agreement check) | srishti (Mac, vllm-metal x8) |
