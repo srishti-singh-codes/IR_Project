@@ -5,7 +5,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1] / "results"
 agent, retr = [], []
 for p in sorted(root.rglob("*.metrics.json")):
-    m = json.loads(p.read_text())
+    m = json.loads(p.read_text(encoding="utf-8"))
     name = p.relative_to(root).as_posix().replace(".metrics.json", "")
     if "EM" in m and m.get("n", 0):
         agent.append(f"| {name} | {m['n']} | {m['EM']:.3f} | {m['F1']:.3f} | {m['Rec']:.3f} | {m['Uns']:.3f} | "
@@ -17,5 +17,5 @@ out = ["## Agent rollouts (Table 1a layout)", "", "| run | n | EM | F1 | Rec. | 
        "|---|---|---|---|---|---|---|---|", *agent, "",
        "## Retrieval-only (raw question as query)", "",
        "| retriever | dataset | n | R@1 | R@3 | R@5 | R@10 | all-gold@3 |", "|---|---|---|---|---|---|---|---|", *retr]
-(root / "summary.md").write_text("\n".join(out) + "\n")
+(root / "summary.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 print("\n".join(out))

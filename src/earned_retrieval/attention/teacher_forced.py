@@ -139,14 +139,14 @@ def run(traj_path: Path, out_path: Path, agent_id: str = DEFAULT_AGENT, limit: i
         layers: str = "all", dtype: str = "auto", resume: bool = True) -> Path:
     device = get_device()
     tok, model = load_agent(agent_id, device, dtype)
-    recs = [json.loads(l) for l in open(traj_path)]
+    recs = [json.loads(l) for l in open(traj_path, encoding="utf-8")]
     if limit:
         recs = recs[:limit]
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if resume and out_path.exists():
-        done = {json.loads(l)["qid"] for l in open(out_path)}
-    with open(out_path, "a") as f:
+        done = {json.loads(l)["qid"] for l in open(out_path, encoding="utf-8")}
+    with open(out_path, "a", encoding="utf-8") as f:
         for rec in tqdm(recs, desc=f"attention[{layers}]"):
             if rec["qid"] in done:
                 continue

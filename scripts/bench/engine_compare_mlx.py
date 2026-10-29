@@ -39,7 +39,7 @@ def retrieve(q):
 def main(n, out, max_turns=4, max_new=512):
     model, tok = load(MLX_MODEL)
     sampler = make_sampler(temp=0.0)
-    exs = [json.loads(l) for l in open("/Users/srishti/Github/IR_Project/data/processed/hotpotqa/test.jsonl")][:n]
+    exs = [json.loads(l) for l in open("/Users/srishti/Github/IR_Project/downloadable_files/data/hotpotqa/test.jsonl")][:n]
     with open(out, "w") as f:
         for ex in exs:
             t0 = time.time()

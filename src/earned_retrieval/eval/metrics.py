@@ -68,7 +68,7 @@ def label_trajectory(rec: dict, delta: float = 1.0) -> dict:
 
 def summarize(path: Path, delta: float = 1.0) -> dict:
     rows = []
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             rows.append(label_trajectory(json.loads(line), delta))
     n = len(rows)

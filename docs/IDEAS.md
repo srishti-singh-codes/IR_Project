@@ -88,11 +88,26 @@ evaluation are central: one person, one script, three seeds.
   Earlier fabricated `<information>` text came from timing scripts that sent no stop strings.
 - Concurrent requests change greedy output on the same engine: one engine **and** one batching setting per table.
 
+### Decided later the same day (implemented)
+
+- **`downloadable_files/`**: one person builds data + indexes, uploads zips to Drive, everyone else downloads and
+  sha256-verifies against the committed `MANIFEST.json`. Index files carry a corpus fingerprint in their name
+  (`union-n44666-aa714a82__e5-base-v2__v1.npy`), so a matrix cannot be paired with a different corpus. Formats are
+  NumPy / JSON / UTF-8 and load identically on macOS, Windows and Linux.
+- **Four chunks, not five**: each dataset's test (500) and train (1,500) questions are split by seed 0 into four
+  disjoint named chunks (125 / 375 questions) plus a 50-question test overlap slice; `er rollout --chunk <name>`
+  writes to `results/chunks/<name>/` with machine / engine / commit per record; `scripts/aggregate_chunks.py` merges
+  and reports coverage and cross-machine agreement.
+- **`to_export/`** at the repo root is the staging folder for anything that must go to Drive after a run; Claude
+  creates it after every completed run and reminds at the end of each chat (repo `CLAUDE.md`).
+- Critic-Embed index: built (encoder fixed to 1.5 s / batch on MPS: SDPA attention swap, fp16, resumable shards).
+- Next: the engine option in the loop (vllm-metal server / MLX) written as a thin layer *on top of* the existing
+  agent code, so anyone cloning this and the upstream repos can run another chunk the same way.
+
 ### Still open
 
 - Implement the vllm-metal / MLX engine option in the loop (batched), with machine/engine/commit fields.
 - Decide the real test size (500 vs 1,000 per dataset) once the per-person throughput is measured.
-- Critic-Embed index still to be built (needs the GPU to itself, ~95 min).
 
 ---
 

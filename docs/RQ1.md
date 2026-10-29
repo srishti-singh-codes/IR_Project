@@ -205,7 +205,7 @@ uv run er rollout --dataset hotpotqa --split test --retriever e5   # test trajec
 # 2. label conditions and adapters (CPU, minutes)
 uv run python -m earned_retrieval.adapter.labels --train results/baselines/hotpotqa_train_e5_subquery.jsonl --cond C1 C1p C2
 uv run python -m earned_retrieval.adapter.train --cond C2 --train results/baselines/hotpotqa_train_e5_subquery.jsonl \
-    --test results/baselines/hotpotqa_test_e5_subquery.jsonl --questions data/processed/hotpotqa/test.jsonl \
+    --test results/baselines/hotpotqa_test_e5_subquery.jsonl --questions downloadable_files/data/hotpotqa/test.jsonl \
     --match-to C1 C1p C2 --seeds 0 1 2 --out-dir results/ours/adapters/hotpotqa
 # repeat for C1, C1p (and C4 once E1's attention file exists); then musique
 

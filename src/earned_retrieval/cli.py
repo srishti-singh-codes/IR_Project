@@ -1,4 +1,8 @@
-"""`er` command line.  Every command runs on CUDA, MPS or CPU (auto-detected; override with ER_DEVICE)."""
+"""`er` command line.  Every command runs on CUDA, MPS or CPU (auto-detected; override with ER_DEVICE).
+
+Data and indexes live under downloadable_files/ (see downloadable_files/README.md): build them once with
+`er build-data` / `er build-index`, or download the zips a teammate uploaded and `scripts/downloadables.py unpack`.
+"""
 from __future__ import annotations
 
 import json
@@ -6,18 +10,17 @@ from pathlib import Path
 
 import typer
 
+from .paths import CHUNKS, DATA, INDEX, RESULTS, load_chunk, read_jsonl, run_meta
+
 app = typer.Typer(add_completion=False, help="Earned-Not-Lucky Phase 1 pipeline")
-ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data" / "processed"
-INDEX = ROOT / "data" / "indexes"
-RESULTS = ROOT / "results"
 
 
 @app.command()
 def info():
-    """Print device / dtype that will be used."""
+    """Print device / dtype that will be used, and where data / indexes / chunks are read from."""
     from .device import describe
     typer.echo(describe())
+    typer.echo(json.dumps({"data": str(DATA), "indexes": str(INDEX), "chunks": str(CHUNKS), **run_meta()}, indent=2))
 
 
 @app.command()
@@ -33,9 +36,13 @@ def build_data(dataset: str = "all", n_train: int = 1500, n_test: int = 500, see
 
 @app.command()
 def build_index(retriever: str = "bm25", corpus: str = "union"):
-    """Build a BM25 or dense index (e5 | agentic-r | critic-embed | agentir) over data/processed/<corpus>/corpus.jsonl."""
+    """Build a BM25 or dense index (e5 | agentic-r | critic-embed | agentir) over downloadable_files/data/<corpus>/corpus.jsonl.
+
+    Output file names are unique per corpus + retriever (retrieval/index.py); an existing file is reused, not rebuilt.
+    """
     from .retrieval.server import build_retriever
     idx = build_retriever(retriever, DATA / corpus / "corpus.jsonl", INDEX / corpus)
+    typer.echo(f"index: {idx.path}")
     hits = idx.search(["Who directed the film Ed Wood?"], topk=3) if retriever == "bm25" else \
         idx.search([idx.encoder.format_query("Who directed the film Ed Wood?")], topk=3)
     typer.echo(json.dumps([{"id": h["document"]["id"], "score": round(h["score"], 3),
@@ -50,25 +57,45 @@ def serve(retriever: str = "e5", corpus: str = "union", port: int = 8000, topk: 
     uvicorn.run(make_app(retriever, DATA / corpus / "corpus.jsonl", INDEX / corpus, topk), host="0.0.0.0", port=port)
 
 
+def _examples(dataset: str, split: str, chunk: str, limit: int) -> tuple[list[dict], str, str, dict | None]:
+    """Questions to run: a whole split, or exactly the ids of a chunk file (dataset/split then come from the chunk)."""
+    ch = None
+    if chunk:
+        ch = load_chunk(chunk)
+        dataset, split = ch["dataset"], ch["split"]
+    exs = read_jsonl(DATA / dataset / f"{split}.jsonl")
+    if ch:
+        by_id = {e["id"]: e for e in exs}
+        missing = [q for q in ch["qids"] if q not in by_id]
+        if missing:
+            raise typer.BadParameter(f"chunk {ch['name']} has {len(missing)} ids not in {dataset}/{split} "
+                                     f"(different data build? run scripts/downloadables.py verify)")
+        exs = [by_id[q] for q in ch["qids"]]
+    if limit:
+        exs = exs[:limit]
+    return exs, dataset, split, ch
+
+
 @app.command()
 def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5", corpus: str = "union",
             agent: str = "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3", limit: int = 0,
             history_mode: str = "subquery", exclude_read: bool = False, topk: int = 3, max_turns: int = 4,
             max_new_tokens: int = 512, temperature: float = 0.0, seed: int = 0, tag: str = "",
-            server_url: str = "", dtype: str = "auto", adapter: str = ""):
-    """Run the frozen Search-R1 agent over a split and log trajectories to results/.
+            server_url: str = "", dtype: str = "auto", adapter: str = "", chunk: str = ""):
+    """Run the frozen Search-R1 agent over a split (or one chunk) and log trajectories to results/.
 
+    --chunk <name>  runs exactly the questions of downloadable_files/chunks/<name>.json and writes to
+                    results/chunks/<name>/<retriever>_<history_mode>[...].jsonl (merge with scripts/aggregate_chunks.py).
     --adapter <path.pt> applies a trained rank-16 residual adapter (adapter/train.py) to the dense query embeddings.
     history-mode attention / attention_penalty at live time (attention computed during generation) is E4 work in
     progress; use history/replay.py for the offline (E3) version.
+    Every record carries machine / platform / device / engine / commit so merged results stay attributable.
     """
     from .agent.searchr1 import Retriever, SearchR1Agent, run_dataset
     from .retrieval.server import build_retriever
     if history_mode in ("attention", "attention_penalty", "oracle"):
         raise typer.BadParameter(f"live history-mode '{history_mode}' is not implemented yet; see history/replay.py (E3)")
-    exs = [json.loads(l) for l in open(DATA / dataset / f"{split}.jsonl")]
-    if limit:
-        exs = exs[:limit]
+    exs, dataset, split, ch = _examples(dataset, split, chunk, limit)
     if server_url:
         ret = Retriever(url=server_url, topk=topk)
     else:
@@ -89,9 +116,16 @@ def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5
         ret = Retriever(index=idx, topk=topk)
     ag = SearchR1Agent(agent, dtype=dtype, max_new_tokens=max_new_tokens, max_turns=max_turns,
                        temperature=temperature, seed=seed)
-    name = f"{dataset}_{split}_{retriever}_{history_mode}{'_norepeat' if exclude_read else ''}{('_' + tag) if tag else ''}"
-    out = RESULTS / "baselines" / f"{name}.jsonl"
-    run_dataset(ag, ret, exs, out, history_mode, exclude_read)
+    run = f"{retriever}_{history_mode}{'_norepeat' if exclude_read else ''}{('_' + tag) if tag else ''}"
+    meta = run_meta(engine="transformers", device=str(ag.device))
+    meta.update({"agent": agent, "retriever": retriever, "corpus": corpus, "topk": topk, "max_turns": max_turns,
+                 "temperature": temperature, "dataset": dataset, "split": split, "chunk": ch["name"] if ch else None})
+    if ch:
+        out = RESULTS / "chunks" / ch["name"] / f"{run}.jsonl"
+    else:
+        out = RESULTS / "baselines" / f"{dataset}_{split}_{run}.jsonl"
+    typer.echo(f"{len(exs)} questions → {out}  ({meta['machine']} / {meta['device']} / commit {meta['commit']})")
+    run_dataset(ag, ret, exs, out, history_mode, exclude_read, meta=meta)
     typer.echo(f"wrote {out}")
     evaluate(str(out))
 
@@ -101,7 +135,7 @@ def retrieval_eval(retriever: str = "bm25", dataset: str = "hotpotqa", split: st
                    topk: int = 10, limit: int = 0):
     """Agent-free sanity baseline: gold-passage recall@{1,3,5,topk} when the raw question is the query."""
     from .retrieval.server import build_retriever
-    exs = [json.loads(l) for l in open(DATA / dataset / f"{split}.jsonl")]
+    exs = read_jsonl(DATA / dataset / f"{split}.jsonl")
     if limit:
         exs = exs[:limit]
     idx = build_retriever(retriever, DATA / corpus / "corpus.jsonl", INDEX / corpus)
@@ -116,10 +150,11 @@ def retrieval_eval(retriever: str = "bm25", dataset: str = "hotpotqa", split: st
                                  for r, e in zip(res, exs)) / len(exs)
         out[f"all_gold@{k}"] = sum(set(e["gold_ids"]) <= set(h["document"]["id"] for h in r[:k])
                                    for r, e in zip(res, exs)) / len(exs)
+    out.update({k: v for k, v in run_meta().items() if k in ("machine", "commit")})
     typer.echo(json.dumps(out, indent=2))
     p = RESULTS / "baselines" / f"retrieval_{dataset}_{split}_{retriever}.metrics.json"
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(out, indent=2))
+    p.write_text(json.dumps(out, indent=2), encoding="utf-8")
 
 
 @app.command()
@@ -128,7 +163,7 @@ def evaluate(path: str, delta: float = 1.0):
     from .eval.metrics import summarize
     s = summarize(Path(path), delta)
     typer.echo(json.dumps(s, indent=2))
-    Path(path).with_suffix(".metrics.json").write_text(json.dumps(s, indent=2))
+    Path(path).with_suffix(".metrics.json").write_text(json.dumps(s, indent=2), encoding="utf-8")
 
 
 @app.command()

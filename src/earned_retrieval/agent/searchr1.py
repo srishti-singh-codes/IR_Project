@@ -167,14 +167,17 @@ class SearchR1Agent:
 
 
 def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict], out_path: Path,
-                history_mode: str = "subquery", exclude_read: bool = False, resume: bool = True) -> list[Trajectory]:
+                history_mode: str = "subquery", exclude_read: bool = False, resume: bool = True,
+                meta: dict | None = None) -> list[Trajectory]:
+    """Append one json record per question to out_path (resumable by qid). `meta` (machine / engine / commit /
+    chunk …, see paths.run_meta) is merged into every record so merged chunk results stay attributable."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if resume and out_path.exists():
-        with open(out_path) as f:
+        with open(out_path, encoding="utf-8") as f:
             done = {json.loads(l)["qid"] for l in f}
     trajs = []
-    with open(out_path, "a") as f:
+    with open(out_path, "a", encoding="utf-8") as f:
         for ex in tqdm(examples, desc=f"rollout[{history_mode}]"):
             if ex["id"] in done:
                 continue
@@ -183,7 +186,8 @@ def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict]
             rec = {"qid": tr.qid, "question": tr.question, "answer": tr.answer, "n_search": tr.n_search,
                    "stopped": tr.stopped, "turns": [vars(u) for u in tr.turns], "raw": tr.raw,
                    "gold_ids": ex.get("gold_ids", []), "answers": ex.get("answers", []),
-                   "history_mode": history_mode, "exclude_read": exclude_read, "secs": round(time.time() - t0, 1)}
+                   "history_mode": history_mode, "exclude_read": exclude_read, "secs": round(time.time() - t0, 1),
+                   **(meta or {})}
             f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             f.flush()
             trajs.append(tr)

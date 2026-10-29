@@ -9,7 +9,7 @@ for d in $DATASETS; do
   $PY -m earned_retrieval.adapter.labels --train "$train" --cond C1 C1p C2 C3 C4 --attention "$attn" --out-dir "results/ours/labels"
   for c in C1 C1p C2 C3 C4; do
     $PY -m earned_retrieval.adapter.train --cond "$c" --train "$train" --test "$test" --attention "$attn" \
-        --questions "data/processed/${d}/test.jsonl" --match-to C1 C1p C2 C3 --seeds 0 1 2 --retriever "$RETRIEVER" \
+        --questions "downloadable_files/data/${d}/test.jsonl" --match-to C1 C1p C2 C3 --seeds 0 1 2 --retriever "$RETRIEVER" \
         --out-dir "results/ours/adapters/${d}"
   done
 done

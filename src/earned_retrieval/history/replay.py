@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ..paths import DATA, INDEX
 from ..retrieval.index import BM25Index, DenseIndex, load_corpus
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -22,7 +23,7 @@ CONDITIONS = ("subquery", "past_queries", "reasoning", "attention", "attention_p
 
 
 def load_trajs(path: Path) -> list[dict]:
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(l) for l in f]
 
 
@@ -30,7 +31,7 @@ def load_attention(path: Path | None) -> dict[tuple[str, int], dict]:
     out = {}
     if not path or not Path(path).exists():
         return out
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             rec = json.loads(line)
             for ti, t in enumerate(rec.get("turns") or rec.get("per_turn") or []):
@@ -168,8 +169,8 @@ def main(argv=None):
     ap.add_argument("--retriever", default="e5")
     ap.add_argument("--conds", nargs="+", default=list(CONDITIONS))
     ap.add_argument("--attention", default=None, help="attention jsonl (phi_top_tokens); attention conds are skipped without it")
-    ap.add_argument("--corpus", default=str(ROOT / "data/processed/union/corpus.jsonl"))
-    ap.add_argument("--index-dir", default=str(ROOT / "data/indexes/union"))
+    ap.add_argument("--corpus", default=str(DATA / "union" / "corpus.jsonl"))
+    ap.add_argument("--index-dir", default=str(INDEX / "union"))
     ap.add_argument("--topk", type=int, default=3)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
@@ -192,9 +193,10 @@ def main(argv=None):
     out = Path(a.out_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{name}_{a.retriever}.metrics.json").write_text(json.dumps(
-        {"test": a.test, "retriever": a.retriever, "topk": a.topk, "n_traj": len(trajs), "results": res}, indent=2))
+        {"test": a.test, "retriever": a.retriever, "topk": a.topk, "n_traj": len(trajs), "results": res}, indent=2),
+        encoding="utf-8")
     md = to_markdown(res, a.retriever)
-    (out / f"{name}_{a.retriever}.md").write_text(md + "\n")
+    (out / f"{name}_{a.retriever}.md").write_text(md + "\n", encoding="utf-8")
     print(md)
     return res
 

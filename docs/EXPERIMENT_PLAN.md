@@ -6,7 +6,7 @@ pilots and on a CUDA box for full runs; `LIMIT=n` keeps a pilot small.
 
 ## 0. Setup (done)
 
-`er build-data` → `data/processed/{hotpotqa,musique,union}`; `er download-models`; `er build-index --retriever {bm25,e5,agentic-r,critic-embed}`.
+`er build-data` → `downloadable_files/data/{hotpotqa,musique,union}`; `er download-models`; `er build-index --retriever {bm25,e5,agentic-r,critic-embed}`.
 
 ## E1 — go/no-go (RQ1, RQ3) `scripts/experiments/e1_attention.sh`
 

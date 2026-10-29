@@ -7,10 +7,12 @@ __pycache__/
 .DS_Store
 .ipynb_checkpoints/
 
-# data & models (regenerate with `er build-data` / `er download-models`)
-data/raw/
-data/processed/
-data/indexes/
+# data, indexes & models: build once (`er build-data` / `er build-index`) or download (downloadable_files/README.md).
+# downloadable_files/ keeps README, MANIFEST.json and chunks/ in git; the large built files are not.
+downloadable_files/data/
+downloadable_files/indexes/
+to_export/
+data/
 models/
 *.index
 *.npy

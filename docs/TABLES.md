@@ -51,7 +51,7 @@ Column definitions used throughout:
 | **Ours: E5 + best adapter (1b) + best input (1c)** | | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 | EKA ablation: D₀ + best of ours (1 + 4 calls) | | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
 
-Also report (below the table): Ans. per row; the engine-variance line "same engine, repeated run on 100 questions: EM Δ = ?, Rec Δ = ?".
+Source: `results/aggregated/TABLE1a.md` from `scripts/aggregate_chunks.py` (merged chunk runs, with coverage and machine mix). Also report (below the table): Ans. per row; the engine-variance line "same engine, repeated run on 100 questions: EM Δ = ?, Rec Δ = ?".
 
 ---
 

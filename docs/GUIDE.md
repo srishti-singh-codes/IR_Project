@@ -44,10 +44,12 @@ IR_Project/
 ├── configs/
 │   ├── phase1.yaml           proposal settings (agent, k, turns, splits, adapter rank)
 │   └── checkpoints.yaml      every released model we reuse (agents A/B1–B4, 9 retrievers, datasets)
-├── data/                     git-ignored; regenerate with `er build-data`
-│   ├── processed/<dataset>/  corpus.jsonl, train/test.jsonl, train/test.parquet, stats.json
-│   ├── processed/union/      shared corpus for both benchmarks
-│   └── indexes/union/        bm25s/, e5.npy, e5_Flat.index, ...
+├── downloadable_files/       built once, shared via Drive (README.md inside); MANIFEST.json + chunks/ are in git
+│   ├── data/<dataset>/       corpus.jsonl, train/test.jsonl, train/test.parquet, stats.json
+│   ├── data/union/           shared corpus for both benchmarks (44,666 passages)
+│   ├── indexes/union/        union-n44666-<fp>__e5-base-v2__v1.npy / .faiss, …__bm25s-k0.9-b0.4__v1/ (unique, corpus-bound names)
+│   └── chunks/               4 named question chunks per dataset × split (+ test overlap slice); CHUNKS.md claim sheet
+├── to_export/                git-ignored staging for Drive uploads after a run (UPLOAD.md lists what goes where)
 ├── docs/
 │   ├── GUIDE.md              this file
 │   ├── BASELINES.md          table of all 13 repos: role, stack, Mac-compatibility, how we use each

@@ -21,7 +21,7 @@ mid="PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3"
 dev=get_device(); dt=get_dtype(dev)
 tok=transformers.AutoTokenizer.from_pretrained(mid, padding_side="left")
 t0=time.time(); model=transformers.AutoModelForCausalLM.from_pretrained(mid, dtype=dt).to(dev).eval(); print(f"load {time.time()-t0:.1f}s dev={dev} dtype={dt}")
-qs=[json.loads(l)["question"] for l in open("data/processed/hotpotqa/test.jsonl")][:8]
+qs=[json.loads(l)["question"] for l in open("downloadable_files/data/hotpotqa/test.jsonl")][:8]
 prompts=[tok.apply_chat_template([{"role":"user","content":SEARCH_R1_PROMPT.format(question=q)}], add_generation_prompt=True, tokenize=False) for q in qs]
 def sync():
     if dev.type=="mps": torch.mps.synchronize()
@@ -55,7 +55,7 @@ P=("Answer the given question. You must conduct reasoning inside <think> and </t
    "You can search as many times as your want. If you find no further external knowledge needed, you can directly provide the answer inside <answer> and </answer>, without detailed illustrations. "
    "For example, <answer> Beijing </answer>. Question: {question}\n")
 t0=time.time(); model, tok = load(__import__("os").environ["MLX_MODEL"]); print(f"load {time.time()-t0:.1f}s")
-qs=[json.loads(l)["question"] for l in open("/Users/srishti/Github/IR_Project/data/processed/hotpotqa/test.jsonl")][:8]
+qs=[json.loads(l)["question"] for l in open("/Users/srishti/Github/IR_Project/downloadable_files/data/hotpotqa/test.jsonl")][:8]
 texts=[tok.apply_chat_template([{"role":"user","content":P.format(question=q)}], add_generation_prompt=True, tokenize=False) for q in qs]
 ids=[tok.encode(t) for t in texts]          # batch_generate takes token-id lists
 greedy=make_sampler(temp=0.0)

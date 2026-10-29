@@ -14,7 +14,7 @@ from earned_retrieval.data.build_corpus import SEARCH_R1_PROMPT
 from earned_retrieval.agent.searchr1 import STOP_SEQS
 mid="PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3"
 tok=transformers.AutoTokenizer.from_pretrained(mid)
-qs=[json.loads(l)["question"] for l in open("data/processed/hotpotqa/test.jsonl")][:5]
+qs=[json.loads(l)["question"] for l in open("downloadable_files/data/hotpotqa/test.jsonl")][:5]
 stops=sorted({s.strip() for s in STOP_SEQS}); print("stop strings sent:", stops)
 ok=True
 for q in qs:

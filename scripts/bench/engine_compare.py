@@ -56,13 +56,13 @@ class Gen:
 
 
 def run(engine, n, out, max_turns=4):
-    exs = [json.loads(l) for l in open(ROOT / "data/processed/hotpotqa/test.jsonl")][:n]
-    idx = build_retriever("e5", ROOT / "data/processed/union/corpus.jsonl", ROOT / "data/indexes/union")
+    exs = [json.loads(l) for l in open(ROOT / "downloadable_files/data/hotpotqa/test.jsonl", encoding="utf-8")][:n]
+    idx = build_retriever("e5", ROOT / "downloadable_files/data/union/corpus.jsonl", ROOT / "downloadable_files/indexes/union")
     ret = Retriever(index=idx, topk=3)
     gen = Gen(engine)
     build_prompt = SearchR1Agent.build_prompt.__get__(gen, Gen) if engine != "hf" else gen.agent.build_prompt
     # borrow build_prompt: needs .tok
-    with open(out, "w") as f:
+    with open(out, "w", encoding="utf-8") as f:
         for ex in exs:
             t0 = time.time()
             prompt = build_prompt(ex["question"])

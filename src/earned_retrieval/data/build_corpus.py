@@ -127,17 +127,17 @@ def build(dataset: str, out_dir: Path, n_train: int = 1500, n_test: int = 500, s
                 "reward_model": {"style": "rule", "ground_truth": {"target": ex["answers"]}},
                 "extra_info": {"split": split, "index": i, "id": ex["id"], "gold_ids": gold_ids},
             })
-        with open(out / f"{split}.jsonl", "w") as f:
+        with open(out / f"{split}.jsonl", "w", encoding="utf-8") as f:
             for r in rows:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
         pd.DataFrame(prompt_rows).to_parquet(out / f"{split}.parquet")
         stats[f"n_{split}"] = len(rows)
         stats[f"gold_per_q_{split}"] = sum(len(r["gold_ids"]) for r in rows) / max(1, len(rows))
-    with open(out / "corpus.jsonl", "w") as f:
+    with open(out / "corpus.jsonl", "w", encoding="utf-8") as f:
         for p in corpus.values():
             f.write(json.dumps(p, ensure_ascii=False) + "\n")
     stats["n_passages"] = len(corpus)
-    with open(out / "stats.json", "w") as f:
+    with open(out / "stats.json", "w", encoding="utf-8") as f:
         json.dump(stats, f, indent=2)
     print(json.dumps(stats, indent=2))
     return stats
@@ -147,12 +147,12 @@ def merge_corpora(out_dir: Path, datasets=("hotpotqa", "musique")) -> int:
     """Union corpus across datasets (one shared index for both benchmarks, as in the proposal)."""
     seen = {}
     for d in datasets:
-        with open(out_dir / d / "corpus.jsonl") as f:
+        with open(out_dir / d / "corpus.jsonl", encoding="utf-8") as f:
             for line in f:
                 p = json.loads(line)
                 seen.setdefault(p["id"], p)
     (out_dir / "union").mkdir(exist_ok=True, parents=True)
-    with open(out_dir / "union" / "corpus.jsonl", "w") as f:
+    with open(out_dir / "union" / "corpus.jsonl", "w", encoding="utf-8") as f:
         for p in seen.values():
             f.write(json.dumps(p, ensure_ascii=False) + "\n")
     print(f"[union] {len(seen)} passages")

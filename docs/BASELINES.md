@@ -43,8 +43,8 @@ lucky-share numbers (42% HotpotQA / 47% MuSiQue for Qwen2.5-7B) as the motivatio
 
 Each submodule keeps its own conda recipe; see its README. Shared pieces we already provide:
 
-* Corpus in Search-R1 format: `data/processed/union/corpus.jsonl` (`id`, `contents`).
-* Prompt parquet in veRL format: `data/processed/<dataset>/{train,test}.parquet` (usable by Search-R1 /
+* Corpus in Search-R1 format: `downloadable_files/data/union/corpus.jsonl` (`id`, `contents`).
+* Prompt parquet in veRL format: `downloadable_files/data/<dataset>/{train,test}.parquet` (usable by Search-R1 /
   Graph-R1 / Agentic-R training scripts without change).
 * A `/retrieve` server (`uv run er serve --retriever <name>`) that answers the Search-R1 request schema, so
   `third_party/Search-R1/infer.py`, `third_party/Critic-R/search-r1/critic-r/sr1_inference.py` and

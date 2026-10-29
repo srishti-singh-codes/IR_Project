@@ -17,7 +17,7 @@ echo "server up after $((i*5))s"
 import json, time, requests, sys, concurrent.futures as cf
 sys.path.insert(0, "/Users/srishti/Github/IR_Project/src")
 from earned_retrieval.data.build_corpus import SEARCH_R1_PROMPT
-qs=[json.loads(l)["question"] for l in open("/Users/srishti/Github/IR_Project/data/processed/hotpotqa/test.jsonl")][:8]
+qs=[json.loads(l)["question"] for l in open("/Users/srishti/Github/IR_Project/downloadable_files/data/hotpotqa/test.jsonl")][:8]
 URL="http://localhost:8011/v1/chat/completions"
 def call(q, n=96):
     r=requests.post(URL, json={"model":"searchr1","messages":[{"role":"user","content":SEARCH_R1_PROMPT.format(question=q)}],

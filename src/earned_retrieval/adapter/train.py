@@ -1,6 +1,6 @@
 """Train and evaluate the residual query adapter under one label condition (E2, Table 1b).
 
-Embeddings are cached: passage embeddings come from data/indexes/union/<retriever>.npy (row order =
+Embeddings are cached: passage embeddings come from downloadable_files/indexes/union/<unique stem>.npy (row order =
 corpus.jsonl order); query embeddings are encoded once with the frozen retriever and cached as .npy next to the
 label file.  Training is InfoNCE over [positive | listed hard negatives | in-batch passages], temperature 0.05.
 
@@ -20,7 +20,8 @@ import torch
 from torch.nn import functional as F
 
 from ..device import get_device
-from ..retrieval.index import DenseIndex, load_corpus
+from ..paths import DATA, INDEX
+from ..retrieval.index import DenseIndex, index_stem, load_corpus
 from .labels import build_condition, load_attention, load_trajs, size_match
 from .model import ResidualAdapter
 
@@ -149,8 +150,8 @@ def main(argv=None):
     ap.add_argument("--questions", default=None, help="test.jsonl with raw questions (optional extra eval)")
     ap.add_argument("--attention", default=None, help="attention jsonl for C4")
     ap.add_argument("--retriever", default="e5")
-    ap.add_argument("--corpus", default=str(ROOT / "data/processed/union/corpus.jsonl"))
-    ap.add_argument("--emb", default=None, help="passage embedding .npy (default data/indexes/union/<retriever>.npy)")
+    ap.add_argument("--corpus", default=str(DATA / "union" / "corpus.jsonl"))
+    ap.add_argument("--emb", default=None, help="passage embedding .npy (default: the unique-named file under downloadable_files/indexes/union)")
     ap.add_argument("--n-pairs", type=int, default=None, help="size-match: cap pairs (default: no cap for a single cond)")
     ap.add_argument("--match-to", nargs="*", default=None, help="size-match to the min over these conditions")
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
@@ -165,7 +166,8 @@ def main(argv=None):
     ap.add_argument("--out-dir", default=str(ROOT / "results/ours/adapters"))
     a = ap.parse_args(argv)
 
-    emb_path = Path(a.emb) if a.emb else ROOT / "data/indexes/union" / f"{a.retriever}.npy"
+    emb_path = Path(a.emb) if a.emb else \
+        INDEX / "union" / (index_stem("union", load_corpus(Path(a.corpus)), a.retriever) + ".npy")
     ids, pid2row, pemb = passage_table(Path(a.corpus), emb_path)
     train_trajs, test_trajs = load_trajs(Path(a.train)), load_trajs(Path(a.test))
     att = load_attention(Path(a.attention)) if a.attention else None
@@ -183,7 +185,7 @@ def main(argv=None):
     out.mkdir(parents=True, exist_ok=True)
     qtexts = [p["query"] for p in pairs] + [t.get("retrieval_query") or t["sub_query"] for r in test_trajs
                                              for t in r["turns"] if t.get("sub_query")]
-    questions = [json.loads(l) for l in open(a.questions)] if a.questions else []
+    questions = [json.loads(l) for l in open(a.questions, encoding="utf-8")] if a.questions else []
     qtexts += [e["question"] for e in questions]
     qcache = query_cache(qtexts, out / f"qcache_{a.retriever}.npy", a.retriever)
 
@@ -213,7 +215,7 @@ def main(argv=None):
                "n_params": adapter.n_params, "rank": a.rank, "epochs": a.epochs, "baseline": base,
                "runs": runs, "mean": {k: float(np.mean([r[k] for r in runs])) for k in keys},
                "std": {k: float(np.std([r[k] for r in runs])) for k in keys}}
-    (out / f"{stem}.{a.cond}.metrics.json").write_text(json.dumps(summary, indent=2))
+    (out / f"{stem}.{a.cond}.metrics.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     print(json.dumps({k: summary[k] for k in ("cond", "n_pairs", "baseline", "mean", "std")}, indent=2))
     return summary
 

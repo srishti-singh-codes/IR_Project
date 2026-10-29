@@ -29,7 +29,7 @@ CONDITIONS = ("C1", "C1p", "C2", "C3", "C4")
 
 
 def load_trajs(path: Path) -> list[dict]:
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return [json.loads(l) for l in f]
 
 
@@ -38,7 +38,7 @@ def load_attention(path: Path | None) -> dict[tuple[str, int], dict]:
     out = {}
     if not path:
         return out
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             rec = json.loads(line)
             turns = rec.get("turns") or rec.get("per_turn") or []
@@ -149,10 +149,10 @@ def main(argv=None):
     from collections import Counter
     stats["labels"] = dict(Counter(label_trajectory(r, a.delta)["label"] for r in trajs))
     for c, pairs in by_cond.items():
-        with open(out / f"{stem}.{c}.jsonl", "w") as f:
+        with open(out / f"{stem}.{c}.jsonl", "w", encoding="utf-8") as f:
             for p in pairs:
                 f.write(json.dumps(p) + "\n")
-    (out / f"{stem}.labels_stats.json").write_text(json.dumps(stats, indent=2))
+    (out / f"{stem}.labels_stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
     print(json.dumps(stats, indent=2))
     return stats
 

@@ -29,9 +29,9 @@ def _auc(y, s):
 
 
 def collect(traj_path: Path, attn_path: Path, score_key: str = "a") -> dict:
-    trajs = {json.loads(l)["qid"]: json.loads(l) for l in open(traj_path)}
+    trajs = {json.loads(l)["qid"]: json.loads(l) for l in open(traj_path, encoding="utf-8")}
     rows = []  # one per (trajectory, turn, slot)
-    for line in open(attn_path):
+    for line in open(attn_path, encoding="utf-8"):
         at = json.loads(line)
         tr = trajs.get(at["qid"])
         if tr is None:
@@ -98,7 +98,7 @@ def run(traj_path: Path, attn_path: Path, out_json: Path, delta: float = 1.0, sc
     res["verdict"] = {"pivot_on_lucky_share(<5%)": pivot_lucky, "pivot_on_auc(~0.5)": pivot_auc,
                       "go": (pivot_lucky is False) and (pivot_auc is False)}
     out_json.parent.mkdir(parents=True, exist_ok=True)
-    out_json.write_text(json.dumps(res, indent=2))
+    out_json.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(markdown(res))
     return res
 

@@ -27,10 +27,11 @@ own device-agnostic code and keep the originals pinned as submodules for referen
 | `docs/DATA.md` | Dataset construction (Graph-R1 setting), formats, statistics |
 | `third_party/` | 13 upstream repos as git submodules (pinned commits) |
 | `src/earned_retrieval/` | Our package (`er` CLI): data, retrieval, agent rollouts, metrics, + RQ modules |
-| `scripts/` | `setup_env.sh`, `run_baselines.sh`, `collect_results.py`, `experiments/{e1..e4,rq4,phase2}` |
+| `scripts/` | `setup_env.sh`, `run_baselines.sh`, `run_chunk.sh`, `make_chunks.py`, `aggregate_chunks.py`, `downloadables.py`, `collect_results.py`, `experiments/{e1..e4,rq4,phase2}` |
 | `report/milestone1/` | Milestone 1 report source + PDF |
 | `configs/phase1.yaml` | Phase 1 settings from the proposal |
-| `data/` | `processed/<dataset>/{corpus.jsonl,train.jsonl,test.jsonl,*.parquet}`, `indexes/` (git-ignored) |
+| `downloadable_files/` | Built once, shared via Drive: `data/<dataset>/{corpus,train,test}.jsonl`, `indexes/union/<unique name>`, `chunks/` (question chunks per person), `MANIFEST.json` (sha256). [How-to](downloadable_files/README.md) |
+| `to_export/` | Staging for Drive uploads after a run (git-ignored; see `UPLOAD.md` inside) |
 | `results/baselines/`, `results/ours/` | Trajectory logs (ignored) + `*.metrics.json` and `summary.md` (tracked) |
 
 ## Quick start
@@ -38,12 +39,15 @@ own device-agnostic code and keep the originals pinned as submodules for referen
 ```bash
 git clone --recurse-submodules <this repo> && cd IR_Project
 bash scripts/setup_env.sh            # macOS or Linux; add --cuda on an NVIDIA box to also install vLLM
-uv run er build-data                 # HotpotQA + MuSiQue, 1500 train / 500 test each, ~60K-passage corpus
 uv run er download-models            # Search-R1 3B-it v0.3 (agent), e5-base-v2, Agentic-R_e5, Critic-Embed
-uv run er build-index --retriever bm25
-uv run er build-index --retriever e5
-uv run er rollout --dataset hotpotqa --retriever e5 --limit 20   # smoke test; drop --limit for the 500-q test set
-uv run er evaluate results/baselines/hotpotqa_test_e5_subquery.jsonl
+# EITHER download the built data + indexes from the team Drive (downloadable_files/README.md):
+uv run python scripts/downloadables.py unpack ~/Downloads/ir_files     # extracts + sha256-verifies
+# OR build them yourself (~20 min per dense index on an M-series Mac):
+uv run er build-data                 # HotpotQA + MuSiQue, 1500 train / 500 test each, 44,666-passage corpus
+uv run er build-index --retriever e5 # also: bm25, agentic-r, critic-embed
+uv run er rollout --dataset hotpotqa --retriever e5 --limit 20   # smoke test
+uv run er rollout --chunk hotpotqa-test-c1of4-ac2940 --retriever e5   # your share of the test set (chunks/CHUNKS.md)
+uv run python scripts/aggregate_chunks.py                             # merge everyone's chunks → results/aggregated/
 ```
 
 `uv run er serve --retriever e5` starts a Search-R1-compatible `POST /retrieve` server on :8000, so the
