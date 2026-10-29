@@ -18,6 +18,7 @@ own device-agnostic code and keep the originals pinned as submodules for referen
 | `research/notes/` | Reading notes, related-work table ([papers.md](research/notes/papers.md)) |
 | `docs/START_HERE.md` | **New teammate?** Five-day on-ramp: concepts, papers in order, run the code, pick a task |
 | `docs/GUIDE.md` | What was built, how to read every codebase and module |
+| `docs/BASELINES_EXPLAINED.md` | Baselines from zero: the story, datasets, retrievers, measurements, exact steps |
 | `docs/RQ1.md` | RQ1 in depth: theory, data, baselines, code changes, borrowed pieces |
 | `docs/BASELINES.md` | Every cited repo: what it is, which Table-1 row it backs, how to run it (Mac vs CUDA) |
 | `docs/DATA.md` | Dataset construction (Graph-R1 setting), formats, statistics |

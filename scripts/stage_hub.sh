@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="${1:-docs/hub/stage}"
 mkdir -p "$OUT/docs"
-cp docs/GUIDE.md docs/BASELINES.md docs/DATA.md docs/EXPERIMENT_PLAN.md docs/START_HERE.md docs/RQ1.md "$OUT/docs/"
+cp docs/GUIDE.md docs/BASELINES.md docs/DATA.md docs/EXPERIMENT_PLAN.md docs/START_HERE.md docs/RQ1.md docs/BASELINES_EXPLAINED.md "$OUT/docs/"
 cp research/notes/papers.md research/notes/paper_deep_dives.md research/notes/survey_extra.md "$OUT/docs/"
 cp results/summary.md README.md "$OUT/docs/"
 cp docs/tutorial/main.pdf "$OUT/tutorial.pdf"
