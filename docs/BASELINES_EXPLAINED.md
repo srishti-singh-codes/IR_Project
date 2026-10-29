@@ -88,6 +88,42 @@ Graph-R1, so our numbers are comparable to a family of recent papers.
 
 ---
 
+
+### A real HotpotQA example (test question `5a7d5c17…`)
+
+> **Q:** Between Harvey Pekar and Denise Levertov who was born earlier?  **A:** Denise Levertov  (type: comparison, level: hard)
+
+It ships with 10 paragraphs. The 2 gold ones:
+
+| id | title | text (start) |
+|---|---|---|
+| `d26c108d645ceb06` | Denise Levertov | Priscilla Denise Levertov (24 October 1923 – 20 December 1997) was an American poet. |
+| `3cac61a4c8659733` | Harvey Pekar | Harvey Lawrence Pekar (October 8, 1939 – July 12, 2010) was an American underground comic book writer … |
+
+and 8 distractors, for example *Gerry Shamray*, *American Splendor (film)*, *Modern Tales*, *Greg Budgett*: all
+about Pekar's world, none containing a birth date. A retriever that matches "Harvey Pekar" by keyword alone
+will happily return *American Splendor (film)*, which is why the distractors matter.
+
+### A real MuSiQue example (test question `3hop1__53690_161697_85460`)
+
+> **Q:** What is the average salary of a working citizen of the same nationality as the author of The Feminine Mystique?  **A:** $59,039  (3 hops)
+
+20 paragraphs, 3 gold, one per hop: *The Feminine Mystique* (names the author, Betty Friedan) → *Betty Friedan*
+(she is American) → *Household income in the United States* (the median figure). The 17 distractors include
+*Cacharel*, *Nightcrawler (comics)*, *Melville J. Herskovits*. Notice that the question never says "Betty
+Friedan" or "United States": the agent has to discover both, which is what makes MuSiQue hard and why E5
+finds a gold passage in its top 3 for only 35 % of raw MuSiQue questions.
+
+### What one corpus line looks like
+
+```json
+{"id": "d26c108d645ceb06", "contents": "\"Denise Levertov\"\nPriscilla Denise Levertov (24 October 1923 – 20 December 1997) was an American poet.", "title": "Denise Levertov", "text": "Priscilla Denise Levertov (24 October 1923 – …"}
+```
+
+The id is a hash of title and text, so the same paragraph attached to two different questions appears once.
+
+---
+
 ## 4. The retrievers we compare (the rows of the table)
 
 A retriever scores every passage in the corpus against the query and returns the top three. We use four,
@@ -135,6 +171,50 @@ For every question the agent produces an answer and a trajectory. From those we 
   passage. That is a correct answer the agent must have known from memory, not from search. We want this low.
 - **Searches per question.** How many times the agent called the retriever before answering.
 - **Has-answer rate.** How often the agent produced any answer at all before running out of turns.
+
+
+### A real trajectory, and the numbers it produces
+
+The frozen agent with E5 on the Pekar/Levertov question above (from `results/baselines/hotpotqa_test_e5_subquery_smoke.jsonl`):
+
+```
+<think> To answer this question, I need to determine the birth years of both Harvey Pekar and
+Denise Levertov. … </think>
+<search>Harvey Pekar birth year</search>
+<information>Doc 1(Title: "Harvey Pekar") Harvey Lawrence Pekar (October 8, 1939 – …)      <- GOLD
+             Doc 2(Title: "American Splendor (film)") …                                   <- distractor
+             Doc 3(Title: "American Splendor") … </information>
+<think> Now that I have Harvey Pekar's birth year, I can search for Denise Levertov's birth year. </think>
+<search>Denise Levertov birth year</search>
+<information>Doc 1(Title: "Denise Levertov") Priscilla Denise Levertov (24 October 1923 – …)   <- GOLD
+             Doc 2(Title: "Denise Cronenberg") …   Doc 3(Title: "Denise (TV program)") … </information>
+<think> With both birth years determined, I can now compare them … </think>
+<answer>Denise Levertov</answer>
+```
+
+Reading the numbers off this transcript:
+
+| measurement | value | why |
+|---|---|---|
+| EM | 1 | "Denise Levertov" matches the gold answer exactly |
+| F1 | 1.0 | all words match |
+| gold recall, turn 1 | 0.5 | of the 2 gold passages, turn 1 surfaced one (Pekar) |
+| gold recall, turn 2 | 0.5 | the other one (Levertov) |
+| gold recall, trajectory | 1.0 | over the whole run both gold passages were seen |
+| unsupported | 0 | correct *and* evidence was seen |
+| label | correct with full coverage ("faithful") | EM = 1 and recall = 1 |
+| searches | 3 | the agent searched once more after answering (see caveat below) |
+
+The second smoke question, *"Are Centaurium and Dacrydium both genuses of plant species?"*, gives the opposite
+pattern: the agent saw both gold passages (recall 1.0) but answered "No" when the gold answer is "yes", so EM =
+0, label = incorrect (an *evidence-present reasoning failure*: the retriever did its job, the agent did not).
+A third pattern, correct answer with recall 0, is the "lucky" case RQ1 is about; the pilot will tell us how
+often it happens.
+
+**A caveat seen in the transcript.** The released agent sometimes keeps generating after `<answer>…</answer>`
+(it searched a third time above). Search-R1's own code ends only when the model emits its end-of-text token;
+we take the last `<answer>` as the answer, which is the upstream convention, and we now also stop generation at
+`</answer>` so the extra search is not counted.
 
 Two other tables use simpler measurements:
 
@@ -225,7 +305,40 @@ is a measurement with that ruler. It is also the part of Milestone 1 the course 
 
 ---
 
-## 9. Glossary
+
+---
+
+## 9. After the baselines: what comes next, and what to read
+
+Once the table in Section 6 exists, the project runs in this order (details and commands in
+`docs/EXPERIMENT_PLAN.md`; the reasoning in the tutorial, Parts II and V):
+
+1. **E1, the go/no-go (one week).** Take the 3,000 training trajectories, sort them into correct-with-coverage /
+   correct-without / incorrect, and run one extra forward pass per trajectory to read the agent's attention.
+   Two numbers decide everything: the share of correct-without-coverage ("lucky") trajectories, and whether the
+   agent's attention over the three passages predicts which one was gold (an AUC). If lucky < 5 % there is no
+   RQ1; if AUC ≈ 0.5 there is no RQ3. Read next: `docs/RQ1.md` Sections 1–2, and tutorial Part I §4.2 (why
+   attention is a signal) and §7 (AUC).
+2. **E3, retriever input without training (RQ2).** Replay the logged test trajectories with different inputs to
+   the same frozen E5: sub-query only; plus the original question; plus the reasoning; plus previous sub-queries;
+   plus attention-selected history; with a penalty on already-read passages; an oracle. No agent runs; just
+   retrieval metrics. Read next: tutorial Part V §19 and the ADKE section of `research/notes/paper_deep_dives.md`.
+3. **E2, the adapter under different labels (RQ1, RQ3).** Train the 25K-parameter adapter on cached vectors
+   under each label condition, three seeds, size-matched; compare replayed gold recall. Read next:
+   `docs/RQ1.md` Sections 3–4 and tutorial Part I §5.3–5.4.
+4. **E4, live rollouts.** The two or three best settings from E2/E3 are run live with the agent on the 500 test
+   questions and placed in the baseline table. This is where "better retrieval" has to become "better answers".
+5. **RQ4 pilot.** The best adapter, trained on this agent, is run under a sibling Search-R1 checkpoint (same
+   family, different training run) to see whether it transfers.
+
+**Reading order after this document.** (1) `docs/START_HERE.md` Days 1–2 for the maths and the papers;
+(2) the tutorial PDF, Part I then Part V; (3) `docs/RQ1.md`; (4) `research/notes/paper_deep_dives.md` for the
+three papers that shaped the method; (5) `docs/EXPERIMENT_PLAN.md` for the scripts. The papers themselves are in
+`research/papers/litreture survey/`; read Search-R1 and AgentIR first, then Agentic-R and Critic-R.
+
+---
+
+## 10. Glossary
 
 | Term | Meaning |
 |---|---|

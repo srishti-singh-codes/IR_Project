@@ -25,7 +25,7 @@ from ..data.build_corpus import SEARCH_R1_PROMPT
 from ..device import get_device, get_dtype, empty_cache
 
 DEFAULT_AGENT = "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3"
-STOP_SEQS = ["</search>", " </search>", "</search>\n", " </search>\n", "</search>\n\n", " </search>\n\n"]
+STOP_SEQS = ["</search>", " </search>", "</search>\n", " </search>\n", "</search>\n\n", " </search>\n\n", "</answer>"]
 INFO_TEMPLATE = "\n\n{output_text}<information>{search_results}</information>\n\n"
 HISTORY_MODES = ("subquery", "past_queries", "reasoning", "attention", "attention_penalty", "oracle")
 
@@ -134,6 +134,8 @@ class SearchR1Agent:
         for t in range(self.max_turns + 1):
             text, is_eos = self._generate(prompt)
             reasoning = _last(r"<think>(.*?)</think>", text) or text.strip()
+            if "</answer>" in text:
+                is_eos = True  # the released agent sometimes keeps generating after its answer; stop there
             if is_eos or t == self.max_turns:
                 turns.append(Turn(reasoning, None))
                 stopped = "eos" if is_eos else "max_turns"
