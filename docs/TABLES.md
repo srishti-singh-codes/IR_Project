@@ -25,7 +25,7 @@ Column definitions used throughout:
 
 ## Table 0. Retrieval-only sanity rows (no agent; raw question as query)
 
-*Engine-independent. n = 500 per dataset. Measured 27–29 Oct 2026; raw question as query, so the released agent-trajectory retrievers (Agentic-R_e5, Critic-Embed) are off-distribution here and roughly tie E5. Their intended comparison is Table 1a, under the agent's sub-queries.*
+*Engine-independent. v1 build: n = 500 per dataset, 44,666-passage corpus (to be re-measured on the v2 corpus). Measured 27–29 Oct 2026; raw question as query, so the released agent-trajectory retrievers (Agentic-R_e5, Critic-Embed) are off-distribution here and roughly tie E5. Their intended comparison is Table 1a, under the agent's sub-queries.*
 
 | retriever | HotpotQA R@1 | R@3 | R@5 | R@10 | all-gold@3 | MuSiQue R@1 | R@3 | R@5 | R@10 | all-gold@3 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -56,7 +56,7 @@ Source: `results/aggregated/TABLE1a.md` from `scripts/aggregate_chunks.py` (merg
 ---
 
 
-### Table 1a, preliminary: chunk 1 of 4 (125 test questions per dataset), 29 Oct
+### Table 1a, preliminary (v1 corpus, 44,666 passages; superseded by the v2 build): chunk 1 of 4, 125 test questions per dataset, 29 Oct
 
 *Engine: vllm-metal bf16, `--max-num-seqs 8`, `--workers 8`; one machine (M-series Mac); commit 231c838–0f5c583 (logging-only
 changes between). Source: `results/aggregated/TABLE1a.md` (merged by `scripts/aggregate_chunks.py`); audit:

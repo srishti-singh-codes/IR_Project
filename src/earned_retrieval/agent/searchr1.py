@@ -11,6 +11,7 @@ Trajectories are written as jsonl so the attention pass (attention/), labelling 
 from __future__ import annotations
 
 import json
+import os
 import re
 import threading
 import time
@@ -228,7 +229,17 @@ def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict]
     done = set()
     if resume and out_path.exists():
         with open(out_path, encoding="utf-8") as f:
-            done = {json.loads(l)["qid"] for l in f}
+            first = None
+            for l in f:
+                r = json.loads(l)
+                first = first or r
+                done.add(r["qid"])
+        want = (meta or {}).get("corpus_tag")
+        have = first.get("corpus_tag") if first else None
+        if done and want and have != want and not os.environ.get("ER_ALLOW_CORPUS_MISMATCH"):
+            raise RuntimeError(f"{out_path} holds {len(done)} records from corpus {have!r} but this run uses {want!r}: "
+                               f"retrieval differs between corpora, so they must not be mixed. Move the file to "
+                               f"results/archive/<old corpus tag>/ (or set ER_ALLOW_CORPUS_MISMATCH=1 to force).")
     todo = [ex for ex in examples if ex["id"] not in done]
     if workers > 1 and not agent.gen.supports_concurrency:
         print(f"[rollout] engine {agent.engine} runs single-stream; ignoring --workers {workers}")

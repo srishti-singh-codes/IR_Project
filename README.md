@@ -43,7 +43,7 @@ uv run er download-models            # Search-R1 3B-it v0.3 (agent), e5-base-v2,
 # EITHER download the built data + indexes from the team Drive (downloadable_files/README.md):
 uv run python scripts/downloadables.py unpack ~/Downloads/ir_files     # extracts + sha256-verifies
 # OR build them yourself (~20 min per dense index on an M-series Mac):
-uv run er build-data                 # HotpotQA + MuSiQue, 1500 train / 500 test each, 44,666-passage corpus
+uv run er build-data --n-train 5000 --n-test 2000   # HotpotQA + MuSiQue (v2 sizes); union corpus of their candidates
 uv run er build-index --retriever e5 # also: bm25, agentic-r, critic-embed
 uv run er rollout --dataset hotpotqa --retriever e5 --limit 20   # smoke test
 uv run er rollout --chunk hotpotqa-test-c1of4-ac2940 --retriever e5   # your share of the test set (chunks/CHUNKS.md)

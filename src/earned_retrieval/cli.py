@@ -128,7 +128,9 @@ def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5
     run = f"{retriever}_{history_mode}{'_norepeat' if exclude_read else ''}{('_' + tag) if tag else ''}"
     meta = run_meta(engine=engine, device=str(ag.device))
     meta.update(ag.gen.describe())
-    meta.update({"agent": agent, "retriever": retriever, "corpus": corpus, "topk": topk, "max_turns": max_turns,
+    meta.update({"agent": agent, "retriever": retriever, "corpus": corpus,
+                 "corpus_tag": getattr(getattr(ret, "index", None), "corpus_tag", "unknown(server)"),
+                 "topk": topk, "max_turns": max_turns,
                  "temperature": temperature, "workers": workers, "dataset": dataset, "split": split,
                  "chunk": ch["name"] if ch else None})
     if ch:

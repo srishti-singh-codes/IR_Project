@@ -126,6 +126,18 @@ evaluation are central: one person, one script, three seeds.
   unchanged), a 400 is logged as a `max_tokens` stop instead of an exception, and one failing question no longer
   aborts a chunk. Completed runs were unaffected (the error aborts before anything is written).
 
+### Decision (29 Oct, evening): go to the unbiased sample sizes now
+
+2,000 test / 5,000 train per dataset (the power-analysis answer above), built as a prefix extension of the v1 sample
+so the 500 / 1,500 already-run questions keep their ids and chunk names. Cost accepted: the union corpus grows ~3–4×,
+so all four indexes are rebuilt (~5 h on the Mac with the fast encoder) and the finished v1 trajectories are rerun on
+the new corpus (retrieval over a different corpus is a different experiment; v1 stays archived as the small-corpus
+sanity table). Chunk layout: the old 4 chunks per split stay; `make_chunks.py --extend` adds extension chunks
+(125 test / 350 train questions each) for the new questions. Full Table 1a is now 2,000 × 2 datasets × 4
+retrievers = 16,000 trajectories ≈ 30 Mac-hours at 8 workers, i.e. ~6 h each across five people; training rollouts
+(5,000 × 2, E5 only) another ~20 Mac-hours. `scripts/pipeline_v2.sh` does build → verify prefix → chunks → indexes →
+manifest → rerun chunks 1–2 + overlap → audit, unattended.
+
 ### Still open
 
 - Implement the vllm-metal / MLX engine option in the loop (batched), with machine/engine/commit fields.

@@ -78,6 +78,7 @@ class BM25Index:
 
         self.corpus = corpus
         self.ids = [d["id"] for d in corpus]
+        self.corpus_tag = corpus_tag(corpus_name or (index_dir.name if index_dir else "corpus"), corpus)
         self.path = None
         if index_dir:
             self.path = index_dir / index_stem(corpus_name or index_dir.name, corpus, "bm25")
@@ -110,6 +111,7 @@ class DenseIndex:
         self.ids = [d["id"] for d in corpus]
         self.encoder = encoder
         self.device = device or get_device()
+        self.corpus_tag = corpus_tag(corpus_name or (index_dir.name if index_dir else "corpus"), corpus)
         self.path = None
         if index_dir:
             self.path = index_dir / (index_stem(corpus_name or index_dir.name, corpus, encoder.name) + ".npy")
