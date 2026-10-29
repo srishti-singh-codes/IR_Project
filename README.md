@@ -20,6 +20,7 @@ own device-agnostic code and keep the originals pinned as submodules for referen
 | `docs/GUIDE.md` | What was built, how to read every codebase and module |
 | `docs/BASELINES_EXPLAINED.md` | Baselines from zero: the story, datasets, retrievers, measurements, exact steps |
 | `docs/SPEED_ON_MAC.md` | Measured engine speeds on the Mac (Transformers vs MLX vs vllm-metal), parity, what upstream code can run |
+| `docs/IDEAS.md` | Ideas and decisions log (engines, sample sizes, splitting work, quantization) |
 | `docs/TABLES.md` | Templates for every results table (0, 1a, 1b, 1c, E1, RQ4, cost, engines) |
 | `docs/RQ1.md` | RQ1 in depth: theory, data, baselines, code changes, borrowed pieces |
 | `docs/BASELINES.md` | Every cited repo: what it is, which Table-1 row it backs, how to run it (Mac vs CUDA) |

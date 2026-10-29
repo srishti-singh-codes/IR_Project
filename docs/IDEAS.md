@@ -1,0 +1,103 @@
+# Ideas and decisions log
+
+Running record of design discussions and the decisions they led to. Newest first. Each entry says what was
+asked, what the evidence was, and what we decided (or left open). Post follow-ups on the Notes board; move
+settled items into the plan.
+
+---
+
+## 29 Oct 2026 — inference engines, sample sizes, splitting work across the team
+
+### Which inference setup, if the metric is trajectories per hour?
+
+The objective is total wall-clock for a fixed set of questions, i.e. **trajectories per hour**, not decode
+tokens/s. A trajectory re-processes its whole growing context every turn (about 160 + 700 + 1,400 prompt tokens
+for two searches, against roughly 300 generated tokens), so prefill speed and prefix caching matter more than
+decode speed.
+
+| setup | s / trajectory (measured, single stream) | trajectories / hour | notes |
+|---|---|---|---|
+| Transformers on MPS (current loop) | 46 | ~80 | batching gives nothing on MPS |
+| MLX in-process | 14 | ~250 | batching across questions would need our own scheduler |
+| vllm-metal server, 1 sequence | 15 | ~240 | |
+| vllm-metal server, 8 concurrent | ~8–10 (estimated from throughput run) | ~400 | continuous batching + prefix caching |
+| vLLM on a CUDA box | — | several × the above | same settings, same code path |
+
+**Decision:** on Macs, serve the bf16 MLX conversion with vllm-metal and keep several questions in flight. Fix one
+batching setting (`--max-num-seqs 8`) and use it for pilots *and* finals, because concurrency makes greedy output
+run-dependent. Report a repeat-run delta on a 100-question subset in the cost table (Table 4).
+
+### Quantization?
+
+Not for any reported row. (1) A quantized agent is a different policy from the released bf16 one; RQ2/RQ3 read
+attention from that model, so the signals would belong to the approximation. (2) It speeds up decode, which is
+memory-bound, but our cost is prefill (compute-bound) and retrieval, so the gain per trajectory is small.
+(3) We never use published numbers, so quantizing would not force re-running other papers; it would only make our
+numbers harder to relate to theirs qualitatively. Use 4-bit only to debug code paths.
+
+### How many questions, ignoring feasibility?
+
+Test questions decide whether noise dominates. Paired comparison on the same questions, 80 % power, two-sided 0.05:
+
+| detectable difference | EM (disagreement rate ≈ 0.2) | gold recall (paired SD ≈ 0.3) |
+|---|---|---|
+| 5 points | ~630 questions | ~280 |
+| 3 points | ~1,750 | ~780 |
+| 2 points | ~3,900 | ~1,760 |
+
+Unbiased answer: **2,000 test questions per dataset** resolves 3-point EM effects and 2-point recall effects;
+the course budget's 500 resolves 5-point recall effects comfortably and 5-point EM effects marginally.
+
+Train questions decide whether the smallest label cell is large enough. The adapter (25K parameters) saturates
+at a few thousand pairs; the binding cell is evidence-filtered MuSiQue (~15–25 % of trajectories survive full
+coverage): 1,500 train questions × 2.3 searches × 0.2 ≈ 700 pairs. **5,000 train questions per dataset** gives
+~2,500 such pairs and a comfortable margin for size matching and seed stability; beyond that, returns go to full
+encoder fine-tuning (Phase 2), not the adapter.
+
+### Splitting the test (and training) trajectories across five people
+
+Yes, and **split by question, not by retriever**: each person takes a slice of question ids and runs every
+retriever on that slice, so every comparison is within-question and within-machine and machine effects cancel in
+the paired bootstrap. Two Macs are like two engines (different chips, macOS and MLX versions change bf16 rounding).
+
+Protocol:
+1. Same engine, same batching setting, same model files (bf16 MLX conversion, by hash), same corpus (seed 0,
+   44,666 passages), same code commit, for everyone.
+2. Every trajectory record carries machine, engine and commit (field to add to the loop).
+3. A shared 50-question overlap slice is run by everyone; cross-machine EM / recall agreement goes into Table 4.
+4. A manifest (question id → person) is committed so nothing is run twice; results merge by question id.
+5. Trajectory files are committed gzipped under `results/` (~8 KB per trajectory; Table 1a ≈ 30 MB) so there is
+   one source of truth.
+
+5 people × 400 questions = 2,000 trajectories per round: one round = Table 1a for 500 questions × 2 datasets × 2
+retrievers; two rounds = all four retrievers, or one round = 1,000 questions per dataset for two retrievers.
+
+### Does training need one machine?
+
+Only the cheap part. Rollouts of the 3,000 training trajectories and the attention pass are inference and split
+like the test runs. Label building, size matching, adapter training (minutes on CPU from cached vectors) and
+evaluation are central: one person, one script, three seeds.
+
+### Engine parity facts (from the 12-question runs; details in SPEED_ON_MAC.md)
+
+- All engines run the same bf16 weights, greedy; no quantization anywhere (checkpoint is fp32 on disk).
+- Outputs still differ: bf16 accumulation order differs across kernels; greedy argmax amplifies last-bit ties.
+  First query identical to Transformers on 5/12 (MLX) and 7/12 (vllm-metal); second query 4/7 and 4/9; EM
+  identical 12/12 and 11/12. Paths diverge more with context length; outcomes are stable.
+- vllm-metal verified: identical tokenization to Transformers, stops at `</search>`, no fabricated passages.
+  Earlier fabricated `<information>` text came from timing scripts that sent no stop strings.
+- Concurrent requests change greedy output on the same engine: one engine **and** one batching setting per table.
+
+### Still open
+
+- Implement the vllm-metal / MLX engine option in the loop (batched), with machine/engine/commit fields.
+- Decide the real test size (500 vs 1,000 per dataset) once the per-person throughput is measured.
+- Critic-Embed index still to be built (needs the GPU to itself, ~95 min).
+
+---
+
+## 28 Oct 2026 — freezing, proposal corrections (see tutorial Parts IV–V and research/notes/paper_deep_dives.md)
+
+Agent stays frozen (it is what makes RQ1–3 attributable); adapter grid first, then full E5 fine-tuning for four
+cells; nine corrections to the proposal recorded (AgentIR's training-free baseline, the 42 %/47 % definition,
+C3 deferred, position calibration, attention cost, novelty claims, EKA budget, compute estimate, label wording).

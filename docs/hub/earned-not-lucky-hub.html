@@ -102,6 +102,7 @@ form.compose textarea{width:100%;min-height:110px;resize:vertical}
   <button data-tab="start">Start here (5 days)</button>
   <button data-tab="bx">Baselines, from zero</button>
   <button data-tab="notes">Notes &amp; updates</button>
+  <button data-tab="ideas">Ideas &amp; decisions</button>
   <button data-tab="documents">Documents (PDF)</button>
   <div class="group">Understand</div>
   <button data-tab="guide">Project guide</button>
@@ -130,6 +131,7 @@ form.compose textarea{width:100%;min-height:110px;resize:vertical}
     start:     {title:"Start here", eyebrow:"docs/START_HERE.md", file:"docs/START_HERE.md"},
     bx:        {title:"Baselines, explained from zero", eyebrow:"docs/BASELINES_EXPLAINED.md", file:"docs/BASELINES_EXPLAINED.md"},
     notes:     {title:"Notes & updates", eyebrow:"Shared board", kind:"notes"},
+    ideas:     {title:"Ideas & decisions", eyebrow:"docs/IDEAS.md", file:"docs/IDEAS.md"},
     documents: {title:"Documents", eyebrow:"PDF", kind:"documents"},
     guide:     {title:"Project guide", eyebrow:"docs/GUIDE.md", file:"docs/GUIDE.md"},
     papers:    {title:"Papers", eyebrow:"research/notes/papers.md", file:"docs/papers.md"},
@@ -145,7 +147,7 @@ form.compose textarea{width:100%;min-height:110px;resize:vertical}
     readme:    {title:"README", eyebrow:"README.md", file:"docs/README.md"},
   };
   const MD_TO_TAB = {"docs/GUIDE.md":"guide","docs/BASELINES.md":"baselines","docs/DATA.md":"data","docs/EXPERIMENT_PLAN.md":"plan",
-    "docs/START_HERE.md":"start","docs/RQ1.md":"rq1","RQ1.md":"rq1","docs/BASELINES_EXPLAINED.md":"bx","docs/TABLES.md":"tables","docs/SPEED_ON_MAC.md":"speed","BASELINES_EXPLAINED.md":"bx","research/notes/papers.md":"papers","research/notes/paper_deep_dives.md":"deepdives",
+    "docs/START_HERE.md":"start","docs/RQ1.md":"rq1","RQ1.md":"rq1","docs/BASELINES_EXPLAINED.md":"bx","docs/TABLES.md":"tables","docs/IDEAS.md":"ideas","IDEAS.md":"ideas","docs/SPEED_ON_MAC.md":"speed","BASELINES_EXPLAINED.md":"bx","research/notes/papers.md":"papers","research/notes/paper_deep_dives.md":"deepdives",
     "research/notes/survey_extra.md":"survey","README.md":"readme","results/summary.md":"results",
     "GUIDE.md":"guide","BASELINES.md":"baselines","DATA.md":"data","EXPERIMENT_PLAN.md":"plan","START_HERE.md":"start",
     "../research/notes/papers.md":"papers","../research/notes/paper_deep_dives.md":"deepdives","../research/notes/survey_extra.md":"survey",
