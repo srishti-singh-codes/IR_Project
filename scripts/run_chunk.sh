@@ -16,6 +16,11 @@
 # One engine + one WORKERS setting per results table (docs/IDEAS.md); every record stores which was used.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+# macOS: never let the machine idle-sleep while the queue runs (a sleeping Mac stretched 6 s/question to 20 min).
+# Plug the Mac in and keep the lid open or use a display: caffeinate cannot stop lid-close sleep on battery.
+if [ -z "${ER_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null 2>&1; then
+  ER_CAFFEINATED=1 exec caffeinate -dims "$0" "$@"
+fi
 RETRIEVERS="${RETRIEVERS:-bm25 e5 agentic-r critic-embed}"
 ENGINE="${ENGINE:-openai}"
 WORKERS="${WORKERS:-8}"

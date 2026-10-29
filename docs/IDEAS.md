@@ -107,6 +107,12 @@ evaluation are central: one person, one script, three seeds.
   vllm-metal × 8 workers = 5.8 s per trajectory (~620 / hour) vs 42 s for Transformers. Decision stands: vllm-metal + 8 workers for every Mac table; Transformers is the CUDA
   fallback; vLLM on CUDA uses the same `openai` engine.
 
+- **Sleep is the enemy of timing numbers.** The first overlap-slice run on 29 Oct took 109 min for 50 questions
+  because the Mac (on battery) cycled through maintenance sleep after the session's keep-awake lapsed; the same
+  setup had just done 500 trajectories in 48 min. `scripts/run_chunk.sh` now runs under `caffeinate`; per-record
+  `secs` from that one run (hotpotqa-test-overlap50, bm25 and the start of e5) must not be used for Table 4.
+  EM / recall are unaffected (greedy, same server settings).
+
 ### Still open
 
 - Implement the vllm-metal / MLX engine option in the loop (batched), with machine/engine/commit fields.

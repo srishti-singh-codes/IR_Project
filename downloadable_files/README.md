@@ -98,6 +98,8 @@ uv run python scripts/chunk_status.py                         # done / total, EM
 ```
 
 Progress is one line per finished question (running EM / recall / ETA) in the terminal and in `logs/chunk_<chunk>.log`.
+**Plug the Mac in and keep the lid open** (or an external display attached): the runner uses `caffeinate` against idle
+sleep, but a closed lid on battery still sleeps, and a sleeping Mac turns 6 s per question into 20 minutes.
 Results land in `results/chunks/<chunk>/<retriever>_subquery.jsonl`. Every record carries `machine`, `platform`,
 `device`, `engine`, `workers`, `commit` and `chunk`. The `.jsonl` files are git-ignored (they are large); when a
 chunk's runs are complete the runner calls `scripts/downloadables.py export-results`, which zips the folder into
