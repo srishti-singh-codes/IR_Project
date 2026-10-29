@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,7 +20,6 @@ from pathlib import Path
 import requests
 import torch
 import transformers
-from tqdm import tqdm
 
 from ..data.build_corpus import SEARCH_R1_PROMPT
 from ..device import get_device, get_dtype, empty_cache
@@ -95,15 +95,21 @@ class Retriever:
 
 
 class SearchR1Agent:
+    """The frozen agent loop. Token generation is delegated to an engine (agent/engines.py):
+    transformers (in-process HF), openai (vllm-metal / vLLM server), mlx (in-process on Apple Silicon)."""
+
     def __init__(self, model_id: str = DEFAULT_AGENT, device=None, dtype: str = "auto",
-                 max_new_tokens: int = 512, max_turns: int = 4, temperature: float = 0.0, seed: int = 0):
+                 max_new_tokens: int = 512, max_turns: int = 4, temperature: float = 0.0, seed: int = 0,
+                 engine: str = "transformers", engine_url: str = "", engine_model: str = "", model_path: str = ""):
+        from .engines import GenConfig, make_generator
         self.device = device or get_device()
         self.dtype = get_dtype(self.device, dtype)
-        self.tok = transformers.AutoTokenizer.from_pretrained(model_id)
-        self.model = transformers.AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=self.dtype).to(self.device).eval()
-        self.eos = [151645, 151643]  # Qwen2.5 <|im_end|>, <|endoftext|>
-        self.stop = transformers.StoppingCriteriaList([StopOnSequence(STOP_SEQS, self.tok)])
+        self.tok = transformers.AutoTokenizer.from_pretrained(model_id)  # chat template + token counts, all engines
         self.max_new_tokens, self.max_turns, self.temperature, self.seed = max_new_tokens, max_turns, temperature, seed
+        cfg = GenConfig(max_new_tokens=max_new_tokens, temperature=temperature, seed=seed)
+        self.gen = make_generator(engine, model_id, cfg, device=self.device, dtype=self.dtype, tok=self.tok,
+                                  server_url=engine_url, server_model=engine_model, model_path=model_path)
+        self.engine = engine
 
     def build_prompt(self, question: str) -> str:
         q = question.strip()
@@ -114,18 +120,8 @@ class SearchR1Agent:
             p = self.tok.apply_chat_template([{"role": "user", "content": p}], add_generation_prompt=True, tokenize=False)
         return p
 
-    @torch.no_grad()
     def _generate(self, prompt: str) -> tuple[str, bool]:
-        ids = self.tok.encode(prompt, return_tensors="pt").to(self.device)
-        gen_kw = dict(max_new_tokens=self.max_new_tokens, stopping_criteria=self.stop, pad_token_id=self.tok.eos_token_id)
-        if self.temperature > 0:
-            torch.manual_seed(self.seed)
-            gen_kw.update(do_sample=True, temperature=self.temperature)
-        else:
-            gen_kw.update(do_sample=False)
-        out = self.model.generate(ids, attention_mask=torch.ones_like(ids), **gen_kw)
-        new = out[0][ids.shape[1]:]
-        return self.tok.decode(new, skip_special_tokens=True), out[0][-1].item() in self.eos
+        return self.gen.generate(prompt)
 
     def run(self, qid: str, question: str, retriever: Retriever, history_mode: str = "subquery",
             exclude_read: bool = False, gold_ids: list[str] | None = None) -> Trajectory:
@@ -133,7 +129,8 @@ class SearchR1Agent:
         turns, read, past_q, stopped = [], set(), [], "max_turns"
         for t in range(self.max_turns + 1):
             text, is_eos = self._generate(prompt)
-            reasoning = _last(r"<think>(.*?)</think>", text) or text.strip()
+            # the released 3B-it v0.3 agent writes "<think]" about 80 % of the time (same on every engine)
+            reasoning = _last(r"<think[>\]](.*?)</think>", text) or text.strip()
             if "</answer>" in text:
                 is_eos = True  # the released agent sometimes keeps generating after its answer; stop there
             if is_eos or t == self.max_turns:
@@ -166,30 +163,94 @@ class SearchR1Agent:
         return Trajectory(qid, question, turns, answer, prompt, sum(1 for u in turns if u.sub_query), stopped)
 
 
+class _Locked:
+    """Serialises calls to an in-process retriever when several agent threads share it (MPS/CUDA ops are not
+    thread-safe across Python threads; retrieval is a few ms, so the lock costs nothing)."""
+
+    def __init__(self, inner):
+        self.inner, self.lock = inner, threading.Lock()
+        self.index = getattr(inner, "index", None)
+
+    def __call__(self, *a, **kw):
+        with self.lock:
+            return self.inner(*a, **kw)
+
+
+class _Progress:
+    """One plain line per finished question (works in log files and `tee`, unlike tqdm's carriage returns):
+    [12/125] 5a7d5c17 em=1 rec=1.00 turns=2 12.6s | EM 0.583 Rec 0.875 | 3.1 min elapsed, ETA 24.8 min"""
+
+    def __init__(self, total: int, done_before: int, label: str):
+        self.total, self.done_before, self.label = total, done_before, label
+        self.n = self.em = self.rec = 0.0
+        self.t0 = time.time()
+        self.lock = threading.Lock()
+        print(f"[rollout] {label}: {total} to do ({done_before} already in file)", flush=True)
+
+    def step(self, rec: dict, lab: dict) -> None:
+        with self.lock:
+            self.n += 1
+            self.em += lab["em"]
+            self.rec += lab["recall_traj"]
+            el = time.time() - self.t0
+            eta = el / self.n * (self.total - self.n)
+            print(f"[{int(self.n)}/{self.total}] {rec['qid'][:8]} em={int(lab['em'])} rec={lab['recall_traj']:.2f} "
+                  f"turns={rec['n_search']} {rec['secs']:.1f}s | EM {self.em / self.n:.3f} Rec {self.rec / self.n:.3f} "
+                  f"| {el / 60:.1f} min elapsed, ETA {eta / 60:.1f} min", flush=True)
+
+    def close(self) -> None:
+        el = time.time() - self.t0
+        print(f"[rollout] {self.label}: done {int(self.n)}/{self.total} in {el / 60:.1f} min "
+              f"({el / max(1, self.n):.1f} s/q); EM {self.em / max(1, self.n):.3f} Rec {self.rec / max(1, self.n):.3f}",
+              flush=True)
+
+
 def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict], out_path: Path,
                 history_mode: str = "subquery", exclude_read: bool = False, resume: bool = True,
-                meta: dict | None = None) -> list[Trajectory]:
+                meta: dict | None = None, workers: int = 1) -> list[Trajectory]:
     """Append one json record per question to out_path (resumable by qid). `meta` (machine / engine / commit /
-    chunk …, see paths.run_meta) is merged into every record so merged chunk results stay attributable."""
+    chunk …, see paths.run_meta) is merged into every record so merged chunk results stay attributable.
+    `workers > 1` runs that many questions concurrently; only meaningful for a server engine (openai), where the
+    server batches them. Records are then written in completion order (the aggregator merges by qid)."""
+    from ..eval.metrics import label_trajectory
     out_path.parent.mkdir(parents=True, exist_ok=True)
     done = set()
     if resume and out_path.exists():
         with open(out_path, encoding="utf-8") as f:
             done = {json.loads(l)["qid"] for l in f}
-    trajs = []
-    with open(out_path, "a", encoding="utf-8") as f:
-        for ex in tqdm(examples, desc=f"rollout[{history_mode}]"):
-            if ex["id"] in done:
-                continue
-            t0 = time.time()
-            tr = agent.run(ex["id"], ex["question"], retriever, history_mode, exclude_read, ex.get("gold_ids"))
-            rec = {"qid": tr.qid, "question": tr.question, "answer": tr.answer, "n_search": tr.n_search,
-                   "stopped": tr.stopped, "turns": [vars(u) for u in tr.turns], "raw": tr.raw,
-                   "gold_ids": ex.get("gold_ids", []), "answers": ex.get("answers", []),
-                   "history_mode": history_mode, "exclude_read": exclude_read, "secs": round(time.time() - t0, 1),
-                   **(meta or {})}
-            f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            f.flush()
+    todo = [ex for ex in examples if ex["id"] not in done]
+    if workers > 1 and not agent.gen.supports_concurrency:
+        print(f"[rollout] engine {agent.engine} runs single-stream; ignoring --workers {workers}")
+        workers = 1
+    if workers > 1:
+        retriever = _Locked(retriever)
+    label = f"{out_path.parent.name}/{out_path.stem} {history_mode} engine={agent.engine}" + (f" x{workers}" if workers > 1 else "")
+    prog = _Progress(len(todo), len(done), label)
+    trajs, wlock = [], threading.Lock()
+
+    def one(ex):
+        t0 = time.time()
+        tr = agent.run(ex["id"], ex["question"], retriever, history_mode, exclude_read, ex.get("gold_ids"))
+        rec = {"qid": tr.qid, "question": tr.question, "answer": tr.answer, "n_search": tr.n_search,
+               "stopped": tr.stopped, "turns": [vars(u) for u in tr.turns], "raw": tr.raw,
+               "gold_ids": ex.get("gold_ids", []), "answers": ex.get("answers", []),
+               "history_mode": history_mode, "exclude_read": exclude_read, "secs": round(time.time() - t0, 1),
+               **(meta or {})}
+        with wlock:
+            with open(out_path, "a", encoding="utf-8") as f:
+                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
             trajs.append(tr)
+        prog.step(rec, label_trajectory(rec))
+        if workers == 1:
             empty_cache(agent.device)
+        return tr
+
+    if workers == 1:
+        for ex in todo:
+            one(ex)
+    else:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(workers) as pool:
+            list(pool.map(one, todo))
+    prog.close()
     return trajs

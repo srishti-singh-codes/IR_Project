@@ -101,8 +101,11 @@ evaluation are central: one person, one script, three seeds.
 - **`to_export/`** at the repo root is the staging folder for anything that must go to Drive after a run; Claude
   creates it after every completed run and reminds at the end of each chat (repo `CLAUDE.md`).
 - Critic-Embed index: built (encoder fixed to 1.5 s / batch on MPS: SDPA attention swap, fp16, resumable shards).
-- Next: the engine option in the loop (vllm-metal server / MLX) written as a thin layer *on top of* the existing
-  agent code, so anyone cloning this and the upstream repos can run another chunk the same way.
+- **Engine layer done** (`agent/engines.py`): `er rollout --engine transformers | openai | mlx`, same loop, same
+  protocol; vllm-metal is served by `scripts/serve_agent_vllm_metal.sh` (fixed `--max-num-seqs 8`) and used with
+  `--workers 8`; the MLX bf16 folder comes from `scripts/convert_agent_mlx.sh`. 20-question agreement (SPEED_ON_MAC.md §5.1): recall identical on all engines, EM within 1–3 questions,
+  vllm-metal × 8 workers = 5.8 s per trajectory (~620 / hour) vs 42 s for Transformers. Decision stands: vllm-metal + 8 workers for every Mac table; Transformers is the CUDA
+  fallback; vLLM on CUDA uses the same `openai` engine.
 
 ### Still open
 

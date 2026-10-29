@@ -85,23 +85,25 @@ Minimum for the four Table 1a retrievers on a laptop: `data__hotpotqa`, `data__m
 e.g. `hotpotqa-test-c2of4-5a94c7` (the suffix is a hash of its question ids). `chunks/CHUNKS.md` is the claim sheet:
 write your name in the owner column and commit before you start, so nothing runs twice.
 
-Run a chunk (dataset and split come from the chunk; every retriever on the same chunk, as decided in `docs/IDEAS.md`):
+Run your chunks (dataset and split come from the chunk; every retriever on the same chunk, as decided in
+`docs/IDEAS.md`). The queue runner moves to the next chunk by itself, stages each finished chunk in `to_export/`, and
+can be re-run after an interruption (finished questions are skipped):
 
 ```bash
-uv run er rollout --chunk hotpotqa-test-c2of4-5a94c7 --retriever bm25
-uv run er rollout --chunk hotpotqa-test-c2of4-5a94c7 --retriever e5
-uv run er rollout --chunk hotpotqa-test-c2of4-5a94c7 --retriever agentic-r
-uv run er rollout --chunk hotpotqa-test-c2of4-5a94c7 --retriever critic-embed
-# or all four at once:
-bash scripts/run_chunk.sh hotpotqa-test-c2of4-5a94c7
+OWNER=srishti bash scripts/run_chunk.sh                       # every chunk with your name in chunks/CHUNKS.md
+bash scripts/run_chunk.sh hotpotqa-test-c2of4-5a94c7 musique-test-c2of4-b7733f   # or an explicit queue
+ENGINE=transformers bash scripts/run_chunk.sh <chunk>         # CUDA box without vLLM (default: ENGINE=openai WORKERS=8,
+                                                              # which starts the vllm-metal server itself on a Mac)
+uv run python scripts/chunk_status.py                         # done / total, EM, recall, engine, machine per chunk
 ```
 
-Results land in `results/chunks/<chunk>/<retriever>_subquery.jsonl` (resumable: rerunning skips finished questions).
-Every record carries `machine`, `platform`, `device`, `engine`, `commit` and `chunk`. The `.jsonl` files are
-git-ignored (they are large). When a chunk's runs are complete, `uv run python scripts/downloadables.py export-results`
-zips the folder into `to_export/results/<chunk>.zip`; upload that to Drive under `results/chunks/`. Everyone also runs
-the overlap slice once, with at least `e5`. Downloaders unzip chunk results into the repo root (the zip already
-contains the `results/chunks/<chunk>/` path) before aggregating.
+Progress is one line per finished question (running EM / recall / ETA) in the terminal and in `logs/chunk_<chunk>.log`.
+Results land in `results/chunks/<chunk>/<retriever>_subquery.jsonl`. Every record carries `machine`, `platform`,
+`device`, `engine`, `workers`, `commit` and `chunk`. The `.jsonl` files are git-ignored (they are large); when a
+chunk's runs are complete the runner calls `scripts/downloadables.py export-results`, which zips the folder into
+`to_export/results/<chunk>.zip`; upload that to Drive under `results/chunks/`. Everyone also runs the overlap slice
+once, with at least `e5`. Downloaders unzip chunk results into the repo root (the zip already contains the
+`results/chunks/<chunk>/` path) before aggregating.
 
 Merge everything that has been collected into `results/chunks/`:
 

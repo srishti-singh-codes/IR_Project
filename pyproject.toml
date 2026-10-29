@@ -34,6 +34,8 @@ dependencies = [
 [project.optional-dependencies]
 # Fast rollouts on CUDA machines only (vLLM has no macOS/MPS build).
 cuda = ["vllm>=0.6.3"]
+# Apple Silicon: in-process MLX generation (`er rollout --engine mlx`). vllm-metal itself is installed with Homebrew.
+mac = ["mlx-lm>=0.28"]
 dev = ["pytest>=8", "ruff>=0.6", "ipykernel", "jupyter"]
 
 [project.scripts]

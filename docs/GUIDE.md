@@ -133,6 +133,15 @@ stop), retrieves top-k, appends `<information>…</information>`, repeats up to 
 `<answer>`. Logs a `Trajectory` per question: every turn's reasoning, sub-query, retrieved ids, the final
 answer, and the raw text (needed by the attention pass). `history_mode` and `exclude_read` select the
 Table 1(c) input conditions; `--adapter` plugs a trained adapter into query encoding. Output resumes per qid.
+`--chunk <name>` runs one question chunk (downloadable_files/chunks) into `results/chunks/<name>/`; every record
+carries machine / device / engine / commit. `--workers N` runs N questions concurrently on a server engine.
+
+### `agent/engines.py` — `--engine transformers | openai | mlx`
+The only engine-specific code: `generate(prompt) -> (text, hit_eos)`. `transformers` is HF `generate()` with the
+string-level stop; `openai` posts the templated prompt to any `/v1/completions` server (vllm-metal on a Mac via
+`scripts/serve_agent_vllm_metal.sh`, vLLM on CUDA) with the same stop strings; `mlx` streams from mlx-lm
+(`scripts/convert_agent_mlx.sh` makes the bf16 folder). Same weights, greedy everywhere; see docs/SPEED_ON_MAC.md §5
+for the agreement numbers and the one-engine-per-table rule.
 
 ### `eval/metrics.py` — `er evaluate`
 EM/F1 with Search-R1 normalisation; gold recall per turn and per trajectory; correct-but-unsupported rate;

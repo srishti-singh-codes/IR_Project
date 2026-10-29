@@ -146,12 +146,57 @@ never read a 1-question difference as a method effect.
 | LRAT / ITER / BrowseComp-Plus agents | client only | their agents are 20–30B models served over an OpenAI API; `mlx_lm.server` or vllm-metal speak that API, but the models do not fit in 16 GB | Phase 2 |
 | Graph-R1 / EKA / PathRouter | no | veRL + vLLM training stacks | we reproduce their inference setting, not their training |
 
-## 5. What we will do
+## 5. The engine layer (implemented 29 Oct)
 
-1. Add an MLX backend to `agent/searchr1.py` behind a flag (`--engine mlx`), batched across questions, same
-   prompt, same stop strings, same answer extraction; Transformers stays the default and the CUDA path.
-2. Re-check parity on 20 questions (first-search agreement rate), record it in the report's reproducibility note.
-3. Run the 100-question pilots and the 3,000 training-trajectory rollouts with MLX on the Mac.
-4. vllm-metal matches MLX in speed; use its server (`vllm serve <mlx-dir> --port 8011`) for the upstream clients
-   (Critic-R driver, FlashRAG, LRAT/ITER-style agents) instead of patching their generators, and as an
-   alternative engine for our loop (`--engine openai --server-url http://localhost:8011/v1`).
+The loop in `agent/searchr1.py` no longer calls Transformers directly: it asks a `Generator` (`agent/engines.py`)
+for `generate(prompt) -> (new_text, hit_eos)`. Prompt construction (chat template), stop strings, the
+`<information>` template, retrieval and answer extraction are the same code for every engine, so an engine can only
+change *which tokens come out*, never the protocol. Three engines:
+
+| `--engine` | what runs | concurrency | install | when |
+|---|---|---|---|---|
+| `transformers` (default) | HF `generate()` in-process on CUDA / MPS / CPU | 1 | base | reference; CUDA boxes without vLLM |
+| `openai` | any OpenAI-compatible `/v1/completions` server: **vllm-metal** on a Mac, vLLM on CUDA | `--workers N` (server batches) | `brew install vllm-project/tap/vllm-metal` | **all Mac pilots and finals**, chunks |
+| `mlx` | mlx-lm in-process on Apple Silicon | 1 | `uv sync --extra mac` | quick local checks when no server is up |
+
+```bash
+bash scripts/convert_agent_mlx.sh                      # once: models/searchr1-3b-it-bf16-mlx (bf16, no quantization)
+bash scripts/serve_agent_vllm_metal.sh                 # terminal 1: vllm-metal, --max-num-seqs 8, port 8011
+ENGINE=openai WORKERS=8 bash scripts/run_chunk.sh hotpotqa-test-c2of4-5a94c7      # terminal 2: your chunk, all retrievers
+uv run er rollout --chunk <chunk> --retriever e5 --engine mlx                      # or in-process MLX
+```
+
+How the `openai` engine keeps the protocol: it posts the already-templated prompt string to `/v1/completions`
+(not chat completions, so no second template), sends the loop's stop strings with `include_stop_str_in_output`,
+and treats `finish_reason == "stop"` as end-of-turn only when the text does not end with a stop string. Tokenization
+was verified identical to Transformers (§2.1). Every record stores `engine`, `engine_model` / `engine_url`,
+`workers`, `machine`, `device`, `commit`.
+
+Rules (docs/IDEAS.md): one engine and one `--workers` / `--max-num-seqs` setting per results table; the server
+needs the GPU alone (stop encoders first); no quantized model anywhere.
+
+### 5.1 Agreement check, 20 HotpotQA test questions, E5, greedy (29 Oct)
+
+| run | n | EM | Rec. | s/q | answer = ref | first query = ref | all queries = ref | same #turns |
+|---|---|---|---|---|---|---|---|---|
+| transformers (reference) | 20 | 0.750 | 0.925 | 42.3 | — | — | — | — |
+| mlx | 20 | 0.750 | 0.925 | 13.9 | 0.80 | 0.45 | 0.20 | 0.50 |
+| openai (vllm-metal, 1 worker) | 20 | 0.650 | 0.925 | 15.2 | 0.80 | 0.60 | 0.30 | 0.75 |
+| openai x8 (vllm-metal, 8 workers) | 20 | 0.800 | 0.925 | 39.1 | 0.75 | 0.70 | 0.35 | 0.75 |
+
+Wall-clock for the 20 questions: Transformers 14.1 min, MLX 4.6 min, vllm-metal 1 worker 5.1 min, **vllm-metal 8
+workers 1.9 min (5.8 s per question, ~620 trajectories per hour)**. The `s/q` column is the per-record time; with 8
+workers it includes queueing inside the server, so wall-clock ÷ N is the number to use.
+
+Reading: gold recall is identical on every engine; the retriever sees the same sub-queries often enough that the
+evidence outcome does not move. EM differs by one to three questions in 20 because greedy decoding amplifies
+last-bit bf16 differences into different reasoning paths (first sub-query identical in 45–70 % of questions,
+whole path identical in 20–35 %). This is the same size as the run-to-run variation we measured under concurrency,
+so it is not an engine defect; it is why one table must come from one engine with one worker setting, and why
+Table 4 reports a repeat-run delta. Both scripts: `scripts/bench/engine_agreement.sh` / `engine_agreement.py`.
+
+## 6. Upstream clients
+
+vllm-metal's server also serves the upstream drivers unchanged (Critic-R's `sr1_inference.py`, FlashRAG's
+`search-r1` pipeline with an OpenAI generator, LRAT/ITER-style agents when the model fits): point them at
+`http://localhost:8011/v1` with model name `searchr1`, and at `er serve` for retrieval.

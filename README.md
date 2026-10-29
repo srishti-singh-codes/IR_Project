@@ -27,7 +27,7 @@ own device-agnostic code and keep the originals pinned as submodules for referen
 | `docs/DATA.md` | Dataset construction (Graph-R1 setting), formats, statistics |
 | `third_party/` | 13 upstream repos as git submodules (pinned commits) |
 | `src/earned_retrieval/` | Our package (`er` CLI): data, retrieval, agent rollouts, metrics, + RQ modules |
-| `scripts/` | `setup_env.sh`, `run_baselines.sh`, `run_chunk.sh`, `make_chunks.py`, `aggregate_chunks.py`, `downloadables.py`, `collect_results.py`, `experiments/{e1..e4,rq4,phase2}` |
+| `scripts/` | `setup_env.sh`, `run_baselines.sh`, `run_chunk.sh` (chunk queue), `chunk_status.py`, `make_chunks.py`, `aggregate_chunks.py`, `downloadables.py`, `serve_agent_vllm_metal.sh`, `convert_agent_mlx.sh`, `collect_results.py`, `experiments/{e1..e4,rq4,phase2}` |
 | `report/milestone1/` | Milestone 1 report source + PDF |
 | `configs/phase1.yaml` | Phase 1 settings from the proposal |
 | `downloadable_files/` | Built once, shared via Drive: `data/<dataset>/{corpus,train,test}.jsonl`, `indexes/union/<unique name>`, `chunks/` (question chunks per person), `MANIFEST.json` (sha256). [How-to](downloadable_files/README.md) |
@@ -47,6 +47,10 @@ uv run er build-data                 # HotpotQA + MuSiQue, 1500 train / 500 test
 uv run er build-index --retriever e5 # also: bm25, agentic-r, critic-embed
 uv run er rollout --dataset hotpotqa --retriever e5 --limit 20   # smoke test
 uv run er rollout --chunk hotpotqa-test-c1of4-ac2940 --retriever e5   # your share of the test set (chunks/CHUNKS.md)
+# Mac, 3-5x faster: serve the agent with vllm-metal and run 8 questions at once (docs/SPEED_ON_MAC.md §5)
+OWNER=<your name in chunks/CHUNKS.md> bash scripts/run_chunk.sh    # queue of your chunks, all four retrievers;
+                                                                    # starts the vllm-metal server itself, 8 questions at once
+uv run python scripts/chunk_status.py                               # progress of every chunk
 uv run python scripts/aggregate_chunks.py                             # merge everyone's chunks → results/aggregated/
 ```
 

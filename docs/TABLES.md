@@ -153,10 +153,13 @@ Go/no-go: lucky ≥ 5 % and position-adjusted AUC clearly > 0.5 (CI excludes 0.5
 
 ---
 
-## Table 5. Engine comparison (measured 28–29 Oct, 12 questions; see docs/SPEED_ON_MAC.md)
+## Table 5. Engine comparison (29 Oct, 20 HotpotQA test questions, E5, greedy; `scripts/bench/engine_agreement.sh`)
 
-| engine | s/trajectory | EM | Rec. | first-query agreement with Transformers | EM agreement |
-|---|---|---|---|---|---|
-| Transformers on MPS | 46.3 | 0.67 | 0.92 | — | — |
-| MLX bf16 | 14.4 | 0.67 | 0.88 | 5/12 | 12/12 |
-| vllm-metal bf16 | 15.4 | 0.58 | 0.92 | 7/12 | 11/12 |
+| engine (`--engine`) | wall-clock s/q | EM | Rec. | answer = Transformers | first query = | whole path = |
+|---|---|---|---|---|---|---|
+| Transformers on MPS (reference) | 42.3 | 0.750 | 0.925 | — | — | — |
+| MLX bf16, in-process | 13.9 | 0.750 | 0.925 | 0.80 | 0.45 | 0.20 |
+| vllm-metal bf16, 1 worker | 15.2 | 0.650 | 0.925 | 0.80 | 0.60 | 0.30 |
+| **vllm-metal bf16, 8 workers (chunk default)** | **5.8** | 0.800 | 0.925 | 0.75 | 0.70 | 0.35 |
+
+Earlier 12-question run (28 Oct): first-query agreement 5/12 (MLX) and 7/12 (vllm-metal), EM agreement 12/12 and 11/12.
