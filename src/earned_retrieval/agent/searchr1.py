@@ -239,9 +239,16 @@ def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict]
     prog = _Progress(len(todo), len(done), label)
     trajs, wlock = [], threading.Lock()
 
+    failed = []
+
     def one(ex):
         t0 = time.time()
-        tr = agent.run(ex["id"], ex["question"], retriever, history_mode, exclude_read, ex.get("gold_ids"))
+        try:
+            tr = agent.run(ex["id"], ex["question"], retriever, history_mode, exclude_read, ex.get("gold_ids"))
+        except Exception as e:  # noqa: BLE001 - log, skip, retry on the next resume
+            failed.append(ex["id"])
+            print(f"[error] {ex['id']}: {type(e).__name__}: {str(e)[:200]} (skipped; rerun the command to retry)", flush=True)
+            return None
         rec = {"qid": tr.qid, "question": tr.question, "answer": tr.answer, "n_search": tr.n_search,
                "stopped": tr.stopped, "turns": [vars(u) for u in tr.turns], "raw": tr.raw,
                "gold_ids": ex.get("gold_ids", []), "answers": ex.get("answers", []),
@@ -264,4 +271,7 @@ def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict]
         with ThreadPoolExecutor(workers) as pool:
             list(pool.map(one, todo))
     prog.close()
+    if failed:
+        print(f"[rollout] {len(failed)} question(s) failed and are NOT in the file: {failed[:10]}{' …' if len(failed) > 10 else ''}",
+              flush=True)
     return trajs

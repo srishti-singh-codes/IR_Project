@@ -114,6 +114,12 @@ class OpenAIServerGenerator(Generator):
         if self.cfg.temperature > 0:
             body["seed"] = self.cfg.seed
         r = self._sess().post(self.url, json=body, timeout=self.timeout, **self.extra)
+        if r.status_code == 400 and ("context length" in r.text or "too long" in r.text or "maximum" in r.text):
+            # prompt longer than the server's --max-model-len: Transformers has no such cap, so serve with a limit
+            # above the loop's worst case (scripts/serve_agent_vllm_metal.sh uses 8192). Recorded as a max_tokens stop.
+            self.n_context_errors = getattr(self, "n_context_errors", 0) + 1
+            print(f"[engine] 400 from server (context length); prompt ~{len(prompt) // 4} tokens — raise --max-model-len", flush=True)
+            return "", False
         r.raise_for_status()
         c = r.json()["choices"][0]
         text = c["text"]

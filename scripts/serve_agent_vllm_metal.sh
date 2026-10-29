@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 MODEL="${MODEL:-models/searchr1-3b-it-bf16-mlx}"
 PORT="${PORT:-8011}"
 MAX_NUM_SEQS="${MAX_NUM_SEQS:-8}"
-MAX_MODEL_LEN="${MAX_MODEL_LEN:-4096}"
+MAX_MODEL_LEN="${MAX_MODEL_LEN:-8192}"   # a 4-search MuSiQue trajectory can exceed 4096; Transformers has no cap
 VLLM="${VLLM:-$(command -v vllm || echo /opt/homebrew/bin/vllm)}"
 [ -d "$MODEL" ] || { echo "model folder $MODEL missing: bash scripts/convert_agent_mlx.sh"; exit 1; }
 mkdir -p logs

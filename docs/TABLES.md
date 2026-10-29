@@ -55,6 +55,28 @@ Source: `results/aggregated/TABLE1a.md` from `scripts/aggregate_chunks.py` (merg
 
 ---
 
+
+### Table 1a, preliminary: chunk 1 of 4 (125 test questions per dataset), 29 Oct
+
+*Engine: vllm-metal bf16, `--max-num-seqs 8`, `--workers 8`; one machine (M-series Mac); commit 231c838–0f5c583 (logging-only
+changes between). Source: `results/aggregated/TABLE1a.md` (merged by `scripts/aggregate_chunks.py`); audit:
+`results/bench/audit_all_chunks.txt` (206 pass, 0 fail). ± not yet computed: with n = 125 a 5-point EM gap is inside
+the noise (docs/IDEAS.md power table); these rows fix the pipeline, the full 500-question rows come from chunks 2–4.*
+
+| retriever | HotpotQA EM | F1 | Rec. | Uns.↓ | lucky/correct | Turns | MuSiQue EM | F1 | Rec. | Uns.↓ | lucky/correct | Turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BM25 | 0.464 | 0.584 | 0.792 | 0.008 | 0.241 | 2.10 | 0.264 | 0.317 | 0.533 | 0.000 | 0.212 | 2.80 |
+| E5-base-v2 | 0.480 | 0.608 | 0.876 | 0.000 | 0.117 | 1.93 | 0.216 | 0.312 | 0.637 | 0.000 | 0.333 | 2.54 |
+| Agentic-R_e5 (released) | 0.520 | 0.659 | 0.916 | 0.000 | 0.123 | 1.90 | 0.216 | 0.298 | 0.648 | 0.000 | 0.259 | 2.42 |
+| Critic-Embed (released) | 0.456 | 0.574 | 0.840 | 0.008 | 0.158 | 1.94 | 0.248 | 0.321 | 0.624 | 0.000 | 0.290 | 2.46 |
+
+Reading (125 questions, so directional only): on HotpotQA the dense retrievers raise gold recall over BM25 by 5–12 points
+and Agentic-R_e5 leads EM; on MuSiQue every dense retriever raises recall by 9–12 points yet none beats BM25's EM, and
+21–33 % of correct answers are "lucky" (correct without full evidence). That gap between evidence and answers is the
+RQ1 phenomenon the proposal predicts; the 500-question rows will say whether it holds outside the noise.
+
+---
+
 ## Table 1b. Query-adapter label conditions (RQ1, RQ3) — replay on logged test trajectories
 
 *Engine for the logged trajectories: ___ . Adapter: rank 16, 3 seeds, size-matched to the smallest cell (n_pairs = ?). Metric = gold recall when each logged sub-query is re-embedded through the adapter and top-3 is re-retrieved from the frozen E5 index. Last two columns: live rollout for the cells marked †.*

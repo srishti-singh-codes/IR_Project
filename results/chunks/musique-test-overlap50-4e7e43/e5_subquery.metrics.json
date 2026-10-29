@@ -1,0 +1,16 @@
+{
+  "n": 50,
+  "EM": 0.24,
+  "F1": 0.2949157509157509,
+  "Rec": 0.65,
+  "Rec_turn": 0.37810945273631846,
+  "Uns": 0.0,
+  "turns": 2.68,
+  "has_answer": 1.0,
+  "lucky_share_of_correct": 0.16666666666666666,
+  "labels": {
+    "wrong": 38,
+    "faithful": 10,
+    "lucky": 2
+  }
+}

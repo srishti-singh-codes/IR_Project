@@ -173,7 +173,9 @@ was verified identical to Transformers (§2.1). Every record stores `engine`, `e
 `workers`, `machine`, `device`, `commit`.
 
 Rules (docs/IDEAS.md): one engine and one `--workers` / `--max-num-seqs` setting per results table; the server
-needs the GPU alone (stop encoders first); no quantized model anywhere.
+needs the GPU alone (stop encoders first); no quantized model anywhere. `--max-model-len` must exceed the loop's
+worst case (prompt after four searches + 512 new tokens ≈ 4,700 on MuSiQue): the server runs at 8192; at 4096 a long
+trajectory gets HTTP 400, which the engine now records as a `max_tokens` stop and reports, instead of crashing.
 
 ### 5.1 Agreement check, 20 HotpotQA test questions, E5, greedy (29 Oct)
 

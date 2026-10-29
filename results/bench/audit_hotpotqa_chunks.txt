@@ -1,0 +1,33 @@
+INFO F0   chunks/hotpotqa-test-c1of4-ac2940/agentic-r_subquery.jsonl: 125 records, hotpotqa/test, retriever agentic-r, engine openai x8, commit 231c838
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.76 of 711 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+WARN F6b  gold answer string appears inside the question text: 17/125 (comparison/yes-no questions; informational)
+PASS F9   timing: median 38.0 s/record, max 86 s, 0 record(s) > 5x median
+INFO F0   chunks/hotpotqa-test-c1of4-ac2940/bm25_subquery.jsonl: 125 records, hotpotqa/test, retriever bm25, engine openai x8, commit 231c838
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.76 of 786 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+WARN F6b  gold answer string appears inside the question text: 17/125 (comparison/yes-no questions; informational)
+PASS F9   timing: median 41.9 s/record, max 96 s, 0 record(s) > 5x median
+INFO F0   chunks/hotpotqa-test-c1of4-ac2940/critic-embed_subquery.jsonl: 125 records, hotpotqa/test, retriever critic-embed, engine openai x8, commit 231c838
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.66 of 729 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+WARN F6b  gold answer string appears inside the question text: 17/125 (comparison/yes-no questions; informational)
+PASS F9   timing: median 40.2 s/record, max 87 s, 0 record(s) > 5x median
+INFO F0   chunks/hotpotqa-test-c1of4-ac2940/e5_subquery.jsonl: 125 records, hotpotqa/test, retriever e5, engine openai x8, commit 231c838
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.69 of 723 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+WARN F6b  gold answer string appears inside the question text: 17/125 (comparison/yes-no questions; informational)
+PASS F9   timing: median 39.6 s/record, max 92 s, 0 record(s) > 5x median
+INFO F0   chunks/hotpotqa-test-overlap50-22dd78/agentic-r_subquery.jsonl: 50 records, hotpotqa/test, retriever agentic-r, engine openai x8, commit 0f5c583
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.76 of 294 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+WARN F6b  gold answer string appears inside the question text: 5/50 (comparison/yes-no questions; informational)
+PASS F9   timing: median 37.5 s/record, max 88 s, 0 record(s) > 5x median
+INFO F0   chunks/hotpotqa-test-overlap50-22dd78/bm25_subquery.jsonl: 50 records, hotpotqa/test, retriever bm25, engine openai x8, commit 231c838
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.74 of 327 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+WARN F6b  gold answer string appears inside the question text: 5/50 (comparison/yes-no questions; informational)
+WARN F9   timing: median 531.9 s/record, max 4657 s, 5 record(s) > 5x median — do not use this file's timings for Table 4
+INFO F0   chunks/hotpotqa-test-overlap50-22dd78/critic-embed_subquery.jsonl: 50 records, hotpotqa/test, retriever critic-embed, engine openai x8, commit 0f5c583
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.65 of 285 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+WARN F6b  gold answer string appears inside the question text: 5/50 (comparison/yes-no questions; informational)
+PASS F9   timing: median 36.8 s/record, max 82 s, 0 record(s) > 5x median
+INFO F0   chunks/hotpotqa-test-overlap50-22dd78/e5_subquery.jsonl: 50 records, hotpotqa/test, retriever e5, engine openai x8, commit 231c838
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.65 of 300 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+WARN F6b  gold answer string appears inside the question text: 5/50 (comparison/yes-no questions; informational)
+WARN F9   timing: median 86.1 s/record, max 553 s, 4 record(s) > 5x median — do not use this file's timings for Table 4
+SUMMARY: 80 pass, 10 warn, 0 fail over 8 file(s)

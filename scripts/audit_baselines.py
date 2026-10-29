@@ -150,8 +150,12 @@ def file_checks(path: Path, cid, splits, chunks, tok_cache):
     # F4 / F5 / F7 information blocks and retrieval
     blk_mismatch = blk_count_bad = not_after_search = ids_missing = over_k = gen_has_info = 0
     in_cand = total_ret = 0
+    malformed = []  # qids where the agent wrote "</search]" (or similar) so no stop fired and it hallucinated a block
     for r in recs:
         raw = gen_part[r["qid"]]
+        if re.search(r"</search[^>]", raw) or re.search(r"</search\]", raw):
+            malformed.append(r["qid"])
+            continue  # judged separately below: self-generated block, not a protocol or leakage failure
         blocks = re.findall(r"<information>(.*?)</information>", raw, re.DOTALL)
         turns = [t for t in r["turns"] if t.get("sub_query")]
         if len(blocks) != len(turns) or len(blocks) != r["n_search"]: blk_count_bad += 1
@@ -177,6 +181,9 @@ def file_checks(path: Path, cid, splits, chunks, tok_cache):
         f"(1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)")
     say("PASS" if not (not_after_search or gen_has_info) else "FAIL", "F7",
         f"<information> not directly after </search>: {not_after_search}; generated reasoning containing <information>: {gen_has_info}")
+    say("WARN" if malformed else "PASS", "F7c",
+        f"agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: "
+        f"{len(malformed)}/{len(recs)} {malformed[:3]} (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)")
     th = Counter()
     for g in gen_part.values():
         th["<think>"] += g.count("<think>"); th["<think]"] += g.count("<think]")

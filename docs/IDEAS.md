@@ -113,6 +113,19 @@ evaluation are central: one person, one script, three seeds.
   `secs` from that one run (hotpotqa-test-overlap50, bm25 and the start of e5) must not be used for Table 4.
   EM / recall are unaffected (greedy, same server settings).
 
+- **First full chunk round audited (29 Oct evening).** 16 runs (2 datasets × chunk 1 + overlap × 4 retrievers,
+  1,400 trajectories, vllm-metal × 8): `scripts/audit_baselines.py` passes every leakage and protocol check
+  (train/test disjoint; every `<information>` block equals the corpus text of the logged ids; retrieval spans the
+  whole union corpus, 40–76 % of retrieved passages come from the question's own candidate set; prompt = Search-R1's;
+  one engine / one worker count / released agent per file). Two things learned:
+  (1) the agent sometimes writes `</search]` (2 of 1,400 trajectories): no stop string fires and it invents its own
+  `<information>` text. Search-R1's own stop rule behaves the same, so it stays as agent behaviour; the audit lists
+  these as a warning. (2) vllm-metal's `--max-model-len 4096` was below the loop's worst case (a 4-search MuSiQue
+  trajectory reaches ~4,100 tokens); a prompt over 3,584 tokens got HTTP 400 and killed one run (Critic-Embed,
+  MuSiQue chunk 1, at 78/125). Transformers has no such cap, so the server now runs at 8192 (capacity only; outputs
+  unchanged), a 400 is logged as a `max_tokens` stop instead of an exception, and one failing question no longer
+  aborts a chunk. Completed runs were unaffected (the error aborts before anything is written).
+
 ### Still open
 
 - Implement the vllm-metal / MLX engine option in the loop (batched), with machine/engine/commit fields.

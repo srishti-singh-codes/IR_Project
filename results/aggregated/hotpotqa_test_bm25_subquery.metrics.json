@@ -1,0 +1,28 @@
+{
+  "n": 125,
+  "EM": 0.464,
+  "F1": 0.583533800966059,
+  "Rec": 0.792,
+  "Rec_turn": 0.5381679389312977,
+  "Uns": 0.008,
+  "turns": 2.096,
+  "has_answer": 1.0,
+  "lucky_share_of_correct": 0.2413793103448276,
+  "dataset": "hotpotqa",
+  "split": "test",
+  "run": "bm25_subquery",
+  "expected": 500,
+  "missing": 375,
+  "missing_by_chunk": {
+    "hotpotqa-test-c3of4-661fac": 125,
+    "hotpotqa-test-c2of4-5a94c7": 125,
+    "hotpotqa-test-c4of4-cb624f": 125
+  },
+  "chunks_present": [
+    "hotpotqa-test-c1of4-ac2940"
+  ],
+  "machines": [
+    "Srishtis-MacBook-Pro.local/openai@231c838"
+  ],
+  "delta": 1.0
+}

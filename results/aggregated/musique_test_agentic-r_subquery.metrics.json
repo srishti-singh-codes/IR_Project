@@ -1,0 +1,28 @@
+{
+  "n": 125,
+  "EM": 0.216,
+  "F1": 0.29845079365079363,
+  "Rec": 0.6480000000000001,
+  "Rec_turn": 0.3847634763476345,
+  "Uns": 0.0,
+  "turns": 2.424,
+  "has_answer": 1.0,
+  "lucky_share_of_correct": 0.25925925925925924,
+  "dataset": "musique",
+  "split": "test",
+  "run": "agentic-r_subquery",
+  "expected": 500,
+  "missing": 375,
+  "missing_by_chunk": {
+    "musique-test-c3of4-78c2fa": 125,
+    "musique-test-c2of4-b7733f": 125,
+    "musique-test-c4of4-28dd86": 125
+  },
+  "chunks_present": [
+    "musique-test-c1of4-d9724c"
+  ],
+  "machines": [
+    "Srishtis-MacBook-Pro.local/openai@0f5c583"
+  ],
+  "delta": 1.0
+}
