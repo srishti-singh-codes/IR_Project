@@ -20,7 +20,7 @@ Seeded random split (seed 0) of each split into disjoint chunks, plus a shared o
 | `hotpotqa-test-ext-c10of12-158bf3` | hotpotqa | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `hotpotqa-test-ext-c11of12-316129` | hotpotqa | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `hotpotqa-test-ext-c12of12-d30262` | hotpotqa | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
-| `hotpotqa-test-overlap50-22dd78` | hotpotqa | test | 50 | shared slice, run by everyone (agreement check) | srishti (Mac, vllm-metal x8) |
+| `hotpotqa-test-overlap50-22dd78` | hotpotqa | test | 50 | shared slice, run by everyone (agreement check) | srishti (Mac, vllm-metal x8) + tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `hotpotqa-train-c1of4-ad74d7` | hotpotqa | train | 375 | disjoint part; everyone takes one |  |
 | `hotpotqa-train-c2of4-cd10b5` | hotpotqa | train | 375 | disjoint part; everyone takes one |  |
 | `hotpotqa-train-c3of4-86b54c` | hotpotqa | train | 375 | disjoint part; everyone takes one |  |
@@ -51,7 +51,7 @@ Seeded random split (seed 0) of each split into disjoint chunks, plus a shared o
 | `musique-test-ext-c10of12-ef63ad` | musique | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `musique-test-ext-c11of12-b7a1ca` | musique | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `musique-test-ext-c12of12-a78d3f` | musique | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
-| `musique-test-overlap50-4e7e43` | musique | test | 50 | shared slice, run by everyone (agreement check) | srishti (Mac, vllm-metal x8) |
+| `musique-test-overlap50-4e7e43` | musique | test | 50 | shared slice, run by everyone (agreement check) | srishti (Mac, vllm-metal x8) + tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `musique-train-c1of4-d2ee68` | musique | train | 375 | disjoint part; everyone takes one |  |
 | `musique-train-c2of4-e4fe46` | musique | train | 375 | disjoint part; everyone takes one |  |
 | `musique-train-c3of4-b9e793` | musique | train | 375 | disjoint part; everyone takes one |  |

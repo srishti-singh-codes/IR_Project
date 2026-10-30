@@ -210,6 +210,12 @@ def download_models(agent: bool = True, retrievers: bool = True, agentir: bool =
     for i in ids:
         typer.echo(f"→ {i}")
         snapshot_download(i, allow_patterns=["*.json", "*.safetensors", "*.txt", "*.py", "*.model", "*.jinja"])
+    if retrievers:
+        # Critic-Embed applies stella's 2_Dense_768 projection, which lives in the base model's repo (encoders.py);
+        # fetch it here so a box running with HF_HUB_OFFLINE=1 (scripts/run_chunk.sh) does not fail on first use.
+        from huggingface_hub import hf_hub_download
+        typer.echo("→ NovaSearch/stella_en_400M_v5 (2_Dense_768 projection)")
+        hf_hub_download("NovaSearch/stella_en_400M_v5", "2_Dense_768/pytorch_model.bin")
 
 
 if __name__ == "__main__":
