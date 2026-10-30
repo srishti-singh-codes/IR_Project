@@ -6,11 +6,27 @@ Data and indexes live under downloadable_files/ (see downloadable_files/README.m
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import typer
 
 from .paths import CHUNKS, DATA, INDEX, RESULTS, load_chunk, read_jsonl, run_meta
+
+
+def _utf8_console() -> None:
+    """Windows: stdout/stderr fall back to the ANSI code page (cp1252) when not attached to a UTF-8 console, e.g. over
+    SSH or when redirected, and any non-ASCII character in a message (arrows, ellipses) raises UnicodeEncodeError.
+    Re-open both streams as UTF-8 so every print in the pipeline behaves the same on macOS, Linux and Windows."""
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            if stream is not None and (stream.encoding or "").lower().replace("-", "") != "utf8":
+                stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
+
+
+_utf8_console()
 
 app = typer.Typer(add_completion=False, help="Earned-Not-Lucky Phase 1 pipeline")
 

@@ -38,12 +38,17 @@ echo "engine=$ENGINE workers=$WORKERS retrievers=$RETRIEVERS"
 
 SERVER_PID=""
 if [ "$ENGINE" = "openai" ] && ! curl -fs "$ENGINE_URL/v1/models" >/dev/null 2>&1; then
-  [ -d models/searchr1-3b-it-bf16-mlx ] || bash scripts/convert_agent_mlx.sh
-  echo "starting vllm-metal server (log: logs/vllm_metal_server.log) …"
-  bash scripts/serve_agent_vllm_metal.sh >/dev/null 2>&1 &
+  if command -v nvidia-smi >/dev/null 2>&1; then
+    echo "starting vLLM (CUDA) server (log: logs/vllm_cuda_server.log) …"
+    bash scripts/serve_agent_vllm_cuda.sh >/dev/null 2>&1 &
+  else
+    [ -d models/searchr1-3b-it-bf16-mlx ] || bash scripts/convert_agent_mlx.sh
+    echo "starting vllm-metal server (log: logs/vllm_metal_server.log) …"
+    bash scripts/serve_agent_vllm_metal.sh >/dev/null 2>&1 &
+  fi
   SERVER_PID=$!
-  for i in $(seq 1 120); do curl -fs "$ENGINE_URL/v1/models" >/dev/null 2>&1 && break; sleep 5; done
-  curl -fs "$ENGINE_URL/v1/models" >/dev/null 2>&1 || { echo "server did not come up; see logs/vllm_metal_server.log"; exit 1; }
+  for i in $(seq 1 180); do curl -fs "$ENGINE_URL/v1/models" >/dev/null 2>&1 && break; sleep 5; done
+  curl -fs "$ENGINE_URL/v1/models" >/dev/null 2>&1 || { echo "server did not come up; see logs/vllm_*_server.log"; exit 1; }
   echo "server up after $((i*5)) s"
 fi
 trap '[ -n "$SERVER_PID" ] && { echo "stopping vllm-metal server"; pkill -f "vllm serve" 2>/dev/null; }' EXIT

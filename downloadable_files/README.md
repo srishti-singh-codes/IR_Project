@@ -120,3 +120,17 @@ EM / recall agreement on the overlap slices (the Table 4 line). Fill `docs/TABLE
 
 Rule from `docs/IDEAS.md` (29 Oct): same engine, same batching setting, same code commit for all chunks of one
 table. The aggregator shows the machine/commit mix per run so a mixed table is visible, not silent.
+
+## Windows / Linux with an NVIDIA GPU
+
+Use **WSL2 (Ubuntu) with the NVIDIA driver** on Windows; vLLM has no native Windows build and the shell scripts are bash.
+Inside WSL: clone with `--recurse-submodules`, `bash scripts/setup_env.sh --cuda` (or `uv sync --extra dev --extra cuda`),
+`uv run er download-models`, download + `unpack` the zips as above. Then `bash scripts/run_chunk.sh <chunk> …` works
+unchanged: it detects `nvidia-smi` and starts `scripts/serve_agent_vllm_cuda.sh` (vLLM, bf16, the same fixed
+`--max-num-seqs 8` / `--max-model-len 8192`; no MLX conversion needed). Native Windows without WSL can still run
+`uv run er rollout --chunk <chunk> --retriever e5 --engine transformers` (single stream, slower).
+VRAM: 3B bf16 weights ≈ 6 GB plus KV cache; 12 GB or more is comfortable at 8 sequences × 8192 tokens; on 8 GB lower
+`GPU_MEM` only if the server log reports too little KV-cache memory. Disable sleep in Windows power settings for the
+duration. The engine is recorded per record (`engine=openai`, `engine_url`), and vLLM-CUDA differs from vllm-metal
+only in kernel numerics (same class of greedy divergence as between two Macs); run the overlap slice on the new machine
+too so the cross-machine agreement line in Table 4 covers it.

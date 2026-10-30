@@ -88,15 +88,21 @@ class DenseEncoder:
             self.tok = AutoTokenizer.from_pretrained(self.spec.hf_id, trust_remote_code=self.spec.trust_remote_code,
                                                      padding_side="left" if self.spec.pooling == "last" else "right")
             kw = {}
-            if self.spec.trust_remote_code and self.device.type != "cuda":
-                # stella's NewModel defaults to xformers memory-efficient attention + unpadding (CUDA only).
+            try:
+                import xformers  # noqa: F401
+                has_xformers = self.device.type == "cuda"
+            except ImportError:
+                has_xformers = False
+            if self.spec.trust_remote_code and not has_xformers:
+                # stella's NewModel defaults to xformers memory-efficient attention + unpadding; without xformers
+                # (every Mac, and CUDA boxes that did not install it) fall back to its SDPA attention class below.
                 kw.update(use_memory_efficient_attention=False, unpad_inputs=False)
                 if self.device.type == "mps" and dtype == "auto":
                     # M1/M2 have no native bf16 (MPS emulates it); fp16 is ~1.5x faster for this encoder.
                     self.dtype = torch.float16
             self.model = AutoModel.from_pretrained(self.spec.hf_id, dtype=self.dtype,
                                                    trust_remote_code=self.spec.trust_remote_code, **kw).to(self.device).eval()
-            if self.spec.trust_remote_code and self.device.type != "cuda":
+            if self.spec.trust_remote_code and not has_xformers:
                 # Its fallback eager attention is ~120x slower than SDPA on MPS (302s vs 2.5s per 32x256 batch, M1 Pro),
                 # and from_pretrained refuses attn_implementation="sdpa". Swap in the model's own SDPA class:
                 # same weights, only _attention differs.
