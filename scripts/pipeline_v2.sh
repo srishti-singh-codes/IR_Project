@@ -13,7 +13,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 if [ -z "${ER_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null 2>&1; then ER_CAFFEINATED=1 exec caffeinate -dims bash "$0" "$@"; fi
 N_TEST="${N_TEST:-2000}"; N_TRAIN="${N_TRAIN:-5000}"
-FROM_STEP="${FROM_STEP:-1}"   # resume after an interruption: FROM_STEP=4 skips the data build, prefix check and chunk extension
+FROM_STEP="${FROM_STEP:-1}"   # resume after an interruption: FROM_STEP=4 skips the data build, prefix check and chunk extension; FROM_STEP=6 also skips indexes + packing
 L=logs/pipeline_v2.log; mkdir -p logs
 step() { echo; echo "=== $1  $(date)" | tee -a "$L"; }
 run() { "$@" 2>&1 | grep --line-buffered -vE "Warning|warn\(|^\s*$" | tee -a "$L"; return "${PIPESTATUS[0]}"; }
@@ -46,6 +46,7 @@ step "3. extend chunks"
 run uv run python scripts/make_chunks.py --extend | tail -5
 fi  # FROM_STEP
 
+if [ "$FROM_STEP" -le 5 ]; then
 for r in bm25 e5 agentic-r critic-embed; do
   step "4. build-index $r"
   HF_HUB_OFFLINE=1 run uv run er build-index --retriever "$r" | grep -vE "^encode\[" || { echo "index $r failed" | tee -a "$L"; exit 1; }
@@ -54,6 +55,7 @@ done
 step "5. manifest + pack"
 run uv run python scripts/downloadables.py manifest | tail -2
 run uv run python scripts/downloadables.py pack | tail -3
+fi  # FROM_STEP <= 5
 
 step "6. rerun test chunks 1, 2 and overlap of both datasets"
 ENGINE=openai WORKERS=8 run bash scripts/run_chunk.sh \
