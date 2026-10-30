@@ -11,7 +11,10 @@ dependencies = [
     "accelerate>=1.0",
     "datasets>=3.0",
     "huggingface-hub>=0.26",
-    "bm25s[full]>=0.2.6",
+    # bm25s: the [full] extra pulls pytrec-eval, which has no Windows wheel (needs MSVC). Our code uses only the
+    # core API (tokenize/BM25/retrieve), so Windows gets plain bm25s; macOS/Linux keep [full] so their envs are unchanged.
+    "bm25s[full]>=0.2.6; sys_platform != 'win32'",
+    "bm25s>=0.2.6; sys_platform == 'win32'",
     "faiss-cpu>=1.8",
     "numpy>=1.26,<3",
     "pandas>=2.2",
@@ -51,3 +54,13 @@ packages = ["src/earned_retrieval"]
 [tool.ruff]
 line-length = 110
 target-version = "py311"
+
+# Windows only: the PyPI torch wheel for win_amd64 is CPU-only, so pull torch from the CUDA 12.8 index there.
+# macOS and Linux keep the PyPI wheel (Linux PyPI wheels already bundle CUDA). Same torch version on every OS.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

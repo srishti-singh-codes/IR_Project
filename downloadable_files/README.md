@@ -129,8 +129,12 @@ Inside WSL: clone with `--recurse-submodules`, `bash scripts/setup_env.sh --cuda
 unchanged: it detects `nvidia-smi` and starts `scripts/serve_agent_vllm_cuda.sh` (vLLM, bf16, the same fixed
 `--max-num-seqs 8` / `--max-model-len 8192`; no MLX conversion needed). Native Windows without WSL can still run
 `uv run er rollout --chunk <chunk> --retriever e5 --engine transformers` (single stream, slower).
-VRAM: 3B bf16 weights ≈ 6 GB plus KV cache; 12 GB or more is comfortable at 8 sequences × 8192 tokens; on 8 GB lower
-`GPU_MEM` only if the server log reports too little KV-cache memory. Disable sleep in Windows power settings for the
+VRAM: 3B bf16 weights ≈ 6 GB plus KV cache; 12 GB or more is comfortable at 8 sequences × 8192 tokens. On an 8 GB card
+under WSL2, CUDA sees only ≈6.95 of 8 GiB (the GPU paravirtualisation reserve), so `GPU_MEM=0.86` is the ceiling and the
+prefill chunk must be small for any KV cache to be left: `GPU_MEM=0.86 EXTRA_ARGS="--max-num-batched-tokens 2048"`
+gives 0.8 GiB of KV cache (23k tokens) on an RTX 3070 Laptop; `scripts/run_queue_laptop.sh` sets exactly that. A driver-only
+box has no `nvcc`, so the serve script uses vLLM's native sampler (irrelevant under greedy decoding). The rollout client keeps
+its dense query encoders on CPU there (`ER_DEVICE=cpu`); records then show device=cpu, engine=openai, like device=mps on a Mac. Disable sleep in Windows power settings for the
 duration. The engine is recorded per record (`engine=openai`, `engine_url`), and vLLM-CUDA differs from vllm-metal
 only in kernel numerics (same class of greedy divergence as between two Macs); run the overlap slice on the new machine
 too so the cross-machine agreement line in Table 4 covers it.
