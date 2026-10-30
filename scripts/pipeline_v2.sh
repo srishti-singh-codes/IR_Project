@@ -13,10 +13,12 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 if [ -z "${ER_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null 2>&1; then ER_CAFFEINATED=1 exec caffeinate -dims bash "$0" "$@"; fi
 N_TEST="${N_TEST:-2000}"; N_TRAIN="${N_TRAIN:-5000}"
+FROM_STEP="${FROM_STEP:-1}"   # resume after an interruption: FROM_STEP=4 skips the data build, prefix check and chunk extension
 L=logs/pipeline_v2.log; mkdir -p logs
 step() { echo; echo "=== $1  $(date)" | tee -a "$L"; }
 run() { "$@" 2>&1 | grep --line-buffered -vE "Warning|warn\(|^\s*$" | tee -a "$L"; return "${PIPESTATUS[0]}"; }
 
+if [ "$FROM_STEP" -le 3 ]; then
 step "1. build-data n_test=$N_TEST n_train=$N_TRAIN"
 run uv run er build-data --n-train "$N_TRAIN" --n-test "$N_TEST" --seed 0 || { echo "build-data failed" | tee -a "$L"; exit 1; }
 
@@ -42,6 +44,7 @@ EOF
 
 step "3. extend chunks"
 run uv run python scripts/make_chunks.py --extend | tail -5
+fi  # FROM_STEP
 
 for r in bm25 e5 agentic-r critic-embed; do
   step "4. build-index $r"
