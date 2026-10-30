@@ -1,0 +1,44 @@
+{
+  "n": 250,
+  "EM": 0.168,
+  "F1": 0.23202603628255802,
+  "Rec": 0.4566666666666665,
+  "Rec_turn": 0.2517207472959685,
+  "Uns": 0.004,
+  "turns": 2.712,
+  "has_answer": 1.0,
+  "lucky_share_of_correct": 0.3333333333333333,
+  "dataset": "musique",
+  "split": "test",
+  "run": "bm25_subquery",
+  "expected": 2000,
+  "missing": 1750,
+  "missing_by_chunk": {
+    "musique-test-c3of4-78c2fa": 125,
+    "musique-test-c4of4-28dd86": 125,
+    "musique-test-ext-c04of12-626209": 125,
+    "musique-test-ext-c02of12-da7c00": 125,
+    "musique-test-ext-c01of12-feea64": 125,
+    "musique-test-ext-c11of12-b7a1ca": 125,
+    "musique-test-ext-c10of12-ef63ad": 125,
+    "musique-test-ext-c05of12-3cc52b": 125,
+    "musique-test-ext-c09of12-e5096a": 125,
+    "musique-test-ext-c07of12-bd886b": 125,
+    "musique-test-ext-c06of12-e570cc": 125,
+    "musique-test-ext-c12of12-a78d3f": 125,
+    "musique-test-ext-c08of12-572305": 125,
+    "musique-test-ext-c03of12-e12cee": 125
+  },
+  "chunks_present": [
+    "musique-test-c1of4-d9724c",
+    "musique-test-c2of4-b7733f"
+  ],
+  "machines": [
+    "Srishtis-MacBook-Pro.local"
+  ],
+  "configs": [
+    "Srishtis-MacBook-Pro.local/openai@999a2b4",
+    "Srishtis-MacBook-Pro.local/openai@ad0f33c"
+  ],
+  "delta": 1.0
+}

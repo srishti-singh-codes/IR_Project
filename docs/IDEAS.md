@@ -6,6 +6,35 @@ settled items into the plan.
 
 ---
 
+## 30 Oct 2026 — v2 round running on two machines; audit on the v2 files
+
+- **Pipeline v2 finished 15:29** (data → prefix check → chunks → 4 indexes → pack → chunks 1, 2 + overlap of both
+  datasets → audit). The Mac follow-on queue (`QUEUE_mac.txt`: c3 of both datasets, then the two overlap slices again)
+  started by itself; the laptop (RTX 3070, WSL2, vLLM-CUDA, same fixed settings) works down `QUEUE_win.txt` from the
+  other end and its files are pulled with `scripts/pull_laptop_results.sh` into `results/machines/<machine>/` (verbatim)
+  and `results/chunks/` (disjoint chunks only). Measured per the queue-split commit: ~0.86 s per trajectory on the
+  laptop against ~6 s effective on the Mac at 8 workers, so the laptop owns 26 of the 32 test chunks.
+- **Audit on v2 (25 files): 276 pass, 32 warn, 0 fail**, after one classification change. Two trajectories (one in
+  HotpotQA c1 BM25, one in MuSiQue c2 Agentic-R) had the agent write `<information>` itself, with no `<search>` tag
+  before it (once inside its think block, once straight after `</think>`). Search-R1's own loop stops only on
+  `</search>` variants, so the reference implementation would produce the identical text; the audit now reports this as
+  **F7d WARN** (like F7c for `</search]`) and excludes those trajectories from the F4 block check, while **F7** became a
+  direct engine test: a well-formed `</search>` followed by anything but the inserted block (0 cases in every file).
+  Four F7c and two F7d trajectories out of ~3,000 so far; they stay in the tables as the model's own behaviour.
+- **Corpus-size effect** (chunk 1, same 125 questions, 44,666 → 122,003 passages): gold recall −0 to −7 points on
+  HotpotQA and −3 to −6 on MuSiQue; EM within the n = 125 noise except MuSiQue BM25 (−10). Ranking unchanged; the v2
+  snapshot block is in docs/TABLES.md and is regenerated as chunks land.
+- `aggregate_chunks.py`: the "machines" column now counts distinct machines (it was counting machine/engine/commit
+  combinations, so the Mac alone showed as 2–3); the combinations are kept in each metrics.json as `configs`.
+
+### Still open
+
+- Train-split rollouts (E5 only; 5,000 × 2 questions) for E1/E2 once the test chunks are through.
+- Table 0 retrieval-only rows re-measured on the v2 corpus.
+- Teammates with GPUs: claim chunks in `downloadable_files/chunks/CHUNKS.md` (take from the end of the laptop's queue).
+
+---
+
 ## 29 Oct 2026 — inference engines, sample sizes, splitting work across the team
 
 ### Which inference setup, if the metric is trajectories per hour?
@@ -138,10 +167,10 @@ retrievers = 16,000 trajectories ≈ 30 Mac-hours at 8 workers, i.e. ~6 h each a
 (5,000 × 2, E5 only) another ~20 Mac-hours. `scripts/pipeline_v2.sh` does build → verify prefix → chunks → indexes →
 manifest → rerun chunks 1–2 + overlap → audit, unattended.
 
-### Still open
+### Still open (29 Oct; both closed the same evening)
 
-- Implement the vllm-metal / MLX engine option in the loop (batched), with machine/engine/commit fields.
-- Decide the real test size (500 vs 1,000 per dataset) once the per-person throughput is measured.
+- ~~Implement the vllm-metal / MLX engine option in the loop (batched), with machine/engine/commit fields.~~ Done (engine layer).
+- ~~Decide the real test size (500 vs 1,000 per dataset) once the per-person throughput is measured.~~ 2,000 / 5,000 (above).
 
 ---
 

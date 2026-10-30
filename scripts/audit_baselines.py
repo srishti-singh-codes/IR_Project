@@ -17,7 +17,8 @@ Per file:             F1 qids unique, all in the stated dataset/split (and chunk
                       F5 retrieved ids in corpus, <= k per turn, and NOT confined to the question's own candidate
                          paragraphs (retrieval runs over the whole union corpus)
                       F6 the answer is the last <answer>…</answer> of the raw text; stopped flag consistent
-                      F7 no generated text contains <information> (engine honoured the stop strings)
+                      F7 every well-formed </search> is followed by the inserted <information> block (engine honoured the
+                        stop strings); F7c / F7d classify the agent's own malformed or self-written tags (model behaviour)
                       F8 recomputed EM / recall match the .metrics.json next to the file
 Everything prints as PASS / WARN / FAIL with counts; WARN = informational (e.g. answer string present in question).
 """
@@ -148,14 +149,23 @@ def file_checks(path: Path, cid, splits, chunks, tok_cache):
         gen_part[r["qid"]] = r["raw"][len(p):] if r["raw"].startswith(p) else r["raw"]
     say("PASS" if not bad_prefix else "FAIL", "F3", f"raw text starts with the templated Search-R1 prompt (question only): {len(recs) - bad_prefix}/{len(recs)}")
     # F4 / F5 / F7 information blocks and retrieval
-    blk_mismatch = blk_count_bad = not_after_search = ids_missing = over_k = gen_has_info = 0
+    blk_mismatch = blk_count_bad = not_after_search = ids_missing = over_k = gen_has_info = overrun = 0
     in_cand = total_ret = 0
     malformed = []  # qids where the agent wrote "</search]" (or similar) so no stop fired and it hallucinated a block
+    self_info = []  # qids where the agent wrote "<information>" itself with no <search> before it (e.g. right after </think>)
     for r in recs:
         raw = gen_part[r["qid"]]
+        # engine check on every record: after a well-formed </search> the only thing that may follow is the block the
+        # loop inserted (or nothing, when the search limit ended the trajectory). Anything else = the engine overran the stop.
+        for m in re.finditer(r"</search>", raw):
+            tail = raw[m.end():]
+            if tail.strip() and not re.match(r"\s*<information>", tail): overrun += 1
         if re.search(r"</search[^>]", raw) or re.search(r"</search\]", raw):
             malformed.append(r["qid"])
             continue  # judged separately below: self-generated block, not a protocol or leakage failure
+        if len(re.findall(r"<information>", raw)) > len(re.findall(r"</search>\s*<information>", raw)):
+            self_info.append(r["qid"])
+            continue  # F7d below: the agent wrote the tag itself; no stop string exists for it in Search-R1 either
         blocks = re.findall(r"<information>(.*?)</information>", raw, re.DOTALL)
         turns = [t for t in r["turns"] if t.get("sub_query")]
         if len(blocks) != len(turns) or len(blocks) != r["n_search"]: blk_count_bad += 1
@@ -179,11 +189,16 @@ def file_checks(path: Path, cid, splits, chunks, tok_cache):
     say("PASS" if 0 < frac_cand < 1 else ("WARN" if total_ret == 0 else "FAIL"), "F5",
         f"retrieved docs that are among the question's own candidate paragraphs: {frac_cand:.2f} of {total_ret} "
         f"(1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)")
-    say("PASS" if not (not_after_search or gen_has_info) else "FAIL", "F7",
-        f"<information> not directly after </search>: {not_after_search}; generated reasoning containing <information>: {gen_has_info}")
+    say("PASS" if not (overrun or not_after_search or gen_has_info) else "FAIL", "F7",
+        f"well-formed </search> followed by anything but the inserted block (engine overran a stop string): {overrun}; "
+        f"other <information> not directly after </search>: {not_after_search}; generated reasoning containing <information>: {gen_has_info}")
     say("WARN" if malformed else "PASS", "F7c",
         f"agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: "
         f"{len(malformed)}/{len(recs)} {malformed[:3]} (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)")
+    say("WARN" if self_info else "PASS", "F7d",
+        f"agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): {len(self_info)}/{len(recs)} "
+        f"{self_info[:3]} (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves "
+        f"identically; excluded from F4/F7)")
     th = Counter()
     for g in gen_part.values():
         th["<think>"] += g.count("<think>"); th["<think]"] += g.count("<think]")

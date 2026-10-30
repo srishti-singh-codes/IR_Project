@@ -86,10 +86,11 @@ def main():
         for q in missing:
             miss_by_chunk[qid2chunk.get(q, "?")] += 1
         m = summarize_rows(recs, a.delta)
-        machines = sorted({f"{r.get('machine', '?')}/{r.get('engine', '?')}@{r.get('commit', '?')}" for r in recs})
+        machines = sorted({r.get("machine", "?") for r in recs})
+        configs = sorted({f"{r.get('machine', '?')}/{r.get('engine', '?')}@{r.get('commit', '?')}" for r in recs})
         m.update({"dataset": ds, "split": split, "run": run, "expected": len(expected), "missing": len(missing),
                   "missing_by_chunk": dict(miss_by_chunk), "chunks_present": sorted({c for c, _ in items}),
-                  "machines": machines, "delta": a.delta})
+                  "machines": machines, "configs": configs, "delta": a.delta})
         stem = out / f"{ds}_{split}_{run}"
         with gzip.open(f"{stem}.jsonl.gz", "wt", encoding="utf-8") as g:
             for r in recs:
