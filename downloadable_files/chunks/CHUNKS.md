@@ -7,8 +7,8 @@ Seeded random split (seed 0) of each split into disjoint chunks, plus a shared o
 | `hotpotqa-test-c1of4-ac2940` | hotpotqa | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
 | `hotpotqa-test-c2of4-5a94c7` | hotpotqa | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
 | `hotpotqa-test-c3of4-661fac` | hotpotqa | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
-| `hotpotqa-test-c4of4-cb624f` | hotpotqa | test | 125 | disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
-| `hotpotqa-test-ext-c01of12-261132` | hotpotqa | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
+| `hotpotqa-test-c4of4-cb624f` | hotpotqa | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) — taken from the laptop queue's tail 30 Oct 18:10 while the laptop was idle |
+| `hotpotqa-test-ext-c01of12-261132` | hotpotqa | test | 125 | extension batch 1: disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) — taken from the laptop queue's tail 30 Oct 18:10 while the laptop was idle |
 | `hotpotqa-test-ext-c02of12-32a9fd` | hotpotqa | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `hotpotqa-test-ext-c03of12-828863` | hotpotqa | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `hotpotqa-test-ext-c04of12-5bb475` | hotpotqa | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
@@ -38,8 +38,8 @@ Seeded random split (seed 0) of each split into disjoint chunks, plus a shared o
 | `musique-test-c1of4-d9724c` | musique | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
 | `musique-test-c2of4-b7733f` | musique | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
 | `musique-test-c3of4-78c2fa` | musique | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) |
-| `musique-test-c4of4-28dd86` | musique | test | 125 | disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
-| `musique-test-ext-c01of12-feea64` | musique | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
+| `musique-test-c4of4-28dd86` | musique | test | 125 | disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) — taken from the laptop queue's tail 30 Oct 18:10 while the laptop was idle |
+| `musique-test-ext-c01of12-feea64` | musique | test | 125 | extension batch 1: disjoint part; everyone takes one | srishti (Mac, vllm-metal x8) — taken from the laptop queue's tail 30 Oct 18:10 while the laptop was idle |
 | `musique-test-ext-c02of12-da7c00` | musique | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `musique-test-ext-c03of12-e12cee` | musique | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |
 | `musique-test-ext-c04of12-626209` | musique | test | 125 | extension batch 1: disjoint part; everyone takes one | tanush-laptop (WSL2, vLLM-CUDA x8) |

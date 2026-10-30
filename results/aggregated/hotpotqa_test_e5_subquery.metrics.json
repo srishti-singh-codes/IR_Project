@@ -1,20 +1,19 @@
 {
-  "n": 370,
-  "EM": 0.4864864864864865,
-  "F1": 0.6030820660447146,
-  "Rec": 0.8554054054054054,
-  "Rec_turn": 0.6221476510067114,
-  "Uns": 0.002702702702702703,
-  "turns": 2.0135135135135136,
+  "n": 495,
+  "EM": 0.4808080808080808,
+  "F1": 0.5989030931378005,
+  "Rec": 0.8515151515151516,
+  "Rec_turn": 0.6150753768844222,
+  "Uns": 0.00202020202020202,
+  "turns": 2.01010101010101,
   "has_answer": 1.0,
-  "lucky_share_of_correct": 0.11666666666666667,
+  "lucky_share_of_correct": 0.1092436974789916,
   "dataset": "hotpotqa",
   "split": "test",
   "run": "e5_subquery",
   "expected": 2000,
-  "missing": 1630,
+  "missing": 1505,
   "missing_by_chunk": {
-    "hotpotqa-test-c3of4-661fac": 125,
     "hotpotqa-test-c4of4-cb624f": 125,
     "hotpotqa-test-ext-c02of12-32a9fd": 125,
     "hotpotqa-test-ext-c10of12-158bf3": 125,
@@ -32,6 +31,7 @@
   "chunks_present": [
     "hotpotqa-test-c1of4-ac2940",
     "hotpotqa-test-c2of4-5a94c7",
+    "hotpotqa-test-c3of4-661fac",
     "hotpotqa-test-ext-c12of12-d30262"
   ],
   "machines": [
@@ -39,6 +39,7 @@
     "tanush-laptop-rtx3070-wsl2"
   ],
   "configs": [
+    "Srishtis-MacBook-Pro.local/openai@9458626",
     "Srishtis-MacBook-Pro.local/openai@ad0f33c",
     "Srishtis-MacBook-Pro.local/openai@c68d29b",
     "tanush-laptop-rtx3070-wsl2/openai@db72eb9"

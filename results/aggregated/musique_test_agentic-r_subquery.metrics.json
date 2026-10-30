@@ -1,20 +1,19 @@
 {
-  "n": 250,
-  "EM": 0.2,
-  "F1": 0.2708926215478934,
-  "Rec": 0.5329999999999999,
-  "Rec_turn": 0.3236088600756349,
-  "Uns": 0.004,
-  "turns": 2.468,
+  "n": 375,
+  "EM": 0.18666666666666668,
+  "F1": 0.26562162224670544,
+  "Rec": 0.5251111111111112,
+  "Rec_turn": 0.31596849266022214,
+  "Uns": 0.0026666666666666666,
+  "turns": 2.482666666666667,
   "has_answer": 1.0,
-  "lucky_share_of_correct": 0.44,
+  "lucky_share_of_correct": 0.4142857142857143,
   "dataset": "musique",
   "split": "test",
   "run": "agentic-r_subquery",
   "expected": 2000,
-  "missing": 1750,
+  "missing": 1625,
   "missing_by_chunk": {
-    "musique-test-c3of4-78c2fa": 125,
     "musique-test-c4of4-28dd86": 125,
     "musique-test-ext-c04of12-626209": 125,
     "musique-test-ext-c02of12-da7c00": 125,
@@ -31,12 +30,14 @@
   },
   "chunks_present": [
     "musique-test-c1of4-d9724c",
-    "musique-test-c2of4-b7733f"
+    "musique-test-c2of4-b7733f",
+    "musique-test-c3of4-78c2fa"
   ],
   "machines": [
     "Srishtis-MacBook-Pro.local"
   ],
   "configs": [
+    "Srishtis-MacBook-Pro.local/openai@9458626",
     "Srishtis-MacBook-Pro.local/openai@999a2b4",
     "Srishtis-MacBook-Pro.local/openai@d780041"
   ],

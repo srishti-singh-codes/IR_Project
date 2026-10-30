@@ -1,20 +1,19 @@
 {
-  "n": 250,
-  "EM": 0.5,
-  "F1": 0.6288918644079935,
-  "Rec": 0.834,
-  "Rec_turn": 0.606776180698152,
+  "n": 375,
+  "EM": 0.49333333333333335,
+  "F1": 0.6180824069598265,
+  "Rec": 0.8333333333333334,
+  "Rec_turn": 0.6058743169398907,
   "Uns": 0.0,
-  "turns": 1.948,
+  "turns": 1.952,
   "has_answer": 1.0,
-  "lucky_share_of_correct": 0.176,
+  "lucky_share_of_correct": 0.16756756756756758,
   "dataset": "hotpotqa",
   "split": "test",
   "run": "critic-embed_subquery",
   "expected": 2000,
-  "missing": 1750,
+  "missing": 1625,
   "missing_by_chunk": {
-    "hotpotqa-test-c3of4-661fac": 125,
     "hotpotqa-test-c4of4-cb624f": 125,
     "hotpotqa-test-ext-c02of12-32a9fd": 125,
     "hotpotqa-test-ext-c12of12-d30262": 125,
@@ -31,12 +30,14 @@
   },
   "chunks_present": [
     "hotpotqa-test-c1of4-ac2940",
-    "hotpotqa-test-c2of4-5a94c7"
+    "hotpotqa-test-c2of4-5a94c7",
+    "hotpotqa-test-c3of4-661fac"
   ],
   "machines": [
     "Srishtis-MacBook-Pro.local"
   ],
   "configs": [
+    "Srishtis-MacBook-Pro.local/openai@9458626",
     "Srishtis-MacBook-Pro.local/openai@ad0f33c",
     "Srishtis-MacBook-Pro.local/openai@c68d29b"
   ],

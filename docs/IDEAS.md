@@ -24,6 +24,17 @@ settled items into the plan.
 - **Corpus-size effect** (chunk 1, same 125 questions, 44,666 → 122,003 passages): gold recall −0 to −7 points on
   HotpotQA and −3 to −6 on MuSiQue; EM within the n = 125 noise except MuSiQue BM25 (−10). Ranking unchanged; the v2
   snapshot block is in docs/TABLES.md and is regenerated as chunks land.
+- **18:00: both queues ran dry.** Mac finished c3 of both datasets and the overlap reruns at 17:55 (audit over all 38
+  files: 419 pass, 46 warn, 0 fail); the laptop finished a 19-item queue at 17:44 with 17 chunks complete (its queue
+  runner was started on the first 19 entries of `QUEUE_win.txt`; the remaining 9 chunks and Critic-Embed on both overlap
+  slices need a restart there). The Mac took the four chunks at the far end of the laptop's queue (c4of4 and ext-c01 of
+  both datasets; noted in CHUNKS.md) so the night is not wasted; if the laptop's queue is restarted it skips nothing
+  unless the Mac's files are pulled first, so pull before restarting.
+- **Cross-machine agreement (overlap slices, 50 questions × 6 retriever/dataset cells):** per-question EM agreement
+  74–88 %, recall agreement 68–96 %; per-machine means within 0–8 EM points in both directions (n = 50 noise ±13) and
+  within 3.5 recall points. Greedy decoding on two kernel stacks diverges on about one trajectory in six, without a
+  systematic direction, so mixed-machine cells stand and the divergence is the engine-variance line of Table 4
+  (docs/TABLES.md). `aggregate_chunks.py` now reads other machines' overlap copies from `results/machines/`.
 - `aggregate_chunks.py`: the "machines" column now counts distinct machines (it was counting machine/engine/commit
   combinations, so the Mac alone showed as 2–3); the combinations are kept in each metrics.json as `configs`.
 

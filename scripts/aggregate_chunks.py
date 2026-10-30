@@ -4,6 +4,7 @@
     uv run python scripts/aggregate_chunks.py --delta 1.0     # faithful/lucky threshold
 
 Input  : results/chunks/<chunk>/<run>.jsonl   where <run> = <retriever>_<history_mode>[_norepeat][_<tag>]
+         results/machines/<machine>/chunks/<overlap chunk>/<run>.jsonl  other machines' overlap runs (agreement only)
 Output : results/aggregated/<dataset>_<split>_<run>.jsonl.gz     merged trajectories (one source of truth, committed)
          results/aggregated/<dataset>_<split>_<run>.metrics.json  EM / F1 / Rec / Uns / turns + coverage + provenance
          results/aggregated/TABLE1a.md                            one row per run, plus coverage and agreement reports
@@ -62,6 +63,14 @@ def main():
         target = overlaps if c["kind"] == "overlap" else runs
         for rec in read_jsonl(f):
             target[key].append((chunk, rec))
+    # Other machines' copies of the overlap slices (scripts/pull_laptop_results.sh keeps them out of results/chunks/
+    # because every machine runs them under the same chunk name); they only feed the agreement table.
+    for f in sorted((RESULTS / "machines").glob("*/chunks/*/*.jsonl")):
+        chunk = f.parent.name
+        if chunk in chunks and chunks[chunk]["kind"] == "overlap":
+            c = chunks[chunk]
+            for rec in read_jsonl(f):
+                overlaps[(c["dataset"], c["split"], f.stem)].append((chunk, rec))
 
     lines = ["# Aggregated chunk results", "",
              "| dataset | split | run | n / expected | EM | F1 | Rec. | Uns.↓ | turns | lucky/correct | machines |",
