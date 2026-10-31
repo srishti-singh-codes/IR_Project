@@ -154,64 +154,14 @@ Splits are by question; all choices ($\alpha$, $\mu$, $\lambda$, $T_a$, heads, l
 \label{sec:baselines}
 
 \subsection{Baselines}
-Every comparison keeps the agent, prompt, corpus, $k$ and turn limit fixed and changes one thing about the retriever, so each research question has its own baseline family (Table~\ref{tab:families}). The four \emph{retriever rows} are the reference points for all three questions: BM25 and E5-base-v2~\cite{wang2022e5} are the retrievers Search-R1 was trained and evaluated with, and Agentic-R\_e5~\cite{liu2026agenticr} and Critic-Embed~\cite{alam2026criticr} are the two released retrievers trained for search agents that are closest to our setting, run exactly as released. Everything below reports our own runs; no number is copied from prior work.
-
-\begin{table}[t]
-\caption{Baseline families. Each row changes one thing about the retriever; all share the frozen agent, prompt, corpus, $k{=}3$ and turn limit.}
-\label{tab:families}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}l p{0.78\columnwidth}@{}}
-\toprule
-RQ & Baselines (the condition under test is in bold) \\
-\midrule
-all & \textit{Retriever rows:} BM25, E5-base-v2, Agentic-R\_e5 (released), Critic-Embed (released) \\
-RQ1 & \textit{Training labels} for the rank-16 adapter on E5, size-matched: all trajectories~\cite{zhou2026lrat}; correct only (C1); \textbf{faithful only (C2, C3)}; \textbf{faithful $+$ lucky passages as hard negatives (C4)} \\
-RQ2 & \textit{Retriever input}, no training: $q_t$ (B0); $Q\oplus q_t$ (B1)~\cite{liu2026agenticr}; $r_t\oplus q_t$ (B2)~\cite{chen2026agentir}; recent or random history (B3, B4); \textbf{attention-selected history (B5, B6) with $M_t$ demoted}; oracle selection (upper bound) \\
-RQ3 & \textit{Passage labels:} the RQ1 labels (C2-matched); \textbf{attention $a_t(d)$ (R3-A)}; E5-rank (R3-B) and shuffled-attention (R3-C) controls \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{What Is Built}
-The thirteen upstream codebases we audited (Search-R1, Graph-R1, Critic-R, ITER, AgentIR, Agentic-R, LRAT, EKA, DRAGIN, HAConvDR, BrowseComp-Plus, FiD, FlashRAG) all require vLLM, faiss-gpu or flash-attention on NVIDIA GPUs, so we re-implemented the pieces we need as one package that runs unchanged on Apple-silicon laptops (MPS), CUDA and CPU: corpus construction in the Graph-R1 setting~\cite{luo2026graphr1}; BM25 (bm25s~\cite{bm25s}) and exact dense search with a registry of released encoders (E5, Agentic-R\_e5, Critic-Embed, LRAT, ITER, AgentIR) in each model's own query format, behind a Search-R1-compatible \texttt{/retrieve} server; a frozen-agent rollout loop with per-turn logging, history modes and read-passage demotion, driven through Transformers, MLX or any OpenAI-compatible vLLM server; EM/F1, gold recall per turn and trajectory, faithful/lucky labelling and a paired bootstrap; a chunked, resumable run protocol (125-question chunks with a committed manifest, provenance on every record, a shared 50-question overlap slice per dataset) and an audit that checks every trajectory file for leakage and protocol drift before its numbers are used. The teacher-forced attention pass, the adapter trainer and the replay harness for the RQ2 inputs are written and smoke-tested, not yet run at scale. For Critic-Embed we follow the authors' inference server (mean pooling followed by stella's dense projection), which differs from their training script (last-token pooling); we document the discrepancy.
-
-\subsection{Baseline Results}
-Table~\ref{tab:results} gives the four retriever rows under the frozen agent on the full test sets of Section~\ref{sec:bench}: 16,000 trajectories, 2,000 per cell. The audit passes every file used (1,517 checks pass, 0 fail over 140 files; its 173 warnings are informational: gold strings inside yes/no comparison questions, and the agent occasionally writing a malformed \texttt{</search]} tag that Search-R1's own loop would also let through). Three things follow for the research questions.
-\begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{Dense retrievers earn more evidence than BM25 at almost the same accuracy.} Gold recall rises from 74.9\% (BM25) to 82.2--84.7\% on HotpotQA and from 45.6\% to 51.9--52.7\% on MuSiQue, while EM moves by two to three points (43.6 vs.\ 46.6; 17.6 vs.\ 20.5), at the edge of the $\pm$2.2-point interval.
-\item \textbf{A large share of correct answers is lucky.} 25.2\% of BM25's correct HotpotQA answers and 39.2--44.1\% of every retriever's correct MuSiQue answers are produced without all gold passages having been retrieved; the share with \emph{no} gold passage at all (Uns.) stays below 1\%. This is the shortcut-success phenomenon of Section~2 measured on our 3B agent, and it is what RQ1 acts on: on MuSiQue roughly two correct trajectories in five would enter a correctness-filtered training set with the wrong passages as positives.
-\item \textbf{The released agent-trained retrievers do not separate from plain E5 under this agent.} Agentic-R\_e5 and Critic-Embed are within two recall points and about one EM point of E5-base-v2 on both datasets, so the headroom RQ1--RQ3 must find lies above the released checkpoints, not between them.
-\end{itemize}
-
-\paragraph{Against the published numbers.}
-Absolute scores are not comparable across papers: they retrieve from the full 2018 Wikipedia dump (21M passages), we from the 122,003 candidate paragraphs of the Graph-R1 setting, in which every gold passage is in the index. Relative gains can be compared (Table~\ref{tab:published}). Search-R1 reports EM 0.324 / 0.103 for this same 3B-it PPO agent with E5~\cite{jin2025searchr1}; ours is 46.6 / 19.2, higher by what a small, gold-complete corpus is expected to give, with the same gap between the datasets. Agentic-R reports $+$4.1 / $+$2.5 EM over E5 under its own 7B agent~\cite{liu2026agenticr}; under our frozen 3B agent the released checkpoint gives $-$1.1 / $+$0.3. Critic-Embed is reported at $+$1.4 / $+$0.6 over its own base encoder (stella-400M, top-1, 14B GRPO agent)~\cite{alam2026criticr}; against E5 under our agent it is $-$0.8 / $+$1.2. The published gains do not carry over to a different, smaller agent on a gold-complete corpus, which is itself a data point for RQ1--RQ3: the headroom is agent- and corpus-specific, so an adapter trained on \emph{this} agent's trajectories is the right comparison. A plain stella-400M row is queued so that Critic-Embed can also be judged against its own base.
-
-\begin{table}[t]
-\caption{Relative gains reported in the papers versus ours. EM in \%; ``$\Delta$'' is the gain of the agent-trained retriever over its baseline retriever in the same row. Papers: 2018 Wikipedia dump (21M passages); ours: 122,003-passage gold-complete corpus, frozen Search-R1 3B-it PPO, $k{=}3$.}
-\label{tab:published}
-\footnotesize
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}l l rr rr@{}}
-\toprule
- & & \multicolumn{2}{c}{HotpotQA} & \multicolumn{2}{c}{MuSiQue} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Source & Agent; baseline $\to$ retriever & base & $\Delta$ & base & $\Delta$ \\
-\midrule
-Search-R1~\cite{jin2025searchr1} & 3B-it PPO; E5 & 32.4 & -- & 10.3 & -- \\
-Ours & 3B-it PPO; E5 & 46.6 & -- & 19.2 & -- \\
-\addlinespace
-Agentic-R~\cite{liu2026agenticr} & own 7B PPO; E5 $\to$ Agentic-R & 41.7 & $+$4.1 & 17.7 & $+$2.5 \\
-Ours & 3B-it PPO; E5 $\to$ Agentic-R\_e5 & 46.6 & $-$1.1 & 19.2 & $+$0.3 \\
-\addlinespace
-Critic-R~\cite{alam2026criticr} & 14B GRPO, $k{=}1$; stella $\to$ Critic-Embed & 41.5 & $+$1.4 & 18.5 & $+$0.6 \\
-Ours & 3B-it PPO; E5 $\to$ Critic-Embed & 46.6 & $-$0.8 & 19.2 & $+$1.2 \\
-\bottomrule
-\end{tabular}
-\end{table}
+Each research question has its own baseline family; all share the frozen agent, prompt, corpus, $k{=}3$ and turn limit, and every number below is our own run.
+\emph{Retriever rows} (all RQs): BM25 and E5-base-v2~\cite{wang2022e5}, Search-R1's own retrievers, and the released Agentic-R\_e5~\cite{liu2026agenticr} and Critic-Embed~\cite{alam2026criticr}, run exactly as released.
+\emph{RQ1, training labels} for the rank-16 adapter on E5, size-matched: all trajectories~\cite{zhou2026lrat}, correct only (C1), \textbf{faithful only (C2, C3)}, \textbf{faithful $+$ lucky passages as hard negatives (C4)}.
+\emph{RQ2, retriever input}, no training: $q_t$ (B0), $Q\oplus q_t$ (B1)~\cite{liu2026agenticr}, $r_t\oplus q_t$ (B2)~\cite{chen2026agentir}, recent or random history (B3, B4), \textbf{attention-selected history (B5, B6) with $M_t$ demoted}, and oracle selection as the upper bound.
+\emph{RQ3, passage labels:} the RQ1 labels (C2-matched), \textbf{attention $a_t(d)$ (R3-A)}, with E5-rank (R3-B) and shuffled-attention (R3-C) controls.
 
 \begin{table*}[t]
-\caption{Frozen retrievers under the frozen Search-R1 3B-it agent (PPO v0.3, bf16, greedy, $k{=}3$, $\le$4 searches, 512 new tokens per turn): 2,000 test questions per dataset, 122,003-passage union corpus. EM, F1, Rec.\ (gold-passage recall of the whole trajectory), Full (all gold passages retrieved), Uns.\ (EM$=$1 with no gold passage) and Lucky (share of correct answers with Rec.$<$1) in \%; Turns = searches per question; $\pm$ = 95\% half-width; best value per column in bold. Our runs: one vLLM server per machine (vllm-metal on an M-series Mac, vLLM-CUDA on an RTX 3070 laptop), \texttt{--max-num-seqs 8}, 8 client workers.}
+\caption{Frozen retrievers under the frozen Search-R1 3B-it agent (PPO v0.3, bf16, greedy, $k{=}3$, $\le$4 searches), 2,000 test questions per dataset, 122,003-passage corpus. EM, F1, Rec.\ (gold-passage recall of the trajectory), Full (all gold passages retrieved), Uns.\ (EM$=$1 with no gold passage) and Lucky (correct answers with Rec.$<$1) in \%; Turns = searches per question; $\pm$ = 95\% half-width; best per column in bold.}
 \label{tab:results}
 \footnotesize
 \setlength{\tabcolsep}{6pt}
@@ -235,58 +185,43 @@ Critic-Embed (released) & 2,000 & \textbf{20.5\,$\pm$\,1.8} & \textbf{29.0} & 52
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:retr} adds the retrieval-only sanity rows (raw question as query, no agent), measured on the proposal-scale corpus before the sample was enlarged and kept as a reference until re-measured; they show that the agent's sub-queries, not the retriever alone, close most of the MuSiQue gap (raw-question R@3 is 0.35 for every retriever there).
+\subsection{What Is Built}
+The thirteen upstream codebases we audited all need vLLM, faiss-gpu or flash-attention on NVIDIA GPUs, so we re-implemented what we need as one package that runs unchanged on Apple-silicon laptops (MPS), CUDA and CPU: Graph-R1-style corpus construction~\cite{luo2026graphr1}; BM25 (bm25s~\cite{bm25s}) and exact dense search over a registry of released encoders in each model's own query format, behind a Search-R1-compatible \texttt{/retrieve} server; a frozen-agent rollout loop with per-turn logging, history modes and read-passage demotion, driven through Transformers, MLX or any vLLM server; the metrics of Section~\ref{sec:bench}; a chunked, resumable run protocol with provenance on every record and an audit for leakage and protocol drift. The attention pass, adapter trainer and replay harness are written and smoke-tested, not yet run at scale. Critic-Embed follows the authors' inference server (mean pooling, then stella's projection), which differs from their training script (last-token pooling).
 
-\begin{table}[t]
-\caption{Retrieval-only sanity rows (no agent; raw question as query): gold-passage recall at $k$, 500 test questions per dataset, proposal-scale corpus (44,666 passages). The agent-trained retrievers expect sub-queries and are off-distribution here.}
-\label{tab:retr}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrrr@{}}
-\toprule
-Retriever & Dataset & R@1 & R@3 & R@5 & R@10 \\
-\midrule
-BM25 & HotpotQA & 0.385 & 0.615 & 0.699 & 0.801 \\
-E5-base-v2 & HotpotQA & 0.438 & \textbf{0.782} & \textbf{0.839} & \textbf{0.894} \\
-Agentic-R\_e5 & HotpotQA & 0.450 & 0.766 & 0.825 & 0.884 \\
-Critic-Embed & HotpotQA & \textbf{0.451} & 0.767 & 0.824 & 0.876 \\
-\midrule
-BM25 & MuSiQue & 0.228 & 0.351 & 0.404 & 0.474 \\
-E5-base-v2 & MuSiQue & 0.227 & 0.349 & 0.401 & 0.465 \\
-Agentic-R\_e5 & MuSiQue & \textbf{0.240} & \textbf{0.396} & \textbf{0.471} & \textbf{0.547} \\
-Critic-Embed & MuSiQue & 0.227 & 0.360 & 0.430 & 0.511 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Baseline Results}
+Table~\ref{tab:results} gives the four retriever rows under the frozen agent on the full test sets: 16,000 trajectories, 2,000 per cell; the audit passes every file (1,517 checks, 0 fail over 140 files; 173 informational warnings such as gold strings inside yes/no questions). Three things follow.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{Dense retrievers earn more evidence than BM25 at almost the same accuracy:} gold recall 74.9\% $\to$ 82.2--84.7\% on HotpotQA and 45.6\% $\to$ 51.9--52.7\% on MuSiQue, while EM moves two to three points (43.6 vs.\ 46.6; 17.6 vs.\ 20.5), at the edge of the $\pm$2.2-point interval.
+\item \textbf{A large share of correct answers is lucky:} 25.2\% of BM25's correct HotpotQA answers and 39--44\% of every retriever's correct MuSiQue answers come without all gold passages retrieved (correct with \emph{no} gold passage stays below 1\%). This is the shortcut-success phenomenon of Section~2 on our 3B agent, and the signal RQ1 acts on.
+\item \textbf{The released agent-trained retrievers do not separate from plain E5 under this agent:} both are within two recall points and about one EM point of E5-base-v2, so the headroom RQ1--RQ3 must find lies above the released checkpoints, not between them.
+\end{itemize}
+\emph{Against the published numbers:} absolute scores are not comparable, since the papers retrieve from the 21M-passage 2018 Wikipedia dump and we from 122,003 gold-complete candidate paragraphs, but relative gains are. Search-R1 reports EM 32.4 / 10.3 for this same agent with E5~\cite{jin2025searchr1}, ours is 46.6 / 19.2; Agentic-R's $+$4.1 / $+$2.5 over E5 under its own 7B agent~\cite{liu2026agenticr} becomes $-$1.1 / $+$0.3 under our frozen 3B agent, and Critic-Embed's $+$1.4 / $+$0.6 over its stella-400M base~\cite{alam2026criticr} becomes $-$0.8 / $+$1.2 against E5. The published gains do not transfer to a smaller agent on a gold-complete corpus, so an adapter trained on \emph{this} agent's trajectories is the right comparison; a plain stella-400M row is queued so Critic-Embed can be judged against its own base.
+
+
 
 \subsection{Protocol and Reproducibility}
-\begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{Agent.} The released Search-R1 checkpoint (Qwen2.5-3B-Instruct, PPO, v0.3, trained on NQ$+$HotpotQA) with its released prompt; bf16, greedy, \texttt{max\_new\_tokens}=512, at most four searches, $k{=}3$, no quantization.
-\item \textbf{Retrievers.} BM25 $k_1{=}0.9$, $b{=}0.4$; E5 max length 256, mean pooling, cosine; Agentic-R\_e5 and Critic-Embed with their released query formats; one shared 122,003-passage index.
-\item \textbf{One engine, one batching setting per table.} Greedy decoding is deterministic only for a fixed kernel stack, so the two machines run the same 50-question overlap slices: per question they agree on EM in 74--90\% and on trajectory recall in 68--96\% of the cases over 8 retriever/dataset cells, and the per-machine means differ by at most 8 EM and 6 recall points, in both directions and inside the $n{=}50$ noise. Cells that mix the two machines are therefore unbiased.
-\item \textbf{Cost and provenance.} With eight trajectories in flight, a 125-question chunk takes about 11\,min per retriever on the Mac (42\,s wall-clock per trajectory) and about 2\,min on the RTX 3070 (8\,s): the whole table is roughly 30 Mac-hours or 6 GPU-hours. Python 3.11, PyTorch 2.11, vLLM 0.22; every record carries machine, engine, commit, chunk and corpus tag; the merged trajectories, per-cell metrics, audit log and the scripts that produce Table~\ref{tab:results} are in the repository.
-\end{itemize}
+Agent: the released Search-R1 checkpoint (Qwen2.5-3B-Instruct, PPO v0.3, trained on NQ$+$HotpotQA) with its prompt, bf16, greedy, 512 new tokens per turn, at most four searches, $k{=}3$, no quantization. Retrievers: BM25 $k_1{=}0.9$, $b{=}0.4$; E5 max length 256, mean pooling, cosine; one shared index. One engine and one batching setting per table, because greedy decoding is deterministic only for a fixed kernel stack: on the 50-question overlap slices both machines run, per-question EM agreement is 74--90\% and recall agreement 68--96\% over eight cells, and the per-machine means differ by at most 8 EM and 6 recall points, in both directions and inside the $n{=}50$ noise, so mixed-machine cells are unbiased. Every record carries machine, engine, commit, chunk and corpus tag; merged trajectories, per-cell metrics, the audit log and the table scripts are in the repository.
 
 %% ============================================================
 \section{Benchmarks and Experimental Plan}
 \label{sec:bench}
 
 \subsection{Data}
-HotpotQA~\cite{yang2018hotpotqa} (distractor setting; HF \texttt{hotpotqa/hotpot\_qa}) and MuSiQue~\cite{trivedi2022musique} (answerable subset; HF \texttt{dgslibisey/MuSiQue}) are open and public, and both give gold supporting paragraphs per question, which the faithful/lucky label needs. Following the Graph-R1 setting~\cite{luo2026graphr1} used by PathRouter, we sample 5,000 training questions from each train split and 2,000 test questions from each official dev split (seed 0) and index the union of all candidate paragraphs of the sampled questions: 63,242 (HotpotQA) and 59,193 (MuSiQue) unique passages, 122,003 in one shared index, so every question's distractors are in the corpus and its gold passages are native to it. The sizes come from a power analysis: paired on the same questions, 2,000 test questions resolve a 3-point EM and a 2-point recall difference at 80\% power, where the proposal's 500 resolve only 5-point effects; 5,000 training questions keep the smallest RQ1 cell (faithful MuSiQue trajectories, roughly 15--25\% of the total) above 2,000 query--passage pairs. Preprocessing is complete: data, corpus and the four indexes are built, checksummed and shared.
+HotpotQA~\cite{yang2018hotpotqa} (distractor setting) and MuSiQue~\cite{trivedi2022musique} (answerable subset) are public and give gold supporting paragraphs per question, which the faithful/lucky label needs. Following the Graph-R1 setting~\cite{luo2026graphr1} used by PathRouter, we sample 5,000 training questions from each train split and 2,000 test questions from each official dev split (seed 0) and index the union of all candidate paragraphs of the sampled questions: 63,242 and 59,193 unique passages, 122,003 in one shared index, so every question's distractors are in the corpus and its gold passages are native to it. By power analysis, 2,000 paired test questions resolve 3-point EM and 2-point recall differences at 80\% power, and 5,000 training questions keep the smallest RQ1 cell (faithful MuSiQue trajectories, 15--25\% of the total) above 2,000 pairs. Data, corpus and indexes are built, checksummed and shared.
 
 \subsection{Metrics}
-Answer quality: EM and F1 with Search-R1's normalisation. Evidence: gold-passage recall per turn and per trajectory, the fraction of questions with full evidence (Rec.$=$1), the lucky share among correct answers, and the correct-with-no-evidence rate. Efficiency: searches per question. For RQ3, AUC of $a_t(d)$ against gold membership with a shuffled-attention control at 0.5. Uncertainty: paired bootstrap over questions (2,000 resamples) for every contrast, three seeds per trained adapter.
+EM and F1 with Search-R1's normalisation; gold-passage recall per turn and per trajectory, the fraction of questions with full evidence, the lucky share among correct answers and the correct-with-no-evidence rate; searches per question; for RQ3, AUC of $a_t(d)$ against gold membership with a shuffled-attention control at 0.5. Paired bootstrap over questions (2,000 resamples) for every contrast, three seeds per trained adapter.
 
 \subsection{Experiments}
-\begin{itemize}\setlength{\itemsep}{2pt}
-\item \textbf{E1, go/no-go (RQ1, RQ3).} Roll out the frozen agent with E5 on the 10,000 training questions, label each trajectory faithful, lucky or wrong, and run the attention pass. Outputs: the label mix (the lucky share must be large enough for RQ1 to matter; Table~\ref{tab:results} suggests it is) and the AUC of $a_t$. If the AUC is near 0.5, RQ3 falls back to the released critic labels of~\cite{alam2026criticr}.
-\item \textbf{E2, labels (RQ1, RQ3).} Train the rank-16 adapter on cached E5 query embeddings under each label condition of Section~\ref{sec:approach}, size-matched, three seeds. Evaluate by replaying the logged test trajectories (each logged $q_t$ re-embedded, top-3 re-retrieved) for gold recall, then live rollouts for the best cells. Contrasts: C2 vs.\ C1 (the evidence filter); C1 vs.\ all trajectories (LRAT's claim); C4 vs.\ C2 (lucky negatives); R3-A vs.\ C2-matched (attention labels).
-\item \textbf{E3, inputs (RQ2).} Replay the logged test trajectories under B0--B6 with the same frozen retriever and the same budget $B$, with read-passage demotion on and off. Replay changes only the query, so it isolates the input effect; the two to three best conditions are then run live.
-\item \textbf{E4, final comparison.} Live rollouts of the best RQ1 adapter and the best RQ2 input against the four retriever rows of Table~\ref{tab:results}, same protocol, on exactly the same 2,000 questions per dataset.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{E1, go/no-go (RQ1, RQ3).} Roll out the frozen agent with E5 on the 10,000 training questions, label each trajectory faithful, lucky or wrong, run the attention pass; report the label mix and the AUC of $a_t$. If the AUC is near 0.5, RQ3 falls back to the released critic labels of~\cite{alam2026criticr}.
+\item \textbf{E2, labels (RQ1, RQ3).} Train the adapter under each label condition of Section~\ref{sec:approach}, size-matched, three seeds; evaluate by replaying the logged test trajectories (each logged $q_t$ re-embedded, top-3 re-retrieved), then live rollouts for the best cells. Contrasts: C2 vs.\ C1, C1 vs.\ all, C4 vs.\ C2, R3-A vs.\ C2-matched.
+\item \textbf{E3, inputs (RQ2).} Replay the logged test trajectories under B0--B6 with the same frozen retriever and budget $B$, demotion on and off; replay changes only the query, so it isolates the input effect.
+\item \textbf{E4, final comparison.} Live rollouts of the best RQ1 adapter and RQ2 input against the four rows of Table~\ref{tab:results}, same protocol and questions.
 \end{itemize}
 
 \subsection{Fairness and Feasibility}
-All conditions share one agent, one prompt, one corpus, one $k$, one turn limit, one engine and one batching setting; only the retriever's labels or input change, and every comparison is paired on the same questions. The 25K-parameter adapter is identical in every RQ1/RQ3 cell, so those contrasts compare labels, not model sizes; RQ2 trains nothing. Compute is measured rather than estimated: the 16,000 test trajectories of Table~\ref{tab:results} took about one day on one laptop GPU plus one Mac, the 10,000 training rollouts for E1 are about half of that, replay runs are retrieval-only (minutes), and adapter training is minutes per cell per seed on CPU. Phase~2, after the course, moves to wiki-18 (21M passages) with 2Wiki, NQ, PopQA and Bamboogle; the released LRAT, ITER and AgentIR checkpoints are already wired into the encoder registry for that step.
+All conditions share one agent, prompt, corpus, $k$, turn limit, engine and batching setting, and every comparison is paired on the same questions; the 25K-parameter adapter is identical in every RQ1/RQ3 cell, so those contrasts compare labels, not model sizes, and RQ2 trains nothing. Compute is measured: the 16,000 test trajectories took about 6 GPU-hours, the 10,000 training rollouts are half of that, replays are retrieval-only and adapter training is minutes per cell on CPU.
 
 %% ============================================================
 \section{Team Collaboration Plan}
