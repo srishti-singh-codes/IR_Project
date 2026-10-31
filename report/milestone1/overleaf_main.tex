@@ -272,13 +272,13 @@ All conditions share one agent, prompt, corpus, $k$, turn limit, engine and batc
 %% ============================================================
 \section{Team Collaboration Plan}
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \textbf{Srishti Singh} --- infrastructure and data (done), baseline rollouts and the two-machine queue (done for the test split), E4 live rollouts, GPU scheduling, repository upkeep.
-\item \textbf{Srijan Kumar Dubey} --- E1 attention pass and analysis (hooks, position debiasing, AUC); RQ3 write-up.
-\item \textbf{Tanush Mohindra} --- E2 adapter: label conditions C1--C4, training, three-seed evaluation; RQ1 write-up; hosts the CUDA laptop used for the rollouts.
-\item \textbf{Vaibhav Kumar} --- E3 history replay: input conditions B0--B6, oracle, demotion; RQ2 write-up.
-\item \textbf{Yuan-Jhe Yin} --- evaluation and statistics (bootstrap, tables), controls R3-B/R3-C, final report integration.
+\item \textbf{Tanush Mohindra} --- lead for RQ1: faithful/lucky trajectory labelling, retriever (adapter) training under C1--C4, and the hard-negative experiments; RQ1 write-up.
+\item \textbf{Srishti Singh} --- lead for shared infrastructure: embeddings and retrieval index, frozen-agent integration, baseline runs (Table~\ref{tab:results}) and trajectory logging; GPU scheduling and repository upkeep.
+\item \textbf{Vaibhav Kumar} --- lead for shared evaluation: metrics, results tables and plots, reproducibility checks, and \LaTeX{} report integration.
+\item \textbf{Srijan Kumar Dubey} --- lead for RQ2: attention-based history selection (B5, B6), passage demotion, and the comparisons against the history (B1--B3) and random-selection (B4) baselines; RQ2 write-up.
+\item \textbf{Yuan-Jhe Yin} --- lead for RQ3: passage-attention scoring, gold-evidence AUC analysis, and attention-supervised retriever training (R3-A and its controls); RQ3 write-up.
 \end{itemize}
-Each experiment has a script under \texttt{scripts/experiments/} whose outputs land in \texttt{results/} as metrics JSON and a shared summary table; rollouts are split by question chunk, not by retriever, so every comparison stays within-question, and a committed manifest records who owns which chunk and on which machine it ran.
+Srijan and Yuan share the attention-extraction pass; Tanush and Yuan share the retriever-training pipeline. Everyone writes their own section and contributes to the analysis and the final presentation. Each experiment has a script under \texttt{scripts/experiments/} whose outputs land in \texttt{results/} as metrics JSON and a shared summary table; rollouts are split by question chunk, not by retriever, and a committed manifest records who owns which chunk and on which machine it ran.
 
 \section{Current Progress and Next Steps}
 \textbf{Done:} 2,000/5,000-question datasets and the 122,003-passage corpus with four verified indexes; four frozen retrievers and the agent running on Mac (MPS), CUDA and CPU; the engine layer, chunked run protocol, provenance and audit; the baseline table complete for all four retrievers on the test split (16,000 trajectories, two machines, 0 audit failures), with the lucky-answer phenomenon confirmed at 3B scale; attention-pass, adapter and replay code paths written.
