@@ -1,0 +1,14 @@
+{
+  "retriever": "e5",
+  "dataset": "musique",
+  "split": "test",
+  "n": 500,
+  "recall@1": 0.2274999999999998,
+  "all_gold@1": 0.0,
+  "recall@3": 0.3488333333333334,
+  "all_gold@3": 0.078,
+  "recall@5": 0.4005000000000002,
+  "all_gold@5": 0.102,
+  "recall@10": 0.4645000000000004,
+  "all_gold@10": 0.158
+}

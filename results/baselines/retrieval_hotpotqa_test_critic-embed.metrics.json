@@ -2,13 +2,15 @@
   "retriever": "critic-embed",
   "dataset": "hotpotqa",
   "split": "test",
-  "n": 500,
-  "recall@1": 0.451,
+  "n": 2000,
+  "recall@1": 0.434,
   "all_gold@1": 0.0,
-  "recall@3": 0.767,
-  "all_gold@3": 0.57,
-  "recall@5": 0.824,
-  "all_gold@5": 0.67,
-  "recall@10": 0.876,
-  "all_gold@10": 0.762
+  "recall@3": 0.721,
+  "all_gold@3": 0.4965,
+  "recall@5": 0.7755,
+  "all_gold@5": 0.589,
+  "recall@10": 0.832,
+  "all_gold@10": 0.6875,
+  "machine": "Srishtis-MacBook-Pro.local",
+  "commit": "72a3c4d"
 }

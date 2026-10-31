@@ -1,0 +1,14 @@
+{
+  "retriever": "critic-embed",
+  "dataset": "hotpotqa",
+  "split": "test",
+  "n": 500,
+  "recall@1": 0.451,
+  "all_gold@1": 0.0,
+  "recall@3": 0.767,
+  "all_gold@3": 0.57,
+  "recall@5": 0.824,
+  "all_gold@5": 0.67,
+  "recall@10": 0.876,
+  "all_gold@10": 0.762
+}

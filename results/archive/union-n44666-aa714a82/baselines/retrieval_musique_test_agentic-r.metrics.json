@@ -1,0 +1,14 @@
+{
+  "retriever": "agentic-r",
+  "dataset": "musique",
+  "split": "test",
+  "n": 500,
+  "recall@1": 0.23999999999999974,
+  "all_gold@1": 0.0,
+  "recall@3": 0.39600000000000035,
+  "all_gold@3": 0.092,
+  "recall@5": 0.4706666666666671,
+  "all_gold@5": 0.152,
+  "recall@10": 0.5468333333333334,
+  "all_gold@10": 0.234
+}

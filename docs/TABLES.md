@@ -25,7 +25,22 @@ Column definitions used throughout:
 
 ## Table 0. Retrieval-only sanity rows (no agent; raw question as query)
 
-*Engine-independent. v1 build: n = 500 per dataset, 44,666-passage corpus (to be re-measured on the v2 corpus). Measured 27–29 Oct 2026; raw question as query, so the released agent-trajectory retrievers (Agentic-R_e5, Critic-Embed) are off-distribution here and roughly tie E5. Their intended comparison is Table 1a, under the agent's sub-queries.*
+*Engine-independent. v2 corpus: n = 2,000 test questions per dataset, 122,003 passages (`union-n122003-724357a3`),
+measured 31 Oct 2026 on the Mac (`er retrieval-eval --topk 10`; `results/baselines/retrieval_<dataset>_test_<retriever>.metrics.json`).
+Raw question as query, so the released agent-trajectory retrievers (Agentic-R_e5, Critic-Embed) are off-distribution
+here and roughly tie E5; their intended comparison is Table 1a, under the agent's sub-queries. Versus the v1 corpus
+(44,666 passages, 500 questions; archived in `results/archive/union-n44666-aa714a82/baselines/`) R@3 is 3–6 points
+lower on HotpotQA and 3–6 points lower on MuSiQue, the same corpus-size effect seen in Table 1a.*
+
+| retriever | HotpotQA R@1 | R@3 | R@5 | R@10 | all-gold@3 | MuSiQue R@1 | R@3 | R@5 | R@10 | all-gold@3 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| BM25 | 0.380 | 0.586 | 0.659 | 0.752 | 0.282 | 0.210 | 0.309 | 0.358 | 0.417 | 0.040 |
+| E5-base-v2 | 0.427 | 0.743 | 0.805 | 0.863 | 0.529 | 0.203 | 0.304 | 0.349 | 0.405 | 0.048 |
+| Agentic-R_e5 | 0.436 | 0.720 | 0.789 | 0.844 | 0.478 | 0.223 | 0.338 | 0.401 | 0.484 | 0.058 |
+| Critic-Embed | 0.434 | 0.721 | 0.775 | 0.832 | 0.496 | 0.205 | 0.318 | 0.378 | 0.449 | 0.057 |
+| E5 + rank-16 adapter (best cell of Table 1b) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
+
+<details><summary>v1 corpus block (44,666 passages, n = 500; superseded)</summary>
 
 | retriever | HotpotQA R@1 | R@3 | R@5 | R@10 | all-gold@3 | MuSiQue R@1 | R@3 | R@5 | R@10 | all-gold@3 |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -33,7 +48,8 @@ Column definitions used throughout:
 | E5-base-v2 | 0.438 | 0.782 | 0.839 | 0.894 | 0.600 | 0.227 | 0.349 | 0.401 | 0.465 | 0.078 |
 | Agentic-R_e5 | 0.450 | 0.766 | 0.825 | 0.884 | 0.554 | 0.240 | 0.396 | 0.471 | 0.547 | 0.092 |
 | Critic-Embed | 0.451 | 0.767 | 0.824 | 0.876 | 0.570 | 0.227 | 0.360 | 0.430 | 0.511 | 0.082 |
-| E5 + rank-16 adapter (best cell of Table 1b) | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
+
+</details>
 
 ---
 

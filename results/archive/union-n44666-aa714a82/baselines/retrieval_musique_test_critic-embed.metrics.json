@@ -1,0 +1,14 @@
+{
+  "retriever": "critic-embed",
+  "dataset": "musique",
+  "split": "test",
+  "n": 500,
+  "recall@1": 0.2268333333333332,
+  "all_gold@1": 0.0,
+  "recall@3": 0.3601666666666667,
+  "all_gold@3": 0.082,
+  "recall@5": 0.429666666666667,
+  "all_gold@5": 0.15,
+  "recall@10": 0.5111666666666668,
+  "all_gold@10": 0.224
+}

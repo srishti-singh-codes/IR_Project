@@ -2,13 +2,15 @@
   "retriever": "agentic-r",
   "dataset": "musique",
   "split": "test",
-  "n": 500,
-  "recall@1": 0.23999999999999974,
+  "n": 2000,
+  "recall@1": 0.22283333333333263,
   "all_gold@1": 0.0,
-  "recall@3": 0.39600000000000035,
-  "all_gold@3": 0.092,
-  "recall@5": 0.4706666666666671,
-  "all_gold@5": 0.152,
-  "recall@10": 0.5468333333333334,
-  "all_gold@10": 0.234
+  "recall@3": 0.3375833333333339,
+  "all_gold@3": 0.058,
+  "recall@5": 0.40108333333333435,
+  "all_gold@5": 0.1045,
+  "recall@10": 0.4836666666666668,
+  "all_gold@10": 0.1705,
+  "machine": "Srishtis-MacBook-Pro.local",
+  "commit": "72a3c4d"
 }
