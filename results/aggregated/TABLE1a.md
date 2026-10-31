@@ -6,10 +6,12 @@
 | hotpotqa | test | bm25_subquery | 2000 / 2000 | 0.436 ± 0.022 | 0.550 | 0.749 ± 0.014 | 0.574 | 0.005 | 2.13 | 0.252 | Srishtis-MacBook-Pro 44.7, tanush-laptop-rtx3070-wsl2 8.7 | 2 |
 | hotpotqa | test | critic-embed_subquery | 2000 / 2000 | 0.458 ± 0.022 | 0.579 | 0.822 ± 0.013 | 0.692 | 0.003 | 1.99 | 0.155 | Srishtis-MacBook-Pro 66.4, tanush-laptop-rtx3070-wsl2 10.2 | 2 |
 | hotpotqa | test | e5_subquery | 2000 / 2000 | 0.466 ± 0.022 | 0.586 | 0.842 ± 0.012 | 0.718 | 0.002 | 2.00 | 0.134 | Srishtis-MacBook-Pro 42.3, tanush-laptop-rtx3070-wsl2 8.1 | 2 |
+| hotpotqa | train | e5_subquery | 5000 / 5000 | 0.591 ± 0.014 | 0.670 | 0.835 ± 0.007 | 0.706 | 0.003 | 1.91 | 0.165 | tanush-laptop-rtx3070-wsl2 6.8 | 1 |
 | musique | test | agentic-r_subquery | 2000 / 2000 | 0.196 ± 0.017 | 0.272 | 0.519 ± 0.015 | 0.242 | 0.005 | 2.53 | 0.407 | Srishtis-MacBook-Pro 58.0, tanush-laptop-rtx3070-wsl2 11.0 | 2 |
 | musique | test | bm25_subquery | 2000 / 2000 | 0.176 ± 0.017 | 0.246 | 0.456 ± 0.015 | 0.194 | 0.004 | 2.76 | 0.439 | Srishtis-MacBook-Pro 66.7, tanush-laptop-rtx3070-wsl2 11.7 | 2 |
 | musique | test | critic-embed_subquery | 2000 / 2000 | 0.205 ± 0.018 | 0.290 | 0.525 ± 0.015 | 0.253 | 0.003 | 2.54 | 0.441 | Srishtis-MacBook-Pro 59.3, tanush-laptop-rtx3070-wsl2 13.6 | 2 |
 | musique | test | e5_subquery | 2000 / 2000 | 0.193 ± 0.017 | 0.271 | 0.527 ± 0.015 | 0.249 | 0.005 | 2.62 | 0.392 | Srishtis-MacBook-Pro 59.8, tanush-laptop-rtx3070-wsl2 11.1 | 2 |
+| musique | train | e5_subquery | 5000 / 5000 | 0.290 ± 0.013 | 0.370 | 0.630 ± 0.010 | 0.401 | 0.004 | 2.49 | 0.271 | tanush-laptop-rtx3070-wsl2 9.1 | 1 |
 
 ## Overlap slices (cross-machine agreement)
 

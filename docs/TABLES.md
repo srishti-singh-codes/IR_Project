@@ -189,18 +189,18 @@ One block each for retriever = E5, Agentic-R_e5, Critic-Embed (to show the selec
 
 ## Table 2. E1 go/no-go: trajectory label mix and attention signal (train split)
 
-*Engine: ___ ; n = 1,500 train questions per dataset with E5.*
+*Label mix measured 31 Oct 2026 from the E5 train-split rollouts (`results/aggregated/<ds>_train_e5_subquery.metrics.json`; engine vLLM-CUDA bf16 on the RTX 3070 laptop, 8 workers; audit `results/bench/audit_v2_train_e5.txt`: 0 fail). n = 5,000 train questions per dataset with E5. Attention rows wait for E1.*
 
 | | HotpotQA | MuSiQue |
 |---|---|---|
-| trajectories | 1,500 | 1,500 |
-| search turns (pairs) | ? | ? |
-| EM = 1 | ? % | ? % |
-| EM = 1 ∧ Rec = 1 ("correct with full coverage") | ? % | ? % |
-| EM = 1 ∧ Rec < 1 ("correct without support", lucky) | ? % | ? % |
-| Uns-cond (lucky / correct) | ? % | ? % |
-| EM = 0 ∧ Rec = 1 (evidence-present failure) | ? % | ? % |
-| EM = 0 ∧ Rec < 1 (joint failure) | ? % | ? % |
+| trajectories | 5,000 | 5,000 |
+| search turns (pairs) | 9,559 | 12,432 |
+| EM = 1 | 59.1 % | 29.0 % |
+| EM = 1 ∧ Rec = 1 ("correct with full coverage") | 49.3 % | 21.1 % |
+| EM = 1 ∧ Rec < 1 ("correct without support", lucky) | 9.7 % | 7.9 % |
+| Uns-cond (lucky / correct) | 16.5 % | 27.1 % |
+| EM = 0 ∧ Rec = 1 (evidence-present failure) | 21.2 % | 18.9 % |
+| EM = 0 ∧ Rec < 1 (joint failure) | 19.7 % | 52.1 % |
 | AUC of post-read attention aₜ(d) vs gold (raw) | ? | ? |
 | AUC position-adjusted | ? | ? |
 | AUC shuffled-within-turn control | ≈ 0.50 | ≈ 0.50 |
@@ -208,6 +208,8 @@ One block each for retriever = E5, Agentic-R_e5, Critic-Embed (to show the selec
 | within-question AUC (mean over turns) | ? | ? |
 
 Go/no-go: lucky ≥ 5 % and position-adjusted AUC clearly > 0.5 (CI excludes 0.5).
+
+Lucky criterion met on both datasets (9.7 % / 7.9 % of all trajectories; 16.5 % / 27.1 % of correct ones), so the C1 vs C2 pools differ by a usable margin: C2 keeps 2,465 (HotpotQA) and 1,055 (MuSiQue) of the 2,955 / 1,450 correct trajectories. The AUC half of the gate is still open (E1 attention pass).
 
 ---
 

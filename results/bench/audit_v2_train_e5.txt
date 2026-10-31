@@ -1,0 +1,436 @@
+# Baseline audit
+
+INFO D0   union corpus: 122003 passages, tag union-n122003-724357a3
+PASS D1   hotpotqa: train 5000 / test 2000; id overlap 0, question-text overlap 0
+PASS D2   hotpotqa: gold ids missing from corpus 0, candidate ids missing 0, questions without gold 0
+PASS D1   musique: train 5000 / test 2000; id overlap 0, question-text overlap 0
+PASS D2   musique: gold ids missing from corpus 0, candidate ids missing 0, questions without gold 0
+PASS D3   indexes for this corpus: {'bm25': True, 'e5': True, 'agentic-r': True, 'critic-embed': True}; files for other corpora: none
+PASS D4   hotpotqa/train: 14 chunks sizes [375, 350, 350, 375, 350, 350, 375, 350, 375, 350, 350, 350, 350, 350], duplicates 0, cover split exactly True, overlap slices [] inside split True
+PASS D4   hotpotqa/test: 16 chunks sizes [125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125], duplicates 0, cover split exactly True, overlap slices [50] inside split True
+PASS D4   musique/train: 14 chunks sizes [350, 350, 375, 350, 350, 350, 350, 375, 350, 350, 350, 350, 375, 375], duplicates 0, cover split exactly True, overlap slices [] inside split True
+PASS D4   musique/test: 16 chunks sizes [125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125, 125], duplicates 0, cover split exactly True, overlap slices [50] inside split True
+PASS D5   prompt identical to Search-R1/infer.py: True; <information> template identical: True
+INFO D5   decoding: ours greedy (proposal §5; Search-R1 validation is greedy); infer.py demo samples at T=0.7
+
+INFO F0   chunks/hotpotqa-train-c1of4-ad74d7/e5_subquery.jsonl: 375 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 375/375
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.60 of 2184 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/375 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/375 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 101, '<think]': 992} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 375/375; no answer 0; stopped {'eos': 365, 'max_turns': 9, 'max_tokens': 1}
+WARN F6b  gold answer string appears inside the question text: 29/375 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.3 s/record, max 21 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 375 vs 375, EM 0.552 vs 0.552, Rec 0.845 vs 0.845)
+
+INFO F0   chunks/hotpotqa-train-c2of4-cd10b5/e5_subquery.jsonl: 375 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 375/375
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.58 of 2181 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/375 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/375 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 78, '<think]': 1013} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 375/375; no answer 0; stopped {'eos': 374, 'max_turns': 1}
+WARN F6b  gold answer string appears inside the question text: 33/375 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.5 s/record, max 20 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 375 vs 375, EM 0.563 vs 0.563, Rec 0.827 vs 0.827)
+
+INFO F0   chunks/hotpotqa-train-c3of4-86b54c/e5_subquery.jsonl: 375 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 375/375
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.59 of 2091 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/375 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/375 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 78, '<think]': 985} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 375/375; no answer 0; stopped {'eos': 369, 'max_turns': 6}
+WARN F6b  gold answer string appears inside the question text: 35/375 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.4 s/record, max 18 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 375 vs 375, EM 0.621 vs 0.621, Rec 0.821 vs 0.821)
+
+INFO F0   chunks/hotpotqa-train-c4of4-8106d3/e5_subquery.jsonl: 375 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 375/375
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.60 of 2145 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 1/375 ['5ac45c7b554299204fd21f37'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/375 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 111, '<think]': 977} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 375/375; no answer 0; stopped {'eos': 371, 'max_turns': 4}
+WARN F6b  gold answer string appears inside the question text: 49/375 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.2 s/record, max 18 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 375 vs 375, EM 0.643 vs 0.643, Rec 0.847 vs 0.847)
+
+INFO F0   chunks/hotpotqa-train-ext-c01of10-7dc90b/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.57 of 2016 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/350 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 91, '<think]': 924} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 348, 'max_turns': 2}
+WARN F6b  gold answer string appears inside the question text: 24/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.2 s/record, max 17 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.617 vs 0.617, Rec 0.827 vs 0.827)
+
+INFO F0   chunks/hotpotqa-train-ext-c02of10-255c99/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.56 of 2064 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 1/350 ['5a7a3fb35542996a35c17161'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 101, '<think]': 935} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 344, 'max_turns': 6}
+WARN F6b  gold answer string appears inside the question text: 33/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.3 s/record, max 16 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.594 vs 0.594, Rec 0.829 vs 0.829)
+
+INFO F0   chunks/hotpotqa-train-ext-c03of10-1c3e24/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.62 of 2040 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/350 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+WARN F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 1/350 ['5a7e65f855429949594199b9'] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 115, '<think]': 908} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 344, 'max_turns': 5, 'max_tokens': 1}
+WARN F6b  gold answer string appears inside the question text: 37/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.2 s/record, max 19 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.557 vs 0.557, Rec 0.851 vs 0.851)
+
+INFO F0   chunks/hotpotqa-train-ext-c04of10-82a1d5/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.59 of 1941 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 1/350 ['5a7a61dc5542990783324f37'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 90, '<think]': 901} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 345, 'max_turns': 5}
+WARN F6b  gold answer string appears inside the question text: 33/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.0 s/record, max 18 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.597 vs 0.597, Rec 0.820 vs 0.820)
+
+INFO F0   chunks/hotpotqa-train-ext-c05of10-0686bb/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.58 of 1998 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/350 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 83, '<think]': 926} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 348, 'max_turns': 2}
+WARN F6b  gold answer string appears inside the question text: 36/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.2 s/record, max 23 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.597 vs 0.597, Rec 0.826 vs 0.826)
+
+INFO F0   chunks/hotpotqa-train-ext-c06of10-bf9cdb/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.58 of 1986 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/350 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 95, '<think]': 911} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 347, 'max_turns': 3}
+WARN F6b  gold answer string appears inside the question text: 34/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.5 s/record, max 20 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.614 vs 0.614, Rec 0.853 vs 0.853)
+
+INFO F0   chunks/hotpotqa-train-ext-c07of10-da2fc1/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.60 of 1989 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 2/350 ['5add6a0b5542992200553b05', '5ac41a07554299194317390f'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+WARN F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 1/350 ['5a72d20e5542991f9a20c5a7'] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 97, '<think]': 906} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 347, 'max_turns': 3}
+WARN F6b  gold answer string appears inside the question text: 33/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.2 s/record, max 16 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.580 vs 0.580, Rec 0.849 vs 0.849)
+
+INFO F0   chunks/hotpotqa-train-ext-c08of10-dc60d3/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.61 of 1971 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/350 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 107, '<think]': 891} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 346, 'max_turns': 4}
+WARN F6b  gold answer string appears inside the question text: 30/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.4 s/record, max 17 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.591 vs 0.591, Rec 0.841 vs 0.841)
+
+INFO F0   chunks/hotpotqa-train-ext-c09of10-c342c2/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.60 of 2067 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/350 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 99, '<think]': 932} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 347, 'max_turns': 3}
+WARN F6b  gold answer string appears inside the question text: 25/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.7 s/record, max 18 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.586 vs 0.586, Rec 0.831 vs 0.831)
+
+INFO F0   chunks/hotpotqa-train-ext-c10of10-4483c6/e5_subquery.jsonl: 350 records, hotpotqa/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside hotpotqa/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.59 of 2004 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/350 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 101, '<think]': 905} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 347, 'max_turns': 3}
+WARN F6b  gold answer string appears inside the question text: 43/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 6.5 s/record, max 20 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.554 vs 0.554, Rec 0.827 vs 0.827)
+
+INFO F0   chunks/musique-train-c1of4-d2ee68/e5_subquery.jsonl: 375 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 375/375
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.35 of 2766 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 3/375 ['2hop__775709_160978', '2hop__146551_63766', '2hop__18065_66879'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/375 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 40, '<think]': 1260} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 375/375; no answer 0; stopped {'eos': 361, 'max_turns': 14}
+WARN F6b  gold answer string appears inside the question text: 10/375 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.1 s/record, max 21 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 375 vs 375, EM 0.312 vs 0.312, Rec 0.624 vs 0.624)
+
+INFO F0   chunks/musique-train-c2of4-e4fe46/e5_subquery.jsonl: 375 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 375/375
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.35 of 2730 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 4/375 ['2hop__165573_36839', '2hop__145631_79233', '2hop__756388_99606'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/375 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 33, '<think]': 1263} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 375/375; no answer 0; stopped {'eos': 358, 'max_turns': 17}
+WARN F6b  gold answer string appears inside the question text: 6/375 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.4 s/record, max 26 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 375 vs 375, EM 0.253 vs 0.253, Rec 0.640 vs 0.640)
+
+INFO F0   chunks/musique-train-c3of4-b9e793/e5_subquery.jsonl: 375 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 375/375
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.34 of 2877 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 2/375 ['2hop__701002_261338', '2hop__145939_11443'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/375 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 69, '<think]': 1271} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 375/375; no answer 0; stopped {'eos': 364, 'max_turns': 11}
+WARN F6b  gold answer string appears inside the question text: 4/375 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.8 s/record, max 22 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 375 vs 375, EM 0.283 vs 0.283, Rec 0.627 vs 0.627)
+
+INFO F0   chunks/musique-train-c4of4-06afdd/e5_subquery.jsonl: 375 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 375/375
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.34 of 2823 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 1/375 ['2hop__787130_68900'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+WARN F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 1/375 ['2hop__128801_589821'] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 62, '<think]': 1259} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 375/375; no answer 0; stopped {'eos': 359, 'max_turns': 16}
+WARN F6b  gold answer string appears inside the question text: 6/375 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.1 s/record, max 21 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 375 vs 375, EM 0.328 vs 0.328, Rec 0.631 vs 0.631)
+
+INFO F0   chunks/musique-train-ext-c01of10-20e940/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.35 of 2553 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 1/350 ['2hop__499980_52410'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 60, '<think]': 1146} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 345, 'max_turns': 5}
+WARN F6b  gold answer string appears inside the question text: 5/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 7.8 s/record, max 20 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.323 vs 0.323, Rec 0.672 vs 0.672)
+
+INFO F0   chunks/musique-train-ext-c02of10-734366/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.34 of 2550 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 1/350 ['2hop__107159_80243'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 64, '<think]': 1131} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 337, 'max_turns': 13}
+WARN F6b  gold answer string appears inside the question text: 5/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.0 s/record, max 21 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.294 vs 0.294, Rec 0.620 vs 0.620)
+
+INFO F0   chunks/musique-train-ext-c03of10-cef8fe/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.35 of 2571 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 3/350 ['2hop__600073_24352', '2hop__105476_84688', '2hop__406265_364824'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 42, '<think]': 1168} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 336, 'max_turns': 14}
+WARN F6b  gold answer string appears inside the question text: 5/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.2 s/record, max 18 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.289 vs 0.289, Rec 0.619 vs 0.619)
+
+INFO F0   chunks/musique-train-ext-c04of10-33e4c3/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.35 of 2703 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 2/350 ['2hop__593246_71652', '2hop__446714_84477'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 50, '<think]': 1200} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 328, 'max_turns': 22}
+WARN F6b  gold answer string appears inside the question text: 2/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.5 s/record, max 25 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.251 vs 0.251, Rec 0.610 vs 0.610)
+
+INFO F0   chunks/musique-train-ext-c05of10-57518d/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.35 of 2610 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 1/350 ['2hop__223423_37260'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 32, '<think]': 1180} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 334, 'max_turns': 16}
+WARN F6b  gold answer string appears inside the question text: 7/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.2 s/record, max 23 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.311 vs 0.311, Rec 0.642 vs 0.642)
+
+INFO F0   chunks/musique-train-ext-c06of10-aa79cf/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.34 of 2568 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 1/350 ['2hop__851205_2630'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 26, '<think]': 1186} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 333, 'max_turns': 17}
+WARN F6b  gold answer string appears inside the question text: 4/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.3 s/record, max 22 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.260 vs 0.260, Rec 0.631 vs 0.631)
+
+INFO F0   chunks/musique-train-ext-c07of10-5b55ce/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.37 of 2625 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+PASS F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 0/350 [] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 67, '<think]': 1159} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 336, 'max_turns': 14}
+WARN F6b  gold answer string appears inside the question text: 7/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.6 s/record, max 21 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.291 vs 0.291, Rec 0.639 vs 0.639)
+
+INFO F0   chunks/musique-train-ext-c08of10-86de65/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.33 of 2592 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 2/350 ['2hop__430640_80728', '2hop__540190_854745'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 62, '<think]': 1154} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 337, 'max_turns': 13}
+WARN F6b  gold answer string appears inside the question text: 6/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.6 s/record, max 22 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.271 vs 0.271, Rec 0.595 vs 0.595)
+
+INFO F0   chunks/musique-train-ext-c09of10-6784bf/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.36 of 2613 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 2/350 ['2hop__342191_55584', '2hop__700114_543877'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 46, '<think]': 1176} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 341, 'max_turns': 9}
+WARN F6b  gold answer string appears inside the question text: 2/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.3 s/record, max 20 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.334 vs 0.334, Rec 0.644 vs 0.644)
+
+INFO F0   chunks/musique-train-ext-c10of10-9bd9ed/e5_subquery.jsonl: 350 records, musique/train, retriever e5, engine openai x8, commit 72a3c4d
+PASS F1   duplicate qids 0; qids outside musique/train: 0; inside chunk True
+PASS F2   one engine/workers/commit; released agent; greedy; k=3; <=4 turns; subquery; no adapter
+PASS F3   raw text starts with the templated Search-R1 prompt (question only): 350/350
+PASS F4   information blocks == corpus text of logged retrieved ids: mismatches 0, block-count mismatches 0, unknown ids 0, turns with > k docs 0
+PASS F5   retrieved docs that are among the question's own candidate paragraphs: 0.35 of 2574 (1.00 would mean retrieval was confined to the candidates = leakage; 0.00 would mean the corpus is wrong)
+PASS F7   well-formed </search> followed by anything but the inserted block (engine overran a stop string): 0; other <information> not directly after </search>: 0; generated reasoning containing <information>: 0
+WARN F7c  agent wrote a malformed close tag (e.g. '</search]') so no stop fired and it invented its own <information> text: 3/350 ['2hop__826683_2630', '2hop__450095_42277', '2hop__129919_66008'] (model behaviour, identical under Search-R1's own stop rule; excluded from F4/F7)
+PASS F7d  agent wrote <information> itself without issuing a <search> (e.g. straight after </think>): 0/350 [] (model behaviour: Search-R1's stop strings are only </search> variants, so the reference loop behaves identically; excluded from F4/F7)
+INFO F7b  think tags as written by the agent: {'<think>': 39, '<think]': 1175} (the released model emits '<think]' most of the time; parser accepts both)
+PASS F6   answer == last <answer> block: 350/350; no answer 0; stopped {'eos': 341, 'max_turns': 9}
+WARN F6b  gold answer string appears inside the question text: 5/350 (comparison/yes-no questions; informational)
+PASS F9   timing: median 8.4 s/record, max 26 s, 0 record(s) > 5x median
+PASS F8   metrics.json matches recomputation (n 350 vs 350, EM 0.257 vs 0.257, Rec 0.630 vs 0.630)
+
+SUMMARY: 298 pass, 48 warn, 0 fail over 28 file(s)

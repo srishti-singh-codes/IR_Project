@@ -6,6 +6,20 @@ settled items into the plan.
 
 ---
 
+## 31 Oct 2026 — E5 train-split rollouts done (the E1 pool)
+
+- All 28 train chunks (4 × 375 + 10 × 350 per dataset = 5,000 each) ran on the RTX 3070 laptop between 15:38 and
+  18:36 EDT under the WSL keep-alive (vLLM-CUDA bf16, 8 workers; 6.8 s/q HotpotQA, 9.1 s/q MuSiQue). Pulled with
+  `scripts/pull_laptop_results.sh`, audited (`results/bench/audit_v2_train_e5.txt`: 298 pass, 48 informational warn,
+  0 fail), aggregated (`results/aggregated/<ds>_train_e5_subquery.*`), zipped into `to_export/results/`, and backed
+  up to `~/Backups/IR_Project` (`scripts/backup_results.sh`, 1,076 files).
+- Train-split E5 numbers: HotpotQA EM 0.591 / Rec 0.835 / Full 0.706, MuSiQue EM 0.290 / Rec 0.630 / Full 0.401,
+  within the test-split 95 % intervals, so the pools are not a different population from Table 1a.
+- Table 2 label mix filled (docs/TABLES.md): lucky trajectories are 9.7 % (HotpotQA) and 7.9 % (MuSiQue) of all,
+  16.5 % / 27.1 % of correct ones, so the RQ1 "lucky ≥ 5 %" gate passes before any attention work. Next is E1's
+  attention pass (`scripts/experiments/e1_attention.sh` still addresses pre-chunk paths and must be pointed at
+  `results/aggregated/<ds>_train_e5_subquery.jsonl.gz`), then E2–E4.
+
 ## 30 Oct 2026 — v2 round running on two machines; audit on the v2 files
 
 - **Pipeline v2 finished 15:29** (data → prefix check → chunks → 4 indexes → pack → chunks 1, 2 + overlap of both
