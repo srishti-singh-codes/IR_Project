@@ -1,0 +1,61 @@
+%% ============================================================
+\section{Proposed Approach}
+\label{sec:approach}
+
+\subsection{Shared Retriever and Objective}
+All RQs adapt frozen E5-base-v2~\cite{wang2022e5} with a rank-16 residual query adapter; passage embeddings stay fixed. With $x_t=\mathrm{Format}(Q,q_t)$ and frozen embeddings $z_t,v_d$,
+\begin{equation}
+\hat z_t=\mathrm{norm}(z_t+UVz_t),\qquad s_\psi(x_t,d)=\hat z_t^{\top}v_d,
+\end{equation}
+where $U\in\mathbb{R}^{768\times16}$ starts at zero and $V\in\mathbb{R}^{16\times768}$ is small random. For a correct trajectory ($C=\mathbf{1}[\mathrm{EM}(A,A^*)=1]$), every distinct shown passage is a weak positive, $\mathcal{P}_t=\mathrm{Unique}(D_t)$, contrasted with explicit negatives $\mathcal{N}_t$ that exclude $\mathcal{P}_t$, gold IDs and duplicates. With
+\begin{equation}
+\sigma_t(d)=e^{s_\psi(x_t,d)/T},\qquad
+\ell_{tp}=-\log\frac{\sigma_t(p)}{\sigma_t(p)+\sum_{n\in\mathcal{N}_t}\sigma_t(n)},
+\end{equation}
+the step and training losses are
+\begin{equation}
+\ell_t=\sum_{p\in\mathcal{P}_t}y_t(p)\,\ell_{tp},\qquad
+\mathcal{L}=\frac{\sum_i w_i\,\bar\ell_i}{\sum_i w_i},
+\end{equation}
+where $\bar\ell_i$ averages $\ell_t$ over trajectory $i$'s steps. RQ1 keeps $y_t(p)=1/|\mathcal{P}_t|$ and varies $w_i$ and $\mathcal{N}_t$; RQ3 varies only $y_t$.
+
+\subsection{RQ1: Evidence Coverage as a Supervision Filter}
+With gold passages $G$ and $\mathcal{U}=\bigcup_t D_t$, coverage is $e=|\mathcal{U}\cap G|/|G|$; a correct trajectory is faithful if $e\ge\delta=1$, else lucky. Conditions differ only in $w_i$ or $\mathcal{N}_t$:
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item \textbf{C1:} $w_i=1$ for all correct trajectories.
+\item \textbf{C2:} $w_i=\mathbf{1}[e_i\ge\delta]$.
+\item \textbf{C3:} $w_i=1$ if faithful, $\alpha\in\{0.25,0.5,0.75\}$ if lucky ($\alpha{=}1$ gives C1, $\alpha{=}0$ gives C2).
+\item \textbf{C4:} C2 data, but negatives are swapped one-for-one for non-gold passages from lucky trajectories with frozen-E5 score $s_0(x_t,d)\le\max_{p\in\mathcal{P}_t}s_0(x_t,p)-\mu$; these are conservative, not verified, negatives.
+\item \textbf{G1:} positives $\mathcal{P}^{G1}_t=(D_t\cap G)\setminus M_t$ from any trajectory.
+\end{itemize}
+We report retained sizes and add a size-matched correctness-only control.
+
+\subsection{RQ2: Attention-Guided History Selection}
+The input becomes $x_t=\mathrm{Format}(Q,q_t,\phi_B(s_t^{-Q}))$, where $s_t^{-Q}$ is the history without $Q$ and $\phi_B$ selects up to $B{=}64$ retriever tokens of it. Following ADKE~\cite{zhao2026attention}, query token $k$ at position $u_k$ uses the row that predicted it, $\tilde A_{kj}=A_{u_k-1,j}$, averaged over layers or a development-selected head set~\cite{zhang2025qrhead}. Over eligible history positions $S_t$ (excluding $Q$, $q_t$, delimiters), position $k$ has mass $m_k=\sum_{j\in S_t}\bar A_{kj}$ and normalised entropy
+\begin{equation}
+H_k=-\sum_{j\in S_t}\frac{\bar A_{kj}}{m_k}\,\frac{\log(\bar A_{kj}/m_k)}{\log|S_t|}.
+\end{equation}
+We keep the top 60\% of positions by $H_k$ and their three most-attended source words. Each word maps to its source sentence, which takes its best word's score; sentences are added greedily within $B$ (skipping any that do not fit), in source order, a sentence-level adaptation of RECOMP~\cite{xu2024recomp}. Under one budget we compare
+\textbf{B0} $q_t$;
+\textbf{B1} $Q\oplus q_t$;
+\textbf{B2} B1$\,+\,r_t$ (primary baseline);
+\textbf{B3}/\textbf{B4} B1$\,+\,$recent/random history sentences;
+\textbf{B5} B1$\,+\,$attention keywords;
+\textbf{B6} B1$\,+\,$attention sentences (ours).
+Since ITER finds already-read documents to be strong negatives~\cite{chen2026iter}, an inference-time rule demotes them, $s_t(d)\leftarrow s_t(d)-\lambda\,\mathbf{1}[d\in M_t]$ ($\lambda$ on development data), applied to B2 and B6 as B2$+$D and B6$+$D.
+
+\subsection{RQ3: Post-Read Attention as Retriever Supervision}
+RQ3 keeps the C2 pool, inputs, negatives and adapter and changes only $y_t$. The pool keeps only steps with usable post-read attention; its uniform baseline is \emph{C2-matched}, so a smaller pool is not mistaken for an attention effect. For the first $W{=}128$ reasoning tokens $J_t$ after the observation, the attention mass on passage $d$ (token positions $\Omega_t(d)$) and the resulting score are
+\begin{align}
+a^{\mathrm{mass}}_t(d)&=\operatorname*{mean}_{k\in J_t,\,(\ell,h)\in\mathcal{E}_3}\;\sum_{j\in\Omega_t(d)}A^{(\ell,h)}_{u_k-1,j},\\
+\tilde a_t(d)&=a^{\mathrm{mass}}_t(d)\,/\,|\Omega_t(d)|^{\eta},\qquad \eta\in\{0,1\}.
+\end{align}
+The layer (all-head average at depth $\lfloor L/3\rfloor$, $\lfloor L/2\rfloor$ or $\lfloor 2L/3\rfloor$) and $\eta$ are chosen by development within-step ROC-AUC on steps with both gold and non-gold passages. With $\Delta_{\mathrm{dev}}$ the median within-step score spread, $T_a\in\{0.5,1,2\}\,\Delta_{\mathrm{dev}}$ is chosen by adapter development Recall@3, since a softmax leaves rank-only AUC unchanged:
+\begin{equation}
+p^{\mathrm{att}}_t(p)=\frac{e^{\tilde a_t(p)/T_a}}{\sum_{p'\in\mathcal{P}_t}e^{\tilde a_t(p')/T_a}},\qquad
+y_t(p)=\frac{1-\beta}{|\mathcal{P}_t|}+\beta\,p^{\mathrm{att}}_t(p).
+\end{equation}
+$\beta{=}0$ is C2-matched exactly, and $\beta{=}0.5$ is R3-A-mixed (main). Controls: R3-A-full ($\beta{=}1$); R3-B, reciprocal E5 rank $p^{\mathrm{rank}}_t\propto 1/r_t(p)$ replacing $p^{\mathrm{att}}$; and R3-C, a fixed within-turn permutation of R3-A-mixed weights, breaking passage correspondence.
+
+\subsection{Evaluation}
+Splits are by question; all choices ($\alpha$, $\mu$, $\lambda$, $T_a$, heads, layer) use development data only. RQ1 and RQ3 report annotated-evidence Recall@3/10 on fixed held-out states (RQ3: R3-A-mixed vs.\ C2-matched). RQ2 reports NewGoldRecall@3, the fraction of unread gold passages $G\setminus M_t$ retrieved, with B6 vs.\ B2 primary; since demotion can raise it by freeing slots, we report with and without it. Selected configurations are rerun with the frozen agent under a matched search budget (EM/F1, evidence coverage, retrieval calls, extraction overhead). We use paired question-level bootstrap intervals and three seeds.
