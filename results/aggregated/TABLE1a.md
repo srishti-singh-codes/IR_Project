@@ -1,36 +1,25 @@
 # Aggregated chunk results
 
-| dataset | split | run | n / expected | EM | F1 | Rec. | Uns.↓ | turns | lucky/correct | machines |
-|---|---|---|---|---|---|---|---|---|---|---|
-| hotpotqa | test | agentic-r_subquery | 375 / 2000 | 0.464 | 0.587 | 0.839 | 0.000 | 1.88 | 0.172 | 1 |
-| hotpotqa | test | bm25_subquery | 500 / 2000 | 0.438 | 0.553 | 0.739 | 0.006 | 2.12 | 0.237 | 2 |
-| hotpotqa | test | critic-embed_subquery | 375 / 2000 | 0.493 | 0.618 | 0.833 | 0.000 | 1.95 | 0.168 | 1 |
-| hotpotqa | test | e5_subquery | 495 / 2000 | 0.481 | 0.599 | 0.852 | 0.002 | 2.01 | 0.109 | 2 |
-| musique | test | agentic-r_subquery | 375 / 2000 | 0.187 | 0.266 | 0.525 | 0.003 | 2.48 | 0.414 | 1 |
-| musique | test | bm25_subquery | 375 / 2000 | 0.181 | 0.245 | 0.466 | 0.005 | 2.75 | 0.441 | 1 |
-| musique | test | critic-embed_subquery | 375 / 2000 | 0.208 | 0.284 | 0.540 | 0.000 | 2.48 | 0.410 | 1 |
-| musique | test | e5_subquery | 375 / 2000 | 0.189 | 0.270 | 0.539 | 0.003 | 2.59 | 0.366 | 1 |
+| dataset | split | run | n / expected | EM ±95% | F1 | Rec. ±95% | Full | Uns.↓ | turns | lucky/correct | s/q per machine | machines |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| hotpotqa | test | agentic-r_subquery | 2000 / 2000 | 0.455 ± 0.022 | 0.583 | 0.847 ± 0.012 | 0.725 | 0.002 | 1.94 | 0.137 | Srishtis-MacBook-Pro 41.1, tanush-laptop-rtx3070-wsl2 7.8 | 2 |
+| hotpotqa | test | bm25_subquery | 2000 / 2000 | 0.436 ± 0.022 | 0.550 | 0.749 ± 0.014 | 0.574 | 0.005 | 2.13 | 0.252 | Srishtis-MacBook-Pro 44.7, tanush-laptop-rtx3070-wsl2 8.7 | 2 |
+| hotpotqa | test | critic-embed_subquery | 2000 / 2000 | 0.458 ± 0.022 | 0.579 | 0.822 ± 0.013 | 0.692 | 0.003 | 1.99 | 0.155 | Srishtis-MacBook-Pro 66.4, tanush-laptop-rtx3070-wsl2 10.2 | 2 |
+| hotpotqa | test | e5_subquery | 2000 / 2000 | 0.466 ± 0.022 | 0.586 | 0.842 ± 0.012 | 0.718 | 0.002 | 2.00 | 0.134 | Srishtis-MacBook-Pro 42.3, tanush-laptop-rtx3070-wsl2 8.1 | 2 |
+| musique | test | agentic-r_subquery | 2000 / 2000 | 0.196 ± 0.017 | 0.272 | 0.519 ± 0.015 | 0.242 | 0.005 | 2.53 | 0.407 | Srishtis-MacBook-Pro 58.0, tanush-laptop-rtx3070-wsl2 11.0 | 2 |
+| musique | test | bm25_subquery | 2000 / 2000 | 0.176 ± 0.017 | 0.246 | 0.456 ± 0.015 | 0.194 | 0.004 | 2.76 | 0.439 | Srishtis-MacBook-Pro 66.7, tanush-laptop-rtx3070-wsl2 11.7 | 2 |
+| musique | test | critic-embed_subquery | 2000 / 2000 | 0.205 ± 0.018 | 0.290 | 0.525 ± 0.015 | 0.253 | 0.003 | 2.54 | 0.441 | Srishtis-MacBook-Pro 59.3, tanush-laptop-rtx3070-wsl2 13.6 | 2 |
+| musique | test | e5_subquery | 2000 / 2000 | 0.193 ± 0.017 | 0.271 | 0.527 ± 0.015 | 0.249 | 0.005 | 2.62 | 0.392 | Srishtis-MacBook-Pro 59.8, tanush-laptop-rtx3070-wsl2 11.1 | 2 |
 
 ## Overlap slices (cross-machine agreement)
 
-| dataset | run | machines | questions run by ≥2 machines | EM agreement | Rec agreement | mean |EM Δ| |
-|---|---|---|---|---|---|---|
-| hotpotqa | agentic-r_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.880 | 0.960 | 0.120 |
-| hotpotqa | bm25_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.820 | 0.820 | 0.180 |
-| hotpotqa | critic-embed_subquery | Srishtis-MacBook-Pro.local | 0 | – | – | – |
-| hotpotqa | e5_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.820 | 0.880 | 0.180 |
-| musique | agentic-r_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.840 | 0.680 | 0.160 |
-| musique | bm25_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.880 | 0.820 | 0.120 |
-| musique | critic-embed_subquery | Srishtis-MacBook-Pro.local | 0 | – | – | – |
-| musique | e5_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.740 | 0.760 | 0.260 |
-
-## Problems
-
-- hotpotqa/test/agentic-r_subquery: 1625 questions missing: hotpotqa-test-c4of4-cb624f: 125, hotpotqa-test-ext-c01of12-261132: 125, hotpotqa-test-ext-c02of12-32a9fd: 125, hotpotqa-test-ext-c03of12-828863: 125, hotpotqa-test-ext-c04of12-5bb475: 125, hotpotqa-test-ext-c05of12-b629b6: 125, hotpotqa-test-ext-c06of12-1e73db: 125, hotpotqa-test-ext-c07of12-ac0e83: 125, hotpotqa-test-ext-c08of12-e5c918: 125, hotpotqa-test-ext-c09of12-c0d240: 125, hotpotqa-test-ext-c10of12-158bf3: 125, hotpotqa-test-ext-c11of12-316129: 125, hotpotqa-test-ext-c12of12-d30262: 125
-- hotpotqa/test/bm25_subquery: 1500 questions missing: hotpotqa-test-c4of4-cb624f: 125, hotpotqa-test-ext-c01of12-261132: 125, hotpotqa-test-ext-c02of12-32a9fd: 125, hotpotqa-test-ext-c03of12-828863: 125, hotpotqa-test-ext-c04of12-5bb475: 125, hotpotqa-test-ext-c05of12-b629b6: 125, hotpotqa-test-ext-c06of12-1e73db: 125, hotpotqa-test-ext-c07of12-ac0e83: 125, hotpotqa-test-ext-c08of12-e5c918: 125, hotpotqa-test-ext-c09of12-c0d240: 125, hotpotqa-test-ext-c10of12-158bf3: 125, hotpotqa-test-ext-c11of12-316129: 125
-- hotpotqa/test/critic-embed_subquery: 1625 questions missing: hotpotqa-test-c4of4-cb624f: 125, hotpotqa-test-ext-c01of12-261132: 125, hotpotqa-test-ext-c02of12-32a9fd: 125, hotpotqa-test-ext-c03of12-828863: 125, hotpotqa-test-ext-c04of12-5bb475: 125, hotpotqa-test-ext-c05of12-b629b6: 125, hotpotqa-test-ext-c06of12-1e73db: 125, hotpotqa-test-ext-c07of12-ac0e83: 125, hotpotqa-test-ext-c08of12-e5c918: 125, hotpotqa-test-ext-c09of12-c0d240: 125, hotpotqa-test-ext-c10of12-158bf3: 125, hotpotqa-test-ext-c11of12-316129: 125, hotpotqa-test-ext-c12of12-d30262: 125
-- hotpotqa/test/e5_subquery: 1505 questions missing: hotpotqa-test-c4of4-cb624f: 125, hotpotqa-test-ext-c01of12-261132: 125, hotpotqa-test-ext-c02of12-32a9fd: 125, hotpotqa-test-ext-c03of12-828863: 125, hotpotqa-test-ext-c04of12-5bb475: 125, hotpotqa-test-ext-c05of12-b629b6: 125, hotpotqa-test-ext-c06of12-1e73db: 125, hotpotqa-test-ext-c07of12-ac0e83: 125, hotpotqa-test-ext-c08of12-e5c918: 125, hotpotqa-test-ext-c09of12-c0d240: 125, hotpotqa-test-ext-c10of12-158bf3: 125, hotpotqa-test-ext-c11of12-316129: 125, hotpotqa-test-ext-c12of12-d30262: 5
-- musique/test/agentic-r_subquery: 1625 questions missing: musique-test-c4of4-28dd86: 125, musique-test-ext-c01of12-feea64: 125, musique-test-ext-c02of12-da7c00: 125, musique-test-ext-c03of12-e12cee: 125, musique-test-ext-c04of12-626209: 125, musique-test-ext-c05of12-3cc52b: 125, musique-test-ext-c06of12-e570cc: 125, musique-test-ext-c07of12-bd886b: 125, musique-test-ext-c08of12-572305: 125, musique-test-ext-c09of12-e5096a: 125, musique-test-ext-c10of12-ef63ad: 125, musique-test-ext-c11of12-b7a1ca: 125, musique-test-ext-c12of12-a78d3f: 125
-- musique/test/bm25_subquery: 1625 questions missing: musique-test-c4of4-28dd86: 125, musique-test-ext-c01of12-feea64: 125, musique-test-ext-c02of12-da7c00: 125, musique-test-ext-c03of12-e12cee: 125, musique-test-ext-c04of12-626209: 125, musique-test-ext-c05of12-3cc52b: 125, musique-test-ext-c06of12-e570cc: 125, musique-test-ext-c07of12-bd886b: 125, musique-test-ext-c08of12-572305: 125, musique-test-ext-c09of12-e5096a: 125, musique-test-ext-c10of12-ef63ad: 125, musique-test-ext-c11of12-b7a1ca: 125, musique-test-ext-c12of12-a78d3f: 125
-- musique/test/critic-embed_subquery: 1625 questions missing: musique-test-c4of4-28dd86: 125, musique-test-ext-c01of12-feea64: 125, musique-test-ext-c02of12-da7c00: 125, musique-test-ext-c03of12-e12cee: 125, musique-test-ext-c04of12-626209: 125, musique-test-ext-c05of12-3cc52b: 125, musique-test-ext-c06of12-e570cc: 125, musique-test-ext-c07of12-bd886b: 125, musique-test-ext-c08of12-572305: 125, musique-test-ext-c09of12-e5096a: 125, musique-test-ext-c10of12-ef63ad: 125, musique-test-ext-c11of12-b7a1ca: 125, musique-test-ext-c12of12-a78d3f: 125
-- musique/test/e5_subquery: 1625 questions missing: musique-test-c4of4-28dd86: 125, musique-test-ext-c01of12-feea64: 125, musique-test-ext-c02of12-da7c00: 125, musique-test-ext-c03of12-e12cee: 125, musique-test-ext-c04of12-626209: 125, musique-test-ext-c05of12-3cc52b: 125, musique-test-ext-c06of12-e570cc: 125, musique-test-ext-c07of12-bd886b: 125, musique-test-ext-c08of12-572305: 125, musique-test-ext-c09of12-e5096a: 125, musique-test-ext-c10of12-ef63ad: 125, musique-test-ext-c11of12-b7a1ca: 125, musique-test-ext-c12of12-a78d3f: 125
+| dataset | run | machines | questions run by ≥2 machines | EM per machine | Rec. per machine | EM agreement | Rec agreement | mean |EM Δ| |
+|---|---|---|---|---|---|---|---|---|
+| hotpotqa | agentic-r_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.46 / 0.46 | 0.830 / 0.850 | 0.880 | 0.960 | 0.120 |
+| hotpotqa | bm25_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.46 / 0.44 | 0.790 / 0.770 | 0.820 | 0.820 | 0.180 |
+| hotpotqa | critic-embed_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.46 / 0.52 | 0.790 / 0.850 | 0.900 | 0.860 | 0.100 |
+| hotpotqa | e5_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.48 / 0.46 | 0.840 / 0.840 | 0.820 | 0.880 | 0.180 |
+| musique | agentic-r_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.30 / 0.26 | 0.622 / 0.645 | 0.840 | 0.680 | 0.160 |
+| musique | bm25_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.30 / 0.22 | 0.553 / 0.552 | 0.880 | 0.820 | 0.120 |
+| musique | critic-embed_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.22 / 0.24 | 0.610 / 0.575 | 0.900 | 0.780 | 0.100 |
+| musique | e5_subquery | Srishtis-MacBook-Pro.local, tanush-laptop-rtx3070-wsl2 | 50 | 0.24 / 0.30 | 0.660 / 0.625 | 0.740 | 0.760 | 0.260 |

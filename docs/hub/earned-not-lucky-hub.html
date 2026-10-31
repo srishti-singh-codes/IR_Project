@@ -193,23 +193,23 @@ form.compose textarea{width:100%;min-height:110px;resize:vertical}
   function renderOverview(tab){
     page.innerHTML = head(tab, "Evidence-, history-, and attention-aware retrieval for frozen search agents. One place for the team: the on-ramp, guides, the codebase map, papers, the plan, results, and a shared board for notes and updates.") + `
       <div class="status">
-        <div class="stat"><b>13</b><span>upstream repos pinned as submodules</span></div>
-        <div class="stat"><b>44,666</b><span>passages in the union corpus</span></div>
-        <div class="stat"><b>2 × 2,000</b><span>questions (HotpotQA, MuSiQue)</span></div>
-        <div class="stat"><b>0.78</b><span>E5 gold recall@3, HotpotQA (raw question)</span></div>
+        <div class="stat"><b>122,003</b><span>passages in the v2 union corpus</span></div>
+        <div class="stat"><b>2 × 2,000</b><span>test questions (HotpotQA, MuSiQue); 2 × 5,000 train</span></div>
+        <div class="stat"><b>16,000</b><span>test trajectories in Table 1a (4 retrievers, 2 machines)</span></div>
+        <div class="stat"><b>0</b><span>audit failures over every trajectory file used</span></div>
       </div>
       <div class="cards">
         <div class="card"><h3>New here?</h3><p>Five days from “basic IR and neural nets” to running an experiment: concepts, papers in order, the code, a task.</p><div><button class="btn" data-go="start">Start here</button></div></div>
         <div class="card"><h3>Tutorial (PDF)</h3><p>18 pages: the maths from scratch, the proposal, the 14 papers, freezing vs fine-tuning, and Part V, the method we will run.</p><div><a class="btn ghost" href="tutorial.pdf" target="_blank">Open tutorial.pdf</a></div></div>
-        <div class="card"><h3>Milestone 1 report</h3><p>ACM sigconf draft with measured baselines. Due 30 Oct, 11:59 PM ET.</p><div><a class="btn ghost" href="milestone1.pdf" target="_blank">Open milestone1.pdf</a></div></div>
+        <div class="card"><h3>Milestone 1 report</h3><p>ACM sigconf, revised 30 Oct with the filled baseline table (Table 1a), the audit and the two-machine protocol.</p><div><a class="btn ghost" href="milestone1.pdf" target="_blank">Open milestone1.pdf</a></div></div>
         <div class="card"><h3>Repository</h3><p>Private GitHub repo with the code, data builders, experiment scripts and submodules.</p><div><a class="btn ghost" href="${REPO}" target="_blank">Open on GitHub</a></div></div>
       </div>
       <div class="md">
-      <h2>Where things stand</h2>
+      <h2>Where things stand (30 Oct)</h2>
       <ul>
-        <li><b>Done:</b> datasets in the Graph-R1 setting, BM25 and E5 indexes, the frozen Search-R1 agent loop on Mac and CUDA, retrieval-only rows, agent pilots, the E1/E2/E3 modules, scripts for E1–E4 and RQ4, the report draft, the tutorial, the on-ramp, deep-dive notes on ADKE / EKA / PathRouter.</li>
-        <li><b>Queued:</b> Agentic-R and Critic-Embed indexes, the 100-question pilot for all four retrievers (<code>LIMIT=100 bash scripts/run_baselines.sh</code>), E1 on the training questions.</li>
-        <li><b>Decisions on record:</b> agent stays frozen; adapter grid first, then full E5 fine-tuning for four cells (tutorial Part IV). Nine corrections to the proposal are listed in tutorial Part V and in the deep-dives page.</li>
+        <li><b>Done:</b> v2 datasets (2,000 test / 5,000 train per dataset) and the 122,003-passage corpus with four verified indexes; the frozen Search-R1 agent behind one engine layer (Transformers, MLX, vLLM); a chunked two-machine run protocol with provenance and an audit; <b>Table 1a filled for all four frozen retrievers on the test split</b> (see <a href="#tables">Table templates</a>: dense retrievers earn 8–10 recall points over BM25 at a 2–3 point EM gap; 38–44 % of correct MuSiQue answers are “lucky”); the Milestone 1 report revised with those numbers.</li>
+        <li><b>Next:</b> train-split rollouts with E5 (10,000 questions) for E1/E2; Table 0 re-measured on the v2 corpus; the attention pass and the adapter grid (E1 go/no-go by 6 Nov).</li>
+        <li><b>Decisions on record:</b> agent stays frozen; one engine and one batching setting per table; chunks split by question, never by retriever; v1 (500-question, 44,666-passage) results are archived and never mixed with v2. Details in <a href="#ideas">Ideas &amp; decisions</a>.</li>
       </ul>
       <h2>How the pages are kept current</h2>
       <p>Every page under “Understand” and “Do” is the Markdown file of the same name in the repository, rendered here. Edit the file in git and ask for the hub to be refreshed; post running commentary on the <a href="#notes">Notes &amp; updates</a> board instead.</p>
@@ -221,7 +221,7 @@ form.compose textarea{width:100%;min-height:110px;resize:vertical}
     page.innerHTML = head(tab, "The PDFs. Each opens in a new tab; the LaTeX sources live in the repository.") + `
       <div class="cards">
         <div class="card"><h3>Reader's guide (tutorial)</h3><p>18 pages. Part I maths from scratch, Part II the proposal, Part III the papers, Part IV freezing and compute ladders, Part V the combined method and corrections to the proposal.</p><span class="meta">docs/tutorial/main.tex</span><div><a class="btn" href="tutorial.pdf" target="_blank">Open</a></div></div>
-        <div class="card"><h3>Milestone 1 report</h3><p>ACM sigconf, 3 pages, with the measured baseline rows and the experiment plan.</p><span class="meta">report/milestone1/main.tex</span><div><a class="btn" href="milestone1.pdf" target="_blank">Open</a></div></div>
+        <div class="card"><h3>Milestone 1 report</h3><p>ACM sigconf, 3 pages: the filled Table 1a (16,000 trajectories, two machines, 0 audit failures), the protocol and the experiment plan.</p><span class="meta">report/milestone1/main.tex</span><div><a class="btn" href="milestone1.pdf" target="_blank">Open</a></div></div>
         <div class="card"><h3>Project proposal</h3><p>The original two-page proposal: problem, RQ1–RQ4, Table 1, Table 2, compute.</p><span class="meta">research/papers/IR_Project_Proposal.pdf</span><div><a class="btn" href="proposal.pdf" target="_blank">Open</a></div></div>
         <div class="card"><h3>Milestone requirements</h3><p>What the course asks for in Milestone 1 (due 30 Oct).</p><span class="meta">research/papers/Milestone1_requirements.pdf</span><div><a class="btn" href="milestone1_requirements.pdf" target="_blank">Open</a></div></div>
         <div class="card"><h3>The papers themselves</h3><p>Ten PDFs in the literature-survey folder of the repository (AgentIR, Agentic-R, LRAT, SIRA, text ranking, ADKE, Critic-R, ITER, EKA, PathRouter).</p><span class="meta">research/papers/litreture survey/</span><div><a class="btn ghost" href="${REPO}/tree/main/research/papers/litreture%20survey" target="_blank">Open folder on GitHub</a></div></div>

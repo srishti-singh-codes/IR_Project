@@ -38,7 +38,32 @@ def summarize_rows(recs, delta):
            "Uns": mean("unsupported"), "turns": mean("n_search"), "has_answer": mean("has_answer")}
     n_correct = sum(r["em"] for r in rows)
     out["lucky_share_of_correct"] = (sum(r["label"] == "lucky" for r in rows) / n_correct) if n_correct else 0.0
+    out["Full"] = mean_of([float(r["recall_traj"] >= 1.0) for r in rows])
+    # 95 % half-widths (normal approximation; EM and Full are binomial, Rec uses the sample SD), per cell.
+    out["EM_ci95"] = half_width([r["em"] for r in rows])
+    out["Full_ci95"] = half_width([float(r["recall_traj"] >= 1.0) for r in rows])
+    out["Rec_ci95"] = half_width([r["recall_traj"] for r in rows])
+    # wall-clock seconds per trajectory, per machine (engine and batching are fixed per table; machines differ)
+    secs = defaultdict(list)
+    for r in recs:
+        if isinstance(r.get("secs"), (int, float)):
+            secs[r.get("machine", "?")].append(float(r["secs"]))
+    out["secs_per_trajectory"] = {m: round(sum(v) / len(v), 1) for m, v in sorted(secs.items()) if v}
     return out
+
+
+def mean_of(xs):
+    return sum(xs) / len(xs) if xs else 0.0
+
+
+def half_width(xs):
+    """1.96 × standard error of the mean (sample SD; equals the binomial formula for 0/1 data)."""
+    n = len(xs)
+    if n < 2:
+        return 0.0
+    m = sum(xs) / n
+    var = sum((x - m) ** 2 for x in xs) / (n - 1)
+    return 1.96 * (var / n) ** 0.5
 
 
 def main():
@@ -73,8 +98,8 @@ def main():
                 overlaps[(c["dataset"], c["split"], f.stem)].append((chunk, rec))
 
     lines = ["# Aggregated chunk results", "",
-             "| dataset | split | run | n / expected | EM | F1 | Rec. | Uns.↓ | turns | lucky/correct | machines |",
-             "|---|---|---|---|---|---|---|---|---|---|---|"]
+             "| dataset | split | run | n / expected | EM ±95% | F1 | Rec. ±95% | Full | Uns.↓ | turns | lucky/correct | s/q per machine | machines |",
+             "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     problems = []
     for (ds, split, run), items in sorted(runs.items()):
         expected = [e["id"] for e in read_jsonl(DATA / ds / f"{split}.jsonl")]
@@ -105,17 +130,18 @@ def main():
             for r in recs:
                 g.write(json.dumps(r, ensure_ascii=False) + "\n")
         write_json(f"{stem}.metrics.json", m)
-        lines.append(f"| {ds} | {split} | {run} | {m['n']} / {len(expected)} | {m['EM']:.3f} | {m['F1']:.3f} | "
-                     f"{m['Rec']:.3f} | {m['Uns']:.3f} | {m['turns']:.2f} | {m['lucky_share_of_correct']:.3f} | "
-                     f"{len(machines)} |")
+        spq = ", ".join(f"{k.split('.')[0]} {v:.1f}" for k, v in m["secs_per_trajectory"].items()) or "–"
+        lines.append(f"| {ds} | {split} | {run} | {m['n']} / {len(expected)} | {m['EM']:.3f} ± {m['EM_ci95']:.3f} | "
+                     f"{m['F1']:.3f} | {m['Rec']:.3f} ± {m['Rec_ci95']:.3f} | {m['Full']:.3f} | {m['Uns']:.3f} | "
+                     f"{m['turns']:.2f} | {m['lucky_share_of_correct']:.3f} | {spq} | {len(machines)} |")
         if missing:
             problems.append(f"{ds}/{split}/{run}: {len(missing)} questions missing: " +
                             ", ".join(f"{c}: {k}" for c, k in sorted(miss_by_chunk.items())))
 
     if overlaps:
         lines += ["", "## Overlap slices (cross-machine agreement)", "",
-                  "| dataset | run | machines | questions run by ≥2 machines | EM agreement | Rec agreement | mean |EM Δ| |",
-                  "|---|---|---|---|---|---|---|"]
+                  "| dataset | run | machines | questions run by ≥2 machines | EM per machine | Rec. per machine | EM agreement | Rec agreement | mean |EM Δ| |",
+                  "|---|---|---|---|---|---|---|---|---|"]
         for (ds, split, run), items in sorted(overlaps.items()):
             per_q = defaultdict(dict)
             for chunk, rec in items:
@@ -123,12 +149,16 @@ def main():
             multi = {q: v for q, v in per_q.items() if len(v) >= 2}
             machines = sorted({m for v in per_q.values() for m in v})
             if not multi:
-                lines.append(f"| {ds} | {run} | {', '.join(machines)} | 0 | – | – | – |")
+                lines.append(f"| {ds} | {run} | {', '.join(machines)} | 0 | – | – | – | – | – |")
                 continue
             em_agree = sum(len({r['em'] for r in v.values()}) == 1 for v in multi.values()) / len(multi)
             rec_agree = sum(len({round(r['recall_traj'], 6) for r in v.values()}) == 1 for v in multi.values()) / len(multi)
             em_delta = sum(max(r['em'] for r in v.values()) - min(r['em'] for r in v.values()) for v in multi.values()) / len(multi)
-            lines.append(f"| {ds} | {run} | {', '.join(machines)} | {len(multi)} | {em_agree:.3f} | {rec_agree:.3f} | {em_delta:.3f} |")
+            # per-machine means over the questions every machine ran (same questions → the paired comparison)
+            em_pm = " / ".join(f"{mean_of([v[mc]['em'] for v in multi.values() if mc in v]):.2f}" for mc in machines)
+            rec_pm = " / ".join(f"{mean_of([v[mc]['recall_traj'] for v in multi.values() if mc in v]):.3f}" for mc in machines)
+            lines.append(f"| {ds} | {run} | {', '.join(machines)} | {len(multi)} | {em_pm} | {rec_pm} | "
+                         f"{em_agree:.3f} | {rec_agree:.3f} | {em_delta:.3f} |")
 
     if problems:
         lines += ["", "## Problems", ""] + [f"- {p}" for p in problems]

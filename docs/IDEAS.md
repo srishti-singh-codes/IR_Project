@@ -38,9 +38,29 @@ settled items into the plan.
 - `aggregate_chunks.py`: the "machines" column now counts distinct machines (it was counting machine/engine/commit
   combinations, so the Mac alone showed as 2–3); the combinations are kept in each metrics.json as `configs`.
 
+- **21:13: Table 1a test split complete (16,000 / 16,000 trajectories).** The laptop's follow-on tmux session never fired
+  after its 17:44 "queue done", so it sat idle until 20:04, when the remaining eight items (Critic-Embed on both overlap
+  slices, musique ext-c01, ext-c02/c03 of both datasets, musique ext-c04) were restarted from `QUEUE_win_rest.txt`;
+  musique ext-c01 went back to the laptop because the Mac's runner had never started it (CHUNKS.md). Mac finished
+  hotpotqa ext-c01 at 20:37. Final split: Mac 8 chunks (c1–c4 of both datasets), laptop 24 (ext c01–c12 of both), both
+  machines on both overlap slices. Pull → audit → aggregate: **1,517 pass, 173 warn, 0 fail over 140 files**; every cell
+  2,000 / 2,000. Numbers in docs/TABLES.md (Table 1a filled, agreement block) and in the Milestone 1 report.
+- **Findings at n = 2,000 (95 % half-width ±2.2 EM / ±1.2–1.5 recall points):** dense retrievers earn 7–10 (HotpotQA) and
+  6–7 (MuSiQue) more gold-recall points than BM25 at a 2–3 point EM gap; 25 % of BM25's correct HotpotQA answers and
+  39–44 % of every retriever's correct MuSiQue answers are lucky (Rec < 1) while correct-with-no-gold stays < 1 %; the
+  released Agentic-R_e5 and Critic-Embed are within two recall points and about one EM point of plain E5 under this agent.
+  Cross-machine agreement (overlap slices, 8 cells): EM 74–90 %, recall 68–96 % per question; per-machine means within
+  0–8 EM / ≤ 6 recall points, both directions.
+- **Numbers never typed by hand.** `aggregate_chunks.py` now also emits Full (Rec = 1), 95 % half-widths (EM, Full, Rec),
+  s/q per machine and per-machine means in the agreement table; `scripts/table1a_tex.py` writes the report's Table 1
+  (`report/milestone1/table1a.tex`), the agreement rows and a macro file (`numbers.tex`: `\ERemhpe`, `\ERluckymqce`, …)
+  from the metrics JSON, and prints the docs/TABLES.md rows. Re-run both after any aggregate; `tectonic main.tex` then
+  rebuilds the PDF. Measured cost: ~11 min per 125-question chunk and retriever on the Mac (42 s wall-clock per trajectory
+  at 8 in flight) vs ~2 min on the RTX 3070 (8 s); the whole test table ≈ 30 Mac-hours or 6 GPU-hours.
+
 ### Still open
 
-- Train-split rollouts (E5 only; 5,000 × 2 questions) for E1/E2 once the test chunks are through.
+- Train-split rollouts (E5 only; 5,000 × 2 questions) for E1/E2 now that the test chunks are through.
 - Table 0 retrieval-only rows re-measured on the v2 corpus.
 - Teammates with GPUs: claim chunks in `downloadable_files/chunks/CHUNKS.md` (take from the end of the laptop's queue).
 

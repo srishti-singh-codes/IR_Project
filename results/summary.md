@@ -1,3 +1,7 @@
+> **Table 1a (v2 corpus, 2,000 test questions per dataset, four frozen retrievers, two machines) is filled in
+> [docs/TABLES.md](../docs/TABLES.md) from `results/aggregated/TABLE1a.md` (30 Oct 2026).** The rows below are the
+> early smoke runs and the v1 retrieval-only sanity rows kept for reference.
+
 ## Agent rollouts (Table 1a layout)
 
 | run | n | EM | F1 | Rec. | Uns.↓ | turns | lucky/correct |

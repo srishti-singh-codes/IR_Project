@@ -1,45 +1,55 @@
 {
-  "n": 375,
-  "EM": 0.18133333333333335,
-  "F1": 0.2451838206881685,
-  "Rec": 0.46555555555555533,
-  "Rec_turn": 0.2620200064536951,
-  "Uns": 0.005333333333333333,
-  "turns": 2.7546666666666666,
+  "n": 2000,
+  "EM": 0.1765,
+  "F1": 0.2463291033869038,
+  "Rec": 0.4555416666666671,
+  "Rec_turn": 0.256965850710183,
+  "Uns": 0.0035,
+  "turns": 2.7575,
   "has_answer": 1.0,
-  "lucky_share_of_correct": 0.4411764705882353,
+  "lucky_share_of_correct": 0.43909348441926344,
+  "Full": 0.1935,
+  "EM_ci95": 0.016712977592577557,
+  "Full_ci95": 0.01731778505004396,
+  "Rec_ci95": 0.01510742083152182,
+  "secs_per_trajectory": {
+    "Srishtis-MacBook-Pro.local": 66.7,
+    "tanush-laptop-rtx3070-wsl2": 11.7
+  },
   "dataset": "musique",
   "split": "test",
   "run": "bm25_subquery",
   "expected": 2000,
-  "missing": 1625,
-  "missing_by_chunk": {
-    "musique-test-c4of4-28dd86": 125,
-    "musique-test-ext-c04of12-626209": 125,
-    "musique-test-ext-c02of12-da7c00": 125,
-    "musique-test-ext-c01of12-feea64": 125,
-    "musique-test-ext-c11of12-b7a1ca": 125,
-    "musique-test-ext-c10of12-ef63ad": 125,
-    "musique-test-ext-c05of12-3cc52b": 125,
-    "musique-test-ext-c09of12-e5096a": 125,
-    "musique-test-ext-c07of12-bd886b": 125,
-    "musique-test-ext-c06of12-e570cc": 125,
-    "musique-test-ext-c12of12-a78d3f": 125,
-    "musique-test-ext-c08of12-572305": 125,
-    "musique-test-ext-c03of12-e12cee": 125
-  },
+  "missing": 0,
+  "missing_by_chunk": {},
   "chunks_present": [
     "musique-test-c1of4-d9724c",
     "musique-test-c2of4-b7733f",
-    "musique-test-c3of4-78c2fa"
+    "musique-test-c3of4-78c2fa",
+    "musique-test-c4of4-28dd86",
+    "musique-test-ext-c01of12-feea64",
+    "musique-test-ext-c02of12-da7c00",
+    "musique-test-ext-c03of12-e12cee",
+    "musique-test-ext-c04of12-626209",
+    "musique-test-ext-c05of12-3cc52b",
+    "musique-test-ext-c06of12-e570cc",
+    "musique-test-ext-c07of12-bd886b",
+    "musique-test-ext-c08of12-572305",
+    "musique-test-ext-c09of12-e5096a",
+    "musique-test-ext-c10of12-ef63ad",
+    "musique-test-ext-c11of12-b7a1ca",
+    "musique-test-ext-c12of12-a78d3f"
   ],
   "machines": [
-    "Srishtis-MacBook-Pro.local"
+    "Srishtis-MacBook-Pro.local",
+    "tanush-laptop-rtx3070-wsl2"
   ],
   "configs": [
+    "Srishtis-MacBook-Pro.local/openai@30427d5",
     "Srishtis-MacBook-Pro.local/openai@9458626",
     "Srishtis-MacBook-Pro.local/openai@999a2b4",
-    "Srishtis-MacBook-Pro.local/openai@ad0f33c"
+    "Srishtis-MacBook-Pro.local/openai@ad0f33c",
+    "tanush-laptop-rtx3070-wsl2/openai@999a2b4"
   ],
   "delta": 1.0
 }

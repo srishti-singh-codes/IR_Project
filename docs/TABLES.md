@@ -39,59 +39,59 @@ Column definitions used throughout:
 
 ## Table 1a. Frozen retrievers under the frozen agent (live rollouts)
 
-*Engine: ___ ; batching: ___ ; n = 500 per dataset; 3 seeds where sampling is used (greedy ⇒ 1 run + engine-variance note).*
+*Engine: vLLM OpenAI-compatible server, bf16, greedy — vllm-metal on the Mac, vLLM-CUDA on the RTX 3070 laptop (WSL2);
+batching: `--max-num-seqs 8`, `--workers 8`, `--max-model-len 8192`; n = 2,000 test questions per dataset on the v2
+corpus (122,003 passages, `union-n122003-724357a3`); machine mix: Mac 8 chunks (c1–c4 of both datasets) + laptop 24
+chunks (ext c01–c12 of both), overlap slices run by both; greedy ⇒ 1 run + the engine-variance block below.
+"±" = 95 % half-width (normal approximation, per cell). Rows filled 30 Oct 2026 (21:20 EDT, 16,000 / 16,000 trajectories) from `results/aggregated/TABLE1a.md`
+(`scripts/aggregate_chunks.py`); audit `results/bench/audit_v2_all.txt`, 0 fail. The two n columns give the questions
+in each cell; "s/q" is wall-clock seconds per trajectory with 8 in flight, Mac / laptop (HotpotQA cell).*
 
-| retriever | input | HotpotQA EM | F1 | Rec. | Full | Uns.↓ | Turns | MuSiQue EM | F1 | Rec. | Full | Uns.↓ | Turns | s/q |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BM25 | qₜ | ? ± ? | ? | ? ± ? | ? | ? | ? | ? ± ? | ? | ? ± ? | ? | ? | ? | ? |
-| E5-base-v2 | qₜ | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
-| Agentic-R_e5 (released) | Q [SEP] qₜ | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
-| Critic-Embed (released) | instruct + qₜ | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
-| E5 + reranker (optional row) | qₜ, top-20 → 3 | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
-| **Ours: E5 + best adapter (1b) + best input (1c)** | | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
-| EKA ablation: D₀ + best of ours (1 + 4 calls) | | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? |
+| retriever | input | HotpotQA n | EM ± | F1 | Rec. ± | Full | Uns.↓ | lucky/correct | Turns | MuSiQue n | EM ± | F1 | Rec. ± | Full | Uns.↓ | lucky/correct | Turns | s/q Mac / laptop |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| BM25 | qₜ | 2,000 | 0.436 ± 0.022 | 0.550 | 0.749 ± 0.014 | 0.574 | 0.005 | 0.252 | 2.13 | 2,000 | 0.176 ± 0.017 | 0.246 | 0.456 ± 0.015 | 0.194 | 0.004 | 0.439 | 2.76 | 45 / 9 |
+| E5-base-v2 | qₜ | 2,000 | 0.466 ± 0.022 | 0.586 | 0.842 ± 0.012 | 0.718 | 0.002 | 0.134 | 2.00 | 2,000 | 0.193 ± 0.017 | 0.271 | 0.527 ± 0.015 | 0.249 | 0.005 | 0.392 | 2.62 | 42 / 8 |
+| Agentic-R_e5 (released) | Q [SEP] qₜ | 2,000 | 0.455 ± 0.022 | 0.583 | 0.847 ± 0.012 | 0.725 | 0.002 | 0.137 | 1.94 | 2,000 | 0.196 ± 0.017 | 0.272 | 0.519 ± 0.015 | 0.242 | 0.005 | 0.407 | 2.53 | 41 / 8 |
+| Critic-Embed (released) | instruct + qₜ | 2,000 | 0.458 ± 0.022 | 0.579 | 0.822 ± 0.013 | 0.692 | 0.003 | 0.155 | 1.99 | 2,000 | 0.205 ± 0.018 | 0.290 | 0.525 ± 0.015 | 0.253 | 0.003 | 0.441 | 2.54 | 66 / 10 |
+| E5 + reranker (optional row) | qₜ, top-20 → 3 | | ? | ? | ? | ? | ? | ? | ? | | ? | ? | ? | ? | ? | ? | ? | ? |
+| **Ours: E5 + best adapter (1b) + best input (1c)** | | | ? | ? | ? | ? | ? | ? | ? | | ? | ? | ? | ? | ? | ? | ? | ? |
+| EKA ablation: D₀ + best of ours (1 + 4 calls) | | | ? | ? | ? | ? | ? | ? | ? | | ? | ? | ? | ? | ? | ? | ? | ? |
 
-Source: `results/aggregated/TABLE1a.md` from `scripts/aggregate_chunks.py` (merged chunk runs, with coverage and machine mix). Also report (below the table): Ans. per row; the engine-variance line "same engine, repeated run on 100 questions: EM Δ = ?, Rec Δ = ?".
+Source: `results/aggregated/TABLE1a.md` and one `<dataset>_test_<retriever>_subquery.metrics.json` per cell (n, EM, F1,
+Rec, Full, Uns, turns, lucky share, half-widths, s/q per machine, chunks present, machines). Ans. = 1.000 in every cell
+(the agent always emits an `<answer>` before the turn limit). The report's Table 1 is generated from the same JSON by
+`scripts/table1a_tex.py`. Engine-variance line for Table 4: the cross-machine agreement block below (same engine
+settings on two kernel stacks; a same-machine repeat is not needed for greedy decoding beyond it).
 
----
+**Reading (n = 2,000 per cell, 95 % half-width ≈ ±2.2 EM points on HotpotQA, ±1.7 on MuSiQue, ±1.2–1.5 recall points).**
+(1) *Dense retrievers earn more evidence at almost the same accuracy:* gold recall rises from 74.9 % (BM25) to 82.2–84.7 % on
+HotpotQA and from 45.6 % to 51.9–52.7 % on MuSiQue, i.e. 7–10 and 6–7 points, while the EM gaps are 2–3 points (43.6 → 46.6 on
+HotpotQA, 17.6 → 20.5 on MuSiQue), at the edge of the interval. (2) *A large share of correct answers is lucky:* 25.2 % of
+BM25's correct HotpotQA answers and 39–44 % of every retriever's correct MuSiQue answers come without all gold passages having
+been retrieved (correct with *no* gold passage, Uns., stays below 1 %). This is the RQ1 phenomenon at 3B scale and the input
+to the C2/C3 label conditions. (3) *The released agent-trained retrievers do not separate from plain E5 under this agent:*
+Agentic-R_e5 and Critic-Embed are within two recall points and about one EM point of E5-base-v2 on both datasets, so the
+headroom the adapter must find is above the released checkpoints, not between them. Every row: Ans. = 1.000, 8 workers,
+greedy; chunk ownership in `downloadable_files/chunks/CHUNKS.md`; audit `results/bench/audit_v2_all.txt`: 1,517 pass,
+173 warn (informational: F6b gold string inside yes/no comparison questions, F7c/F7d malformed close tags written by the
+agent), 0 fail over 140 files.
 
-### Table 1a, v2 running snapshot (v2 corpus, 122,003 passages): 30 Oct 18:00, chunks 1–3 of 16 per dataset
+**Cross-machine agreement on the 50-question overlap slices (Table 4's engine-variance line).** Same code, prompts,
+indexes and greedy decoding; Mac = vllm-metal bf16 + MPS query encoders, laptop = vLLM-CUDA bf16 + CPU query encoders.
+Per-question agreement is 74–90 % on EM and 68–96 % on trajectory recall, i.e. greedy decoding diverges on roughly one
+trajectory in six across the two kernel stacks; the per-machine means differ by 0–8 EM points and ≤ 6 recall points, in
+both directions and inside the n = 50 noise (±13 EM points), so cells that mix the two machines are not biased.
 
-*Engine: vllm-metal bf16 on the Mac (`--max-num-seqs 8`, `--workers 8`) for chunks 1–3 and the overlap slices; the
-HotpotQA BM25 / E5 rows also contain the laptop's first chunk (`hotpotqa-test-ext-c12of12`, vLLM-CUDA bf16, same
-settings, RTX 3070 under WSL2), hence their larger n. The laptop has 17 more chunks finished that will enter the table
-on the next pull. Source: `results/aggregated/TABLE1a.md`; audit `results/bench/audit_v2_all.txt` (419 pass, 46 warn,
-0 fail over 38 files). Still directional: with n = 375 the 95 % EM half-width is about ±5 points. Regenerated by
-`scripts/aggregate_chunks.py` as chunks land; this block is a dated snapshot, not the final row.*
-
-| retriever | HotpotQA n | EM | F1 | Rec. | Uns.↓ | lucky/correct | Turns | MuSiQue n | EM | F1 | Rec. | Uns.↓ | lucky/correct | Turns |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| BM25 | 500 | 0.438 | 0.553 | 0.739 | 0.006 | 0.237 | 2.12 | 375 | 0.181 | 0.245 | 0.466 | 0.005 | 0.441 | 2.75 |
-| E5-base-v2 | 495 | 0.481 | 0.599 | 0.852 | 0.002 | 0.109 | 2.01 | 375 | 0.189 | 0.270 | 0.539 | 0.003 | 0.366 | 2.59 |
-| Agentic-R_e5 (released) | 375 | 0.464 | 0.587 | 0.839 | 0.000 | 0.172 | 1.88 | 375 | 0.187 | 0.266 | 0.525 | 0.003 | 0.414 | 2.48 |
-| Critic-Embed (released) | 375 | 0.493 | 0.618 | 0.833 | 0.000 | 0.168 | 1.95 | 375 | 0.208 | 0.284 | 0.540 | 0.000 | 0.410 | 2.48 |
-
-Corpus-size effect, same 125 questions (chunk 1) on the 2.7× larger corpus versus the v1 block below: gold recall falls
-by 0–7 points on HotpotQA (BM25 −6, E5 −4, Agentic-R −7, Critic-Embed 0) and 3–6 points on MuSiQue; EM moves stay inside
-the n = 125 noise band except MuSiQue BM25 (−10 points). The ranking is unchanged: dense retrievers lead BM25 on recall
-by 10–12 points (HotpotQA) and 8 points (MuSiQue), while on MuSiQue 37–44 % of correct answers are still "lucky".
-
-**Cross-machine agreement on the 50-question overlap slices (Table 4 input).** Same code, prompts, indexes and greedy
-decoding; Mac = vllm-metal bf16 + MPS query encoders, laptop = vLLM-CUDA bf16 + CPU query encoders. Per-question
-agreement is 74–88 % on EM and 68–96 % on trajectory recall, i.e. greedy decoding diverges on roughly one trajectory in
-six across the two kernels (BM25 has no encoder, so its 82–88 % EM agreement is the generator alone). The per-machine
-means differ by 0–2 EM points on HotpotQA and 4–8 on MuSiQue, in both directions and inside the n = 50 noise (±13
-points), with recall within 3.5 points, so cells that mix the two machines are not biased; the per-question noise is
-the engine-variance line Table 4 asks for. Critic-Embed overlap on the laptop is still to run.
-
-| dataset | retriever | EM Mac / laptop | Rec. Mac / laptop | EM agreement | Rec. agreement |
-|---|---|---|---|---|---|
-| hotpotqa | agentic-r | 0.46 / 0.46 | 0.830 / 0.850 | 0.88 | 0.96 |
-| hotpotqa | bm25 | 0.46 / 0.44 | 0.790 / 0.770 | 0.82 | 0.82 |
-| hotpotqa | e5 | 0.48 / 0.46 | 0.840 / 0.840 | 0.82 | 0.88 |
-| musique | agentic-r | 0.30 / 0.26 | 0.622 / 0.645 | 0.84 | 0.68 |
-| musique | bm25 | 0.30 / 0.22 | 0.553 / 0.552 | 0.88 | 0.82 |
-| musique | e5 | 0.24 / 0.30 | 0.660 / 0.625 | 0.74 | 0.76 |
+| dataset | run | machines | questions run by both | EM Mac / laptop | Rec. Mac / laptop | EM agreement | Rec agreement | mean \|EM Δ\| |
+|---|---|---|---|---|---|---|---|---|
+| hotpotqa | agentic-r_subquery | Mac / laptop | 50 | 0.46 / 0.46 | 0.830 / 0.850 | 0.880 | 0.960 | 0.120 |
+| hotpotqa | bm25_subquery | Mac / laptop | 50 | 0.46 / 0.44 | 0.790 / 0.770 | 0.820 | 0.820 | 0.180 |
+| hotpotqa | critic-embed_subquery | Mac / laptop | 50 | 0.46 / 0.52 | 0.790 / 0.850 | 0.900 | 0.860 | 0.100 |
+| hotpotqa | e5_subquery | Mac / laptop | 50 | 0.48 / 0.46 | 0.840 / 0.840 | 0.820 | 0.880 | 0.180 |
+| musique | agentic-r_subquery | Mac / laptop | 50 | 0.30 / 0.26 | 0.622 / 0.645 | 0.840 | 0.680 | 0.160 |
+| musique | bm25_subquery | Mac / laptop | 50 | 0.30 / 0.22 | 0.553 / 0.552 | 0.880 | 0.820 | 0.120 |
+| musique | critic-embed_subquery | Mac / laptop | 50 | 0.22 / 0.24 | 0.610 / 0.575 | 0.900 | 0.780 | 0.100 |
+| musique | e5_subquery | Mac / laptop | 50 | 0.24 / 0.30 | 0.660 / 0.625 | 0.740 | 0.760 | 0.260 |
 
 ---
 
