@@ -25,6 +25,7 @@ mkdir -p logs
 if tmux has-session -t erq 2>/dev/null; then
   echo "queue already running in tmux session 'erq' (tmux attach -t erq); log: logs/run_queue_laptop.log"; exit 0
 fi
-tmux new-session -d -s erq "ENGINE=openai WORKERS=8 bash scripts/run_chunk.sh $chunks 2>&1 | tee -a logs/run_queue_laptop.log"
+RETRIEVERS="${RETRIEVERS:-bm25 e5 agentic-r critic-embed}"
+tmux new-session -d -s erq "RETRIEVERS='$RETRIEVERS' ENGINE=openai WORKERS=8 bash scripts/run_chunk.sh $chunks 2>&1 | tee -a logs/run_queue_laptop.log"
 echo "started tmux session 'erq' with $(echo $chunks | wc -w) chunks; log: logs/run_queue_laptop.log"
 echo "status: uv run python scripts/chunk_status.py    stop: tmux kill-session -t erq"
