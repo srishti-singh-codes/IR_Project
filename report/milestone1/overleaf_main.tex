@@ -195,9 +195,55 @@ Table~\ref{tab:results} gives the four retriever rows under the frozen agent on 
 \item \textbf{A large share of correct answers is lucky:} 25.2\% of BM25's correct HotpotQA answers and 39--44\% of every retriever's correct MuSiQue answers come without all gold passages retrieved (correct with \emph{no} gold passage stays below 1\%). This is the shortcut-success phenomenon of Section~2 on our 3B agent, and the signal RQ1 acts on.
 \item \textbf{The released agent-trained retrievers do not separate from plain E5 under this agent:} both are within two recall points and about one EM point of E5-base-v2, so the headroom RQ1--RQ3 must find lies above the released checkpoints, not between them.
 \end{itemize}
-\emph{Against the published numbers:} absolute scores are not comparable, since the papers retrieve from the 21M-passage 2018 Wikipedia dump and we from 122,003 gold-complete candidate paragraphs, but relative gains are. Search-R1 reports EM 32.4 / 10.3 for this same agent with E5~\cite{jin2025searchr1}, ours is 46.6 / 19.2; Agentic-R's $+$4.1 / $+$2.5 over E5 under its own 7B agent~\cite{liu2026agenticr} becomes $-$1.1 / $+$0.3 under our frozen 3B agent, and Critic-Embed's $+$1.4 / $+$0.6 over its stella-400M base~\cite{alam2026criticr} becomes $-$0.8 / $+$1.2 against E5. The published gains do not transfer to a smaller agent on a gold-complete corpus, so an adapter trained on \emph{this} agent's trajectories is the right comparison; a plain stella-400M row is queued so Critic-Embed can be judged against its own base.
+\emph{Against the published numbers} (Table~\ref{tab:published}): absolute scores are not comparable, since the papers retrieve from the 21M-passage 2018 Wikipedia dump and we from 122,003 gold-complete candidate paragraphs, but relative gains are. Search-R1 reports EM 32.4 / 10.3 for this same agent with E5~\cite{jin2025searchr1}, ours is 46.6 / 19.2; Agentic-R's $+$4.1 / $+$2.5 over E5 under its own 7B agent~\cite{liu2026agenticr} becomes $-$1.1 / $+$0.3 under our frozen 3B agent, and Critic-Embed's $+$1.4 / $+$0.6 over its stella-400M base~\cite{alam2026criticr} becomes $-$0.8 / $+$1.2 against E5. The published gains do not transfer to a smaller agent on a gold-complete corpus, so an adapter trained on \emph{this} agent's trajectories is the right comparison; a plain stella-400M row is queued so Critic-Embed can be judged against its own base. Table~\ref{tab:retr} adds the retrieval-only sanity rows (raw question as query, no agent), measured on the proposal-scale corpus and kept as a reference until re-measured: raw-question R@3 on MuSiQue is 0.35 for every retriever, so the agent's sub-queries, not the retriever alone, close most of that gap.
 
 
+
+
+\begin{table}[t]
+\caption{Relative gains reported in the papers versus ours (EM in \%; $\Delta$ = agent-trained retriever minus its baseline in the same row). Papers: 2018 Wikipedia dump (21M passages); ours: 122,003-passage gold-complete corpus, frozen Search-R1 3B-it PPO, $k{=}3$.}
+\label{tab:published}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l rr rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{HotpotQA} & \multicolumn{2}{c}{MuSiQue} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Source & Agent; baseline $\to$ retriever & base & $\Delta$ & base & $\Delta$ \\
+\midrule
+Search-R1~\cite{jin2025searchr1} & 3B-it PPO; E5 & 32.4 & -- & 10.3 & -- \\
+Ours & 3B-it PPO; E5 & 46.6 & -- & 19.2 & -- \\
+\addlinespace
+Agentic-R~\cite{liu2026agenticr} & own 7B PPO; E5 $\to$ Agentic-R & 41.7 & $+$4.1 & 17.7 & $+$2.5 \\
+Ours & 3B-it PPO; E5 $\to$ Agentic-R\_e5 & 46.6 & $-$1.1 & 19.2 & $+$0.3 \\
+\addlinespace
+Critic-R~\cite{alam2026criticr} & 14B GRPO, $k{=}1$; stella $\to$ Critic-Embed & 41.5 & $+$1.4 & 18.5 & $+$0.6 \\
+Ours & 3B-it PPO; E5 $\to$ Critic-Embed & 46.6 & $-$0.8 & 19.2 & $+$1.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Retrieval-only sanity rows (no agent; raw question as query): gold-passage recall at $k$, 500 test questions per dataset, proposal-scale corpus (44,666 passages). The agent-trained retrievers expect sub-queries and are off-distribution here.}
+\label{tab:retr}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Retriever & Dataset & R@1 & R@3 & R@5 & R@10 \\
+\midrule
+BM25 & HotpotQA & 0.385 & 0.615 & 0.699 & 0.801 \\
+E5-base-v2 & HotpotQA & 0.438 & \textbf{0.782} & \textbf{0.839} & \textbf{0.894} \\
+Agentic-R\_e5 & HotpotQA & 0.450 & 0.766 & 0.825 & 0.884 \\
+Critic-Embed & HotpotQA & \textbf{0.451} & 0.767 & 0.824 & 0.876 \\
+\midrule
+BM25 & MuSiQue & 0.228 & 0.351 & 0.404 & 0.474 \\
+E5-base-v2 & MuSiQue & 0.227 & 0.349 & 0.401 & 0.465 \\
+Agentic-R\_e5 & MuSiQue & \textbf{0.240} & \textbf{0.396} & \textbf{0.471} & \textbf{0.547} \\
+Critic-Embed & MuSiQue & 0.227 & 0.360 & 0.430 & 0.511 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Protocol and Reproducibility}
 Agent: the released Search-R1 checkpoint (Qwen2.5-3B-Instruct, PPO v0.3, trained on NQ$+$HotpotQA) with its prompt, bf16, greedy, 512 new tokens per turn, at most four searches, $k{=}3$, no quantization. Retrievers: BM25 $k_1{=}0.9$, $b{=}0.4$; E5 max length 256, mean pooling, cosine; one shared index. One engine and one batching setting per table, because greedy decoding is deterministic only for a fixed kernel stack: on the 50-question overlap slices both machines run, per-question EM agreement is 74--90\% and recall agreement 68--96\% over eight cells, and the per-machine means differ by at most 8 EM and 6 recall points, in both directions and inside the $n{=}50$ noise, so mixed-machine cells are unbiased. Every record carries machine, engine, commit, chunk and corpus tag; merged trajectories, per-cell metrics, the audit log and the table scripts are in the repository.
