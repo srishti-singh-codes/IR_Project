@@ -43,11 +43,20 @@ def main():
         if rows:
             rows.append("\\addlinespace")
         rows.append(f"\\textit{{{ds_label}}} \\\\")  # a one-cell row: \\multicolumn is not allowed after \\input
+        # best value per column within the dataset block (higher is better except Uns and Lucky), set in bold
+        hi = {k: max(cells[(ds, r)][k] for r, _ in RETRIEVERS) for k in ("EM", "F1", "Rec", "Full")}
+        lo = {k: min(cells[(ds, r)][k] for r, _ in RETRIEVERS) for k in ("Uns", "lucky_share_of_correct")}
+        bold = lambda txt, on: f"\\textbf{{{txt}}}" if on else txt  # noqa: E731
         for ret, label in RETRIEVERS:
             m = cells[(ds, ret)]
-            parts = [label, f"{m['n']:,}", f"{pct(m['EM'])}\\,$\\pm$\\,{pct(m['EM_ci95'])}", pct(m["F1"]),
-                     f"{pct(m['Rec'])}\\,$\\pm$\\,{pct(m['Rec_ci95'])}", pct(m["Full"]), pct(m["Uns"]),
-                     pct(m["lucky_share_of_correct"]), f"{m['turns']:.2f}"]
+            parts = [label, f"{m['n']:,}",
+                     bold(f"{pct(m['EM'])}\\,$\\pm$\\,{pct(m['EM_ci95'])}", m["EM"] == hi["EM"]),
+                     bold(pct(m["F1"]), m["F1"] == hi["F1"]),
+                     bold(f"{pct(m['Rec'])}\\,$\\pm$\\,{pct(m['Rec_ci95'])}", m["Rec"] == hi["Rec"]),
+                     bold(pct(m["Full"]), m["Full"] == hi["Full"]),
+                     bold(pct(m["Uns"]), m["Uns"] == lo["Uns"]),
+                     bold(pct(m["lucky_share_of_correct"]), m["lucky_share_of_correct"] == lo["lucky_share_of_correct"]),
+                     f"{m['turns']:.2f}"]
             rows.append(" & ".join(parts) + " \\\\")
             key = SHORT[ds] + SHORT[ret]  # TeX macro names cannot contain digits
             for name, val in [("n", f"{m['n']:,}"), ("em", pct(m["EM"])), ("emci", pct(m["EM_ci95"])),
