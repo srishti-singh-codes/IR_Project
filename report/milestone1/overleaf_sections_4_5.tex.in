@@ -46,6 +46,33 @@ Table~\ref{tab:results} gives the four retriever rows under the frozen agent on 
 \item \textbf{The released agent-trained retrievers do not separate from plain E5 under this agent.} Agentic-R\_e5 and Critic-Embed are within two recall points and about one EM point of E5-base-v2 on both datasets, so the headroom RQ1--RQ3 must find lies above the released checkpoints, not between them.
 \end{itemize}
 
+
+\paragraph{Against the published numbers.}
+Absolute scores are not comparable across papers, because each uses a different corpus: the papers retrieve from the full 2018 Wikipedia dump (21M passages), we retrieve from the 122,003 candidate paragraphs of the Graph-R1 setting, in which every gold passage is in the index. The \emph{relative} picture can be compared (Table~\ref{tab:published}). Search-R1 reports EM 0.324 / 0.103 for this same 3B-it PPO agent with E5 on HotpotQA / MuSiQue~\cite{jin2025searchr1}; ours is \ERemhpe{} / \ERemmqe, higher by the amount the small, gold-complete corpus is expected to give, with the same large gap between the two datasets. Agentic-R reports $+$4.1 and $+$2.5 EM over E5 under its own 7B agent and $+$3 to $+$4 under two out-of-domain agents~\cite{liu2026agenticr}; under our frozen 3B agent the released checkpoint gives $-$1.1 and $+$0.3, inside our interval. Critic-Embed is reported at $+$1.4 and $+$0.6 EM over its own base encoder (stella-400M, top-1, 14B GRPO agent)~\cite{alam2026criticr}; against E5 under our agent it is $-$0.8 and $+$1.2. So the published gains of the two agent-trained retrievers do not carry over to a different, smaller agent on a gold-complete corpus, which is itself a data point for RQ1--RQ3: the headroom is agent- and corpus-specific, and a cheap adapter trained on \emph{this} agent's trajectories is the right comparison. A plain stella-400M row (Critic-Embed's own base) is queued so that Critic-Embed can also be judged against its base, as in its paper.
+
+\begin{table}[t]
+\caption{Relative gains reported in the papers versus ours. EM in \%; ``$\Delta$'' is the gain of the agent-trained retriever over its baseline retriever in the same row. Papers: 2018 Wikipedia dump (21M passages); ours: 122,003-passage gold-complete corpus, frozen Search-R1 3B-it PPO, $k{=}3$.}
+\label{tab:published}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}l l rr rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{HotpotQA} & \multicolumn{2}{c}{MuSiQue} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Source & Agent; baseline $\to$ retriever & base & $\Delta$ & base & $\Delta$ \\
+\midrule
+Search-R1~\cite{jin2025searchr1} & 3B-it PPO; E5 & 32.4 & -- & 10.3 & -- \\
+Ours & 3B-it PPO; E5 & \ERemhpe & -- & \ERemmqe & -- \\
+\addlinespace
+Agentic-R~\cite{liu2026agenticr} & own 7B PPO; E5 $\to$ Agentic-R & 41.7 & $+$4.1 & 17.7 & $+$2.5 \\
+Ours & 3B-it PPO; E5 $\to$ Agentic-R\_e5 & \ERemhpe & $-$1.1 & \ERemmqe & $+$0.3 \\
+\addlinespace
+Critic-R~\cite{alam2026criticr} & 14B GRPO, $k{=}1$; stella $\to$ Critic-Embed & 41.5 & $+$1.4 & 18.5 & $+$0.6 \\
+Ours & 3B-it PPO; E5 $\to$ Critic-Embed & \ERemhpe & $-$0.8 & \ERemmqe & $+$1.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \begin{table*}[t]
 \caption{Frozen retrievers under the frozen Search-R1 3B-it agent (PPO v0.3, bf16, greedy, $k{=}3$, $\le$4 searches, 512 new tokens per turn): 2,000 test questions per dataset, 122,003-passage union corpus. EM, F1, Rec.\ (gold-passage recall of the whole trajectory), Full (all gold passages retrieved), Uns.\ (EM$=$1 with no gold passage) and Lucky (share of correct answers with Rec.$<$1) in \%; Turns = searches per question; $\pm$ = 95\% half-width; best value per column in bold. Our runs: one vLLM server per machine (vllm-metal on an M-series Mac, vLLM-CUDA on an RTX 3070 laptop), \texttt{--max-num-seqs 8}, 8 client workers.}
 \label{tab:results}
@@ -54,6 +81,30 @@ Table~\ref{tab:results} gives the four retriever rows under the frozen agent on 
 \centering
 %%TABLE1A%%
 \end{table*}
+
+Table~\ref{tab:retr} adds the retrieval-only sanity rows: the raw question as the query, no agent. They were measured on the proposal-scale corpus (44,666 passages, 500 test questions) before the sample was enlarged and are kept as a reference until re-measured; they show that the agent's sub-queries, not the retriever alone, close most of the MuSiQue gap (raw-question R@3 is 0.35 for every retriever there).
+
+\begin{table}[t]
+\caption{Retrieval-only sanity rows (no agent; raw question as query): gold-passage recall at $k$, 500 test questions per dataset, proposal-scale corpus (44,666 passages). The agent-trained retrievers expect sub-queries and are off-distribution here.}
+\label{tab:retr}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Retriever & Dataset & R@1 & R@3 & R@5 & R@10 \\
+\midrule
+BM25 & HotpotQA & 0.385 & 0.615 & 0.699 & 0.801 \\
+E5-base-v2 & HotpotQA & 0.438 & \textbf{0.782} & \textbf{0.839} & \textbf{0.894} \\
+Agentic-R\_e5 & HotpotQA & 0.450 & 0.766 & 0.825 & 0.884 \\
+Critic-Embed & HotpotQA & \textbf{0.451} & 0.767 & 0.824 & 0.876 \\
+\midrule
+BM25 & MuSiQue & 0.228 & 0.351 & 0.404 & 0.474 \\
+E5-base-v2 & MuSiQue & 0.227 & 0.349 & 0.401 & 0.465 \\
+Agentic-R\_e5 & MuSiQue & \textbf{0.240} & \textbf{0.396} & \textbf{0.471} & \textbf{0.547} \\
+Critic-Embed & MuSiQue & 0.227 & 0.360 & 0.430 & 0.511 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Protocol and reproducibility}
 \begin{itemize}\setlength{\itemsep}{1pt}
@@ -72,18 +123,18 @@ Table~\ref{tab:results} gives the four retriever rows under the frozen agent on 
 Both benchmarks are open and public, and both give gold supporting paragraphs per question, which the faithful/lucky label needs (Table~\ref{tab:data}). Following the Graph-R1 setting~\cite{luo2026graphr1} used by PathRouter, we sample questions (seed 0) and index the union of all candidate paragraphs of the sampled questions, so every question's distractors are in the corpus and its gold passages are native to it. The sizes come from a power analysis: paired on the same questions, 2,000 test questions resolve a 3-point EM and a 2-point recall difference at 80\% power, where the proposal's 500 resolve only 5-point effects; 5,000 training questions keep the smallest RQ1 cell (faithful MuSiQue trajectories, roughly 15--25\% of the total) above 2,000 query--passage pairs. Preprocessing is complete: data, corpus and the four indexes are built, checksummed and shared.
 
 \begin{table}[t]
-\caption{Benchmarks (Phase 1). Test questions come from the official dev splits; the corpus is the union of every sampled question's candidate paragraphs.}
+\caption{Benchmarks (Phase 1). Test questions come from the official dev splits; the corpus is the union of every sampled question's candidate paragraphs. HF ids: \texttt{hotpotqa/hotpot\_qa}, \texttt{dgslibisey/MuSiQue}.}
 \label{tab:data}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lllrrr@{}}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-Dataset & Setting & HF id & Train & Test & Passages \\
+Dataset & Setting & Train & Test & Passages \\
 \midrule
-HotpotQA~\cite{yang2018hotpotqa} & distractor & \texttt{hotpotqa/hotpot\_qa} & 5,000 & 2,000 & 63,242 \\
-MuSiQue~\cite{trivedi2022musique} & answerable & \texttt{dgslibisey/MuSiQue} & 5,000 & 2,000 & 59,193 \\
+HotpotQA~\cite{yang2018hotpotqa} & distractor & 5,000 & 2,000 & 63,242 \\
+MuSiQue~\cite{trivedi2022musique} & answerable & 5,000 & 2,000 & 59,193 \\
 \midrule
-Union (one shared index) & & & 10,000 & 4,000 & 122,003 \\
+Union (one shared index) & & 10,000 & 4,000 & 122,003 \\
 \bottomrule
 \end{tabular}
 \end{table}

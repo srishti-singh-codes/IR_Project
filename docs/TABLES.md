@@ -76,6 +76,20 @@ greedy; chunk ownership in `downloadable_files/chunks/CHUNKS.md`; audit `results
 173 warn (informational: F6b gold string inside yes/no comparison questions, F7c/F7d malformed close tags written by the
 agent), 0 fail over 140 files.
 
+**Published reference points (looked up 30 Oct 2026; absolute numbers are not comparable, the papers retrieve from the
+21M-passage 2018 Wikipedia dump, we from the 122,003 gold-complete candidate paragraphs).** Search-R1 (arXiv:2503.09516,
+Table 2): Qwen2.5-3B-Instruct PPO + E5, top-3: HotpotQA EM 0.324, MuSiQue 0.103 (ours with E5: 0.466 / 0.193). Agentic-R
+(arXiv:2601.11888, Table 1): E5 → Agentic-R under their own 7B PPO agent 41.68 → 45.82 (HotpotQA), 17.74 → 20.27 (MuSiQue);
++3 to +4 under R1-Searcher and SimpleDeepSearcher (ours: 46.6 → 45.5 and 19.3 → 19.6). Critic-R (arXiv:2606.00590,
+Tables 2–3): Search-R1 14B GRPO, top-1, stella-400M → Critic-Embed 41.49 → 42.89 EM (HotpotQA), 18.49 → 19.07 (MuSiQue);
+Agentic-R there 42.12 / 18.33 (ours vs E5: 46.6 → 45.8 and 19.3 → 20.5). PathRouter (arXiv:2606.16409): the text gives no
+shortcut-success percentage; Figure 3 shows the four-route distribution for Qwen2.5-7B-Instruct on six datasets, with the
+evidence-overlap threshold θ_P = 0.1 (Table 5); the "42 % / 47 %" quoted in our proposal and report draft were read off that
+figure and should be labelled as such. Reading: the published gains of the agent-trained retrievers (+1 to +4 EM over their
+base) do not carry over to our frozen 3B agent on the gold-complete corpus (−1.1 to +1.2, inside noise). To judge
+Critic-Embed against its own base as its paper does, a plain stella-400M row is still to be run (index build + 4 chunk
+rounds; cheap on the laptop).
+
 **Cross-machine agreement on the 50-question overlap slices (Table 4's engine-variance line).** Same code, prompts,
 indexes and greedy decoding; Mac = vllm-metal bf16 + MPS query encoders, laptop = vLLM-CUDA bf16 + CPU query encoders.
 Per-question agreement is 74–90 % on EM and 68–96 % on trajectory recall, i.e. greedy decoding diverges on roughly one
