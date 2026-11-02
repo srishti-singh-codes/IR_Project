@@ -10,13 +10,28 @@ pilots and on a CUDA box for full runs; `LIMIT=n` keeps a pilot small.
 
 ## E1 — go/no-go (RQ1, RQ3) `scripts/experiments/e1_attention.sh`
 
-1. Roll out agent A with E5 on the 1,500 train questions of each dataset (`er rollout --split train`), greedy.
-2. Label every trajectory faithful / lucky / wrong (`er evaluate`); report lucky share of correct answers.
-3. Teacher-forced attention pass (`python -m earned_retrieval.attention.teacher_forced`) → a_t(d), φ(s_t).
-4. `python -m earned_retrieval.attention.analysis` → AUC of position-debiased a_t vs. gold membership,
-   shuffled-attention control. **Pivot rule**: lucky share < 5 % or AUC ≈ 0.5.
+Chunk mode since 31 Oct 2026 (the train rollouts are not re-run by this script):
 
-Cost: 3K agent runs ≈ 5–8 GPU-h (vLLM) or ~75 Mac-hours; attention pass ≈ 1 forward per trajectory.
+1. Train-split rollouts of agent A with E5 come from the per-chunk runs (`results/chunks/<ds>-train-*/e5_subquery.jsonl`,
+   5,000 questions per dataset), merged by `scripts/aggregate_chunks.py` into the committed
+   `results/aggregated/<ds>_train_e5_subquery.jsonl.gz`.
+2. Labels faithful / lucky / wrong (coverage $e=|\mathcal U\cap G|/|G|$, $\delta=1$) are computed inside the analysis;
+   the lucky share of correct answers is the RQ1 premise (Table 2 rows already filled from the rollouts alone).
+3. Teacher-forced attention pass (`python -m earned_retrieval.attention.teacher_forced`), proposal §3.4 conventions:
+   $J_t$ = first $W{=}128$ tokens of the reasoning written right after `</information>`; the row used for token $k$ is
+   the one that predicted it ($A_{u_k-1,\cdot}$); $a^{\mathrm{mass}}_t(d)$ is stored for each candidate depth
+   ($\lfloor L/3\rfloor,\lfloor L/2\rfloor,\lfloor 2L/3\rfloor$ = layers 12, 18, 24 of the 36-layer agent) and for the
+   all-layer mean, together with $|\Omega_t(d)|$ so $\eta\in\{0,1\}$ can be applied afterwards; $\phi_t$ (RQ2) uses the
+   same row convention. Output `results/ours/attention/<ds>_train_e5.attn.jsonl`, resumable.
+4. `python -m earned_retrieval.attention.analysis`: the depth and $\eta$ are chosen on the 200-question development
+   subset (`earned_retrieval.eval.splits.dev_qids`, shared by every later choice) by within-step ROC-AUC on steps with
+   both gold and non-gold passages; on the remaining questions it reports within-step AUC (the proposal's criterion),
+   pooled raw and position-debiased AUC, the shuffled-within-step control and the rank-1 heuristic, with question-level
+   bootstrap intervals. **Pivot rule**: lucky share < 5 % or the within-step AUC interval includes 0.5.
+   Output `results/ours/attention/e1_<ds>_e5.json` (+ a markdown summary on stdout).
+
+Cost, measured: 0.6 s per trajectory on the RTX 3070 (6 s on the Mac GPU), so about 1 h 45 min for the 10,000
+train trajectories; the analysis is seconds.
 
 ## E2 — adapter label conditions (RQ1, RQ3) → Table 1(b) `scripts/experiments/e2_adapter.sh`
 
