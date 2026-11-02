@@ -23,6 +23,12 @@ Chunk mode since 31 Oct 2026 (the train rollouts are not re-run by this script):
    ($\lfloor L/3\rfloor,\lfloor L/2\rfloor,\lfloor 2L/3\rfloor$ = layers 12, 18, 24 of the 36-layer agent) and for the
    all-layer mean, together with $|\Omega_t(d)|$ so $\eta\in\{0,1\}$ can be applied afterwards; $\phi_t$ (RQ2) uses the
    same row convention. Output `results/ours/attention/<ds>_train_e5.attn.jsonl`, resumable.
+   Implementation (`--impl rows`, default): the model runs under SDPA and a pre-hook on every attention layer
+   recomputes only the needed rows from that layer's Q/K after RoPE (fp32 softmax), so nothing of size [H, L, L] is
+   ever materialised; eager attention (`--impl eager`) crashed the 8 GB laptop GPU on the first long trajectory
+   (CUDA illegal address, 1 Nov). Checked on the Mac: inside one forward pass the two agree to 0.15 % on every
+   passage mass; across implementations the SDPA/eager hidden-state drift in bf16 moves individual masses by up to
+   ~15 % (same for every trajectory, so rankings and AUCs are unaffected in expectation).
 4. `python -m earned_retrieval.attention.analysis`: the depth and $\eta$ are chosen on the 200-question development
    subset (`earned_retrieval.eval.splits.dev_qids`, shared by every later choice) by within-step ROC-AUC on steps with
    both gold and non-gold passages; on the remaining questions it reports within-step AUC (the proposal's criterion),
