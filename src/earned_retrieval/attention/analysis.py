@@ -30,11 +30,16 @@ from ..paths import open_text
 
 
 def _auc(y, s):
-    from sklearn.metrics import roc_auc_score
-    y, s = np.asarray(y), np.asarray(s, dtype=float)
-    if len(y) == 0 or len(set(y.tolist())) < 2:
+    """ROC-AUC as the Mann-Whitney statistic with average ranks for ties (identical to sklearn's
+    roc_auc_score); nan unless both classes are present."""
+    from scipy.stats import rankdata
+    y, s = np.asarray(y, dtype=bool), np.asarray(s, dtype=float)
+    n_pos = int(y.sum())
+    n_neg = int(len(y) - n_pos)
+    if n_pos == 0 or n_neg == 0:
         return float("nan")
-    return float(roc_auc_score(y, s))
+    r = rankdata(s)
+    return float((r[y].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))
 
 
 def variants(turn: dict) -> dict[str, list[float]]:
@@ -77,14 +82,58 @@ def _groups(rows):
     return g
 
 
-def within_step_auc(rows, key) -> tuple[float, int]:
-    """Mean ROC-AUC over steps that contain both a gold and a non-gold passage; (nan, 0) if there is none."""
-    aucs = []
-    for idx in _groups(rows).values():
+def _score_fn(key):
+    """A score key names a stored variant; the two baselines are computed from the row itself:
+    'baseline/position' = -slot (earlier passage scores higher), 'baseline/shuffled' = the variant's own values
+    permuted within the step (~0.5 by construction, proposal §5.2)."""
+    if key == "baseline/position":
+        return lambda r: -float(r["slot"])
+    return lambda r: r["scores"][key]
+
+
+def step_aucs(rows, key, shuffle_seed: int | None = None) -> dict[str, list[float]]:
+    """Per question: the ROC-AUC of every 'mixed' step (one that holds both a gold and a non-gold passage).
+    With shuffle_seed the scores are permuted within each step (the shuffled-within-step control)."""
+    f = _score_fn(key)
+    rng = random.Random(shuffle_seed) if shuffle_seed is not None else None
+    out = defaultdict(list)
+    for (qid, _t), idx in _groups(rows).items():
         y = [rows[i]["gold"] for i in idx]
         if 0 < sum(y) < len(y):
-            aucs.append(_auc(y, [rows[i]["scores"][key] for i in idx]))
+            s = [f(rows[i]) for i in idx]
+            if rng is not None:
+                rng.shuffle(s)
+            out[qid].append(_auc(y, s))
+    return out
+
+
+def within_step_auc(rows, key, shuffle_seed: int | None = None) -> tuple[float, int]:
+    """Mean ROC-AUC over steps that contain both a gold and a non-gold passage; (nan, 0) if there is none."""
+    aucs = [a for v in step_aucs(rows, key, shuffle_seed).values() for a in v]
     return (float(np.mean(aucs)) if aucs else float("nan")), len(aucs)
+
+
+class _Arrays:
+    """Column view of the rows for one score key, grouped by question (for the pooled bootstrap)."""
+
+    def __init__(self, rows, key):
+        qids = sorted({r["qid"] for r in rows})
+        q_index = {q: i for i, q in enumerate(qids)}
+        self.qids = qids
+        self.q = np.fromiter((q_index[r["qid"]] for r in rows), dtype=np.int64, count=len(rows))
+        self.slot = np.fromiter((r["slot"] for r in rows), dtype=np.int64, count=len(rows))
+        self.gold = np.fromiter((r["gold"] for r in rows), dtype=bool, count=len(rows))
+        f = _score_fn(key)
+        self.score = np.fromiter((f(r) for r in rows), dtype=float, count=len(rows))
+        order = np.argsort(self.q, kind="stable")
+        bounds = np.searchsorted(self.q[order], np.arange(len(qids) + 1))
+        self.rows_of_q = [order[bounds[i]:bounds[i + 1]] for i in range(len(qids))]
+
+    def debiased_auc(self, sel) -> float:
+        """Pooled AUC of (attention - per-slot mean attention) over the selected rows."""
+        slot, score, gold = self.slot[sel], self.score[sel], self.gold[sel]
+        means = np.bincount(slot, weights=score) / np.maximum(np.bincount(slot), 1)
+        return _auc(gold, score - means[slot])
 
 
 def pooled(rows, key, seed: int = 0) -> dict:
@@ -110,23 +159,32 @@ def pooled(rows, key, seed: int = 0) -> dict:
             "slot_mean_attention": slot_mean}
 
 
-def bootstrap_ci(rows, key, fn, n_boot: int = 1000, seed: int = 0) -> list[float]:
-    """95 % interval of fn(rows_subset, key) under resampling of QUESTIONS (paired, question-level)."""
-    by_q = defaultdict(list)
-    for r in rows:
-        by_q[r["qid"]].append(r)
-    qids = sorted(by_q)
-    rng = random.Random(seed)
-    vals = []
-    for _ in range(n_boot):
-        sample = [by_q[q] for q in rng.choices(qids, k=len(qids))]
-        v = fn([r for grp in sample for r in grp], key)
-        v = v[0] if isinstance(v, tuple) else v
-        if v == v:
-            vals.append(v)
+def _percentiles(vals) -> list[float]:
     if not vals:
         return [float("nan"), float("nan")]
     return [float(np.percentile(vals, 2.5)), float(np.percentile(vals, 97.5))]
+
+
+def bootstrap_ci(rows, key, n_boot: int = 1000, seed: int = 0) -> dict[str, list[float]]:
+    """95 % intervals under resampling of QUESTIONS with replacement (paired, question-level, proposal §3.5) for
+       within_step_auc        : the step AUCs are computed once; a resample is the mean over the resampled
+                                questions' steps (exactly what within_step_auc returns on the resampled rows);
+       auc_attention_debiased : recomputed per resample (the slot means move with the sample)."""
+    arr = _Arrays(rows, key)
+    per_q = step_aucs(rows, key)
+    step_by_q = [np.asarray(per_q.get(q, []), dtype=float) for q in arr.qids]
+    rng = np.random.default_rng(seed)
+    n_q = len(arr.qids)
+    ws, deb = [], []
+    for _ in range(n_boot):
+        pick = rng.integers(0, n_q, size=n_q)
+        aucs = np.concatenate([step_by_q[i] for i in pick]) if n_q else np.empty(0)
+        if aucs.size:
+            ws.append(float(aucs.mean()))
+        v = arr.debiased_auc(np.concatenate([arr.rows_of_q[i] for i in pick]))
+        if v == v:
+            deb.append(v)
+    return {"within_step_auc": _percentiles(ws), "auc_attention_debiased": _percentiles(deb)}
 
 
 def run(traj_path: Path, attn_path: Path, out_json: Path, delta: float = 1.0, n_dev: int = DEV_N,
@@ -153,11 +211,12 @@ def run(traj_path: Path, attn_path: Path, out_json: Path, delta: float = 1.0, n_
     for k in keys:
         ws, n_mixed = within_step_auc(ev_rows, k)
         eval_table[k] = {"within_step_auc": ws, "n_mixed_steps": n_mixed, **pooled(ev_rows, k)}
-    ci = {}
-    if chosen:
-        ci = {"within_step_auc": bootstrap_ci(ev_rows, chosen, within_step_auc, n_boot),
-              "auc_attention_debiased": bootstrap_ci(
-                  ev_rows, chosen, lambda rr, k: pooled(rr, k).get("auc_attention_debiased", float("nan")), n_boot)}
+    ci = bootstrap_ci(ev_rows, chosen, n_boot) if chosen and ev_rows else {}
+    baselines = {}
+    if chosen and ev_rows:
+        baselines = {"within_step_auc_position": within_step_auc(ev_rows, "baseline/position")[0],
+                     "within_step_auc_shuffled": within_step_auc(ev_rows, chosen, shuffle_seed=0)[0],
+                     "ci95_within_step_auc_position": bootstrap_ci(ev_rows, "baseline/position", n_boot)["within_step_auc"]}
     res = {
         "traj": str(traj_path), "attn": str(attn_path), "n_traj": n, "n_traj_with_attention": c["n_attn"],
         "delta": delta, "EM": (n_correct / n) if n else float("nan"),
@@ -170,7 +229,8 @@ def run(traj_path: Path, attn_path: Path, out_json: Path, delta: float = 1.0, n_
         "eval": {"n_questions": len({r["qid"] for r in ev_rows}), "n_pairs": len(ev_rows),
                  "n_steps": len(_groups(ev_rows)),
                  "gold_rate": float(np.mean([r["gold"] for r in ev_rows])) if ev_rows else float("nan"),
-                 "by_variant": eval_table, "chosen": eval_table.get(chosen, {}), "ci95_chosen": ci},
+                 "by_variant": eval_table, "chosen": eval_table.get(chosen, {}), "ci95_chosen": ci,
+                 "baselines": baselines},
     }
     pivot_lucky = (res["lucky_share_of_correct"] < 0.05) if n_correct else None
     lo = ci.get("within_step_auc", [float("nan"), float("nan")])[0]
@@ -199,14 +259,16 @@ def markdown(res: dict) -> str:
     for k, v in d["within_step_auc_by_variant"].items():
         mark = " **(chosen)**" if k == d["chosen_variant"] else ""
         lines.append(f"| {k}{mark} | {_f(v['auc'])} | {v['n_mixed_steps']} |")
-    ch, ci = e.get("chosen", {}), e.get("ci95_chosen", {})
+    ch, ci, b = e.get("chosen", {}), e.get("ci95_chosen", {}), e.get("baselines", {})
     lines += ["", f"evaluation ({e['n_questions']} questions, {e['n_steps']} steps, {e['n_pairs']} pairs, gold rate {_f(e.get('gold_rate'))}), chosen variant `{d['chosen_variant']}`:",
               "| signal | AUC (gold passage) | 95 % CI |", "|---|---|---|",
               f"| within-step (proposal criterion) | {_f(ch.get('within_step_auc'))} | {_f(ci.get('within_step_auc', [float('nan')])[0])}–{_f(ci.get('within_step_auc', [0, float('nan')])[1])} |",
               f"| pooled raw a_t | {_f(ch.get('auc_attention'))} | |",
               f"| pooled position-debiased | {_f(ch.get('auc_attention_debiased'))} | {_f(ci.get('auc_attention_debiased', [float('nan')])[0])}–{_f(ci.get('auc_attention_debiased', [0, float('nan')])[1])} |",
-              f"| shuffled-within-step control | {_f(ch.get('auc_shuffled_control'))} | |",
-              f"| rank-1 heuristic | {_f(ch.get('auc_rank1_heuristic'))} | |",
+              f"| pooled shuffled-within-step control | {_f(ch.get('auc_shuffled_control'))} | |",
+              f"| pooled rank-1 heuristic | {_f(ch.get('auc_rank1_heuristic'))} | |",
+              f"| within-step position baseline (-slot) | {_f(b.get('within_step_auc_position'))} | {_f(b.get('ci95_within_step_auc_position', [float('nan')])[0])}–{_f(b.get('ci95_within_step_auc_position', [0, float('nan')])[1])} |",
+              f"| within-step shuffled control | {_f(b.get('within_step_auc_shuffled'))} | |",
               "", f"verdict: {json.dumps(res['verdict'])}"]
     return "\n".join(lines)
 
