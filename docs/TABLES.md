@@ -189,7 +189,7 @@ One block each for retriever = E5, Agentic-R_e5, Critic-Embed (to show the selec
 
 ## Table 2. E1 go/no-go: trajectory label mix and attention signal (train split)
 
-*Label mix measured 31 Oct 2026 from the E5 train-split rollouts (`results/aggregated/<ds>_train_e5_subquery.metrics.json`; engine vLLM-CUDA bf16 on the RTX 3070 laptop, 8 workers; audit `results/bench/audit_v2_train_e5.txt`: 0 fail). n = 5,000 train questions per dataset with E5. Attention rows wait for E1.*
+*Label mix measured 31 Oct 2026 from the E5 train-split rollouts (`results/aggregated/<ds>_train_e5_subquery.metrics.json`; engine vLLM-CUDA bf16 on the RTX 3070 laptop, 8 workers; audit `results/bench/audit_v2_train_e5.txt`: 0 fail). n = 5,000 train questions per dataset with E5. Attention rows measured 2 Nov 2026 from the teacher-forced pass on the same trajectories (`results/ours/attention/e1_<ds>_e5.json`; `teacher_forced.py --impl rows`, transformers bf16 on the RTX 3070 laptop; proposal §3.4 conventions: $J_t$ = first 128 post-read reasoning tokens, rows $u_k-1$; depth and $\eta$ chosen on the 200-question dev split, numbers on the remaining questions; 1,000-resample question-level bootstrap).*
 
 | | HotpotQA | MuSiQue |
 |---|---|---|
@@ -201,15 +201,19 @@ One block each for retriever = E5, Agentic-R_e5, Critic-Embed (to show the selec
 | Uns-cond (lucky / correct) | 16.5 % | 27.1 % |
 | EM = 0 ∧ Rec = 1 (evidence-present failure) | 21.2 % | 18.9 % |
 | EM = 0 ∧ Rec < 1 (joint failure) | 19.7 % | 52.1 % |
-| AUC of post-read attention aₜ(d) vs gold (raw) | ? | ? |
-| AUC position-adjusted | ? | ? |
-| AUC shuffled-within-turn control | ≈ 0.50 | ≈ 0.50 |
-| AUC rank-1 heuristic | ? | ? |
-| within-question AUC (mean over turns) | ? | ? |
+| chosen depth / η (dev, 200 q) | L24 / η = 1 | L24 / η = 1 |
+| eval questions / mixed steps | 4,789 / 8,192 | 4,792 / 8,265 |
+| within-step AUC of post-read attention aₜ(d) vs gold (proposal criterion) [95 % CI] | 0.754 [0.745–0.762] | 0.713 [0.704–0.721] |
+| within-step AUC, retriever rank (−slot) [95 % CI] | 0.880 [0.874–0.887] | 0.840 [0.833–0.848] |
+| within-step AUC, shuffled-within-step control | 0.500 | 0.505 |
+| pooled AUC, raw aₜ(d) | 0.721 | 0.688 |
+| pooled AUC, position-adjusted (per-slot mean removed) [95 % CI] | 0.637 [0.631–0.644] | 0.629 [0.623–0.636] |
+| pooled AUC, shuffled-within-step control | 0.546 | 0.551 |
+| pooled AUC, rank-1 heuristic | 0.767 | 0.764 |
 
-Go/no-go: lucky ≥ 5 % and position-adjusted AUC clearly > 0.5 (CI excludes 0.5).
+Go/no-go (proposal §3.4 / §5.2): lucky ≥ 5 % and within-step AUC of aₜ(d) clearly > 0.5 (CI excludes 0.5). **Both met on both datasets → go.**
 
-Lucky criterion met on both datasets (9.7 % / 7.9 % of all trajectories; 16.5 % / 27.1 % of correct ones), so the C1 vs C2 pools differ by a usable margin: C2 keeps 2,465 (HotpotQA) and 1,055 (MuSiQue) of the 2,955 / 1,450 correct trajectories. The AUC half of the gate is still open (E1 attention pass).
+Lucky criterion met (9.7 % / 7.9 % of all trajectories; 16.5 % / 27.1 % of correct ones), so the C1 vs C2 pools differ by a usable margin: C2 keeps 2,465 (HotpotQA) and 1,055 (MuSiQue) of the 2,955 / 1,450 correct trajectories. Attention criterion met: on held-out questions the post-read attention mass of layer 24 (⌊2L/3⌋), length-normalised (η = 1), ranks the gold passage above a non-gold one in the same step with AUC 0.754 / 0.713, the within-step shuffled control sits at 0.50, and the dev split picks the same depth and η on both datasets (layer 18 is at or below chance, layer 12 barely above it). Caveat for the write-up: the retriever's own rank is a stronger gold detector within a step (0.880 / 0.840); the pooled position-adjusted AUC of 0.637 / 0.629 is the evidence that attention carries information beyond rank. Whether that extra information helps as a training label is what E2 (C3/C4) tests.
 
 ---
 

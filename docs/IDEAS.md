@@ -6,6 +6,38 @@ settled items into the plan.
 
 ---
 
+## 2 Nov 2026 — E1 done: both gates pass (go)
+
+Teacher-forced attention pass over the 10,000 E5 train trajectories on the RTX 3070 (`--impl rows`, 34 min HotpotQA at
+2.44 it/s, 55 min MuSiQue at 1.51 it/s), analysis in 8 s per dataset. Numbers in Table 2 (docs/TABLES.md) come from
+`results/ours/attention/e1_{hotpotqa,musique}_e5.json`; the attention files are committed gzipped next to them
+(15 + 21 MB) and backed up with everything else (`~/Backups/IR_Project`).
+
+- **Verdict: go on both datasets.** Lucky share 16.5 % / 27.1 % of correct answers (gate ≥ 5 %); within-step AUC of
+  the post-read attention mass 0.754 [0.745–0.762] (HotpotQA) and 0.713 [0.704–0.721] (MuSiQue), shuffled control
+  0.50. The dev split chooses layer 24 = ⌊2L/3⌋ with η = 1 on both datasets; layer 18 is at or below chance (0.41 /
+  0.41 dev), layer 12 barely above it. So the proposal's "middle layer" guess was wrong and the later-third layer is
+  the one to use for φ_t in E3 and for the C3/C4 labels in E2.
+- **The honest caveat.** The retriever's own rank (−slot) separates gold from non-gold within a step better than
+  attention does (0.880 / 0.840 vs 0.754 / 0.713). Attention is not a better gold detector than E5; its value is that
+  it needs no gold annotation and that it carries information beyond rank (pooled position-adjusted AUC 0.637 / 0.629,
+  CIs far from 0.5). The claim RQ3 can support is "attention adds to rank", not "attention finds gold". Cheap test to
+  add before the final report: within-step AUC of rank + attention (logistic combination fitted on the dev split) vs
+  rank alone, with the paired bootstrap.
+- **Bugs fixed on the way (all before any number was recorded).** (1) The first launch used eager attention and died
+  at trajectory 74 with a CUDA illegal address on the 8 GB GPU; `--impl rows` recomputes only the needed rows from Q/K
+  under SDPA (agrees with eager to 0.15 % inside one forward). (2) The first analysis recomputed every step AUC inside
+  every bootstrap resample and had not finished after 40 min; it now computes step AUCs once and resamples questions
+  over them (identical estimator, rank-based AUC equal to sklearn's to 1e-16). (3) Row convention and J_t window
+  aligned with proposal §3.4 after the audit against the milestone PDF (rows $u_k-1$, first W = 128 post-read tokens).
+- Reproducibility check: the laptop-produced `e1_hotpotqa_e5.json` and a Mac rerun of the analysis on the pulled
+  attention file are identical to the last digit (seeds fixed; the attention file itself is the laptop's).
+- Headroom note for E2/E4 planning: EM among full-coverage trajectories is 70 % (HotpotQA) and 53 % (MuSiQue) against
+  59 % / 29 % overall, and 60 % of MuSiQue trajectories miss evidence, so MuSiQue is where a better retriever can move
+  EM; HotpotQA has little retrieval headroom left.
+- Next: E2 adapter label conditions (C1/C1p/C2/C3/C4, size-matched, 3 seeds) and E3 replay conditions. The laptop's
+  vLLM server is down (E1 did not need it); relaunch it before any rollout.
+
 ## 31 Oct 2026 — E5 train-split rollouts done (the E1 pool)
 
 - All 28 train chunks (4 × 375 + 10 × 350 per dataset = 5,000 each) ran on the RTX 3070 laptop between 15:38 and

@@ -33,11 +33,16 @@ Chunk mode since 31 Oct 2026 (the train rollouts are not re-run by this script):
    subset (`earned_retrieval.eval.splits.dev_qids`, shared by every later choice) by within-step ROC-AUC on steps with
    both gold and non-gold passages; on the remaining questions it reports within-step AUC (the proposal's criterion),
    pooled raw and position-debiased AUC, the shuffled-within-step control and the rank-1 heuristic, with question-level
-   bootstrap intervals. **Pivot rule**: lucky share < 5 % or the within-step AUC interval includes 0.5.
+   bootstrap intervals (1,000 resamples of questions). Two like-for-like baselines sit next to the criterion: the
+   within-step AUC of the retriever's own rank ($-$slot, with its interval) and the within-step shuffled control
+   (0.500 by construction). **Pivot rule**: lucky share < 5 % or the within-step AUC interval includes 0.5.
    Output `results/ours/attention/e1_<ds>_e5.json` (+ a markdown summary on stdout).
+   AUC is the Mann–Whitney statistic on average ranks (equal to sklearn's `roc_auc_score` to 1e-16); the within-step
+   bootstrap resamples questions over step AUCs computed once, so the whole analysis takes 8 s per dataset (the first
+   version recomputed every step AUC inside every resample and had not finished after 40 min, 1 Nov).
 
-Cost, measured: 0.6 s per trajectory on the RTX 3070 (6 s on the Mac GPU), so about 1 h 45 min for the 10,000
-train trajectories; the analysis is seconds.
+Cost, measured: 0.41 s per trajectory on the RTX 3070 with `--impl rows` (34 min for the 5,000 HotpotQA
+trajectories, 2.44 it/s; 6 s per trajectory on the Mac GPU); the analysis is 8 s per dataset.
 
 ## E2 — adapter label conditions (RQ1, RQ3) → Table 1(b) `scripts/experiments/e2_adapter.sh`
 
