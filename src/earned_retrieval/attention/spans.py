@@ -32,6 +32,7 @@ class TurnSpans:
     doc_ids: list[str] = field(default_factory=list)
     next_step: Span | None = None                        # generated tokens after </information> up to next </search> / </answer>
     history: Span = (0, 0)                               # s_t: everything generated before q_t
+    next_reasoning: Span | None = None                   # r_{t+1}: the <think> text right after </information> (proposal's J_t source)
 
 
 @dataclass
@@ -111,7 +112,32 @@ def parse_char_spans(raw: str, retrieved_ids: list[list[str]] | None = None, que
     answers = list(ANSWER_RE.finditer(raw, gen_start))
     if answers:
         ans = (answers[-1].start(1), answers[-1].end(1))
+    # r_{t+1}: the reasoning the agent wrote after reading turn t's passages (next turn's reasoning span, or, after the
+    # last search, the <think> text between </information> and <answer>)
+    for i, tu in enumerate(turns):
+        if tu.information is None:
+            continue
+        if i + 1 < len(turns):
+            tu.next_reasoning = turns[i + 1].reasoning
+        else:
+            r0 = tu.information[1]
+            am = ANSWER_RE.search(raw, r0)
+            r1 = am.start() if am else len(raw)
+            tu.next_reasoning = _narrow_think(raw, r0, r1)
     return TrajSpans(gen_start, _question_span(raw, gen_start, question), turns, ans)
+
+
+def _narrow_think(raw: str, r0: int, r1: int) -> Span | None:
+    """Narrow [r0, r1) to the text inside <think>…</think> when the tags are present; None if empty."""
+    seg = raw[r0:r1]
+    mo = THINK_OPEN_RE.search(seg)
+    mc = THINK_CLOSE_RE.search(seg)
+    if mo:
+        a = r0 + mo.end()
+        b = (r0 + mc.start()) if mc and mc.start() > mo.end() else r1
+    else:
+        a, b = r0, r1
+    return (a, b) if b > a else None
 
 
 # ------------------------------------------------------------------ char -> token mapping

@@ -31,7 +31,7 @@ stamp="$(date '+%Y-%m-%d %H:%M %Z')"
 echo "[backup] root: $ROOT   ($stamp)"
 
 # 1. this Mac: rsync (additive, no --delete) the raw results, aggregates, audits, logs and staged zips
-for d in results/chunks results/aggregated results/bench results/machines logs to_export/results; do
+for d in results/chunks results/aggregated results/bench results/machines results/ours logs to_export/results; do
   [ -d "$d" ] || continue
   mkdir -p "$ROOT/$MAC/$d"
   rsync -a --no-perms --omit-dir-times "$d/" "$ROOT/$MAC/$d/"
@@ -42,9 +42,9 @@ echo "[backup] Mac: $(find "$ROOT/$MAC/results/chunks" -name '*.jsonl' | wc -l |
 if [ "$LOCAL_ONLY" = 0 ]; then
   if ssh -o ConnectTimeout=20 "$LAPTOP_SSH" 'exit' 2>/dev/null; then
     tmp="$(mktemp -d)"
-    if ssh "$LAPTOP_SSH" "wsl -d Ubuntu-24.04 -u root -- bash -lc 'cd $LAPTOP_REPO && tar cf - results/chunks results/bench logs to_export/results 2>/dev/null'" \
+    if ssh "$LAPTOP_SSH" "wsl -d Ubuntu-24.04 -u root -- bash -lc 'cd $LAPTOP_REPO && tar cf - results/chunks results/bench results/ours logs to_export/results 2>/dev/null'" \
          | tar xf - -C "$tmp" 2>/dev/null; then
-      for d in results/chunks results/bench logs to_export/results; do
+      for d in results/chunks results/bench results/ours logs to_export/results; do
         [ -d "$tmp/$d" ] || continue
         mkdir -p "$ROOT/$LAPTOP/$d"
         rsync -a --no-perms --omit-dir-times "$tmp/$d/" "$ROOT/$LAPTOP/$d/"

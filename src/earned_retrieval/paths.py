@@ -9,6 +9,7 @@ All text files are UTF-8 regardless of OS (Windows would otherwise default to cp
 """
 from __future__ import annotations
 
+import gzip
 import json
 import os
 import platform
@@ -31,8 +32,15 @@ def split_path(dataset: str, split: str) -> Path:
     return DATA / dataset / f"{split}.jsonl"
 
 
+def open_text(path: Path | str, mode: str = "r"):
+    """Open a text file UTF-8; `.gz` paths are read/written through gzip transparently."""
+    if str(path).endswith(".gz"):
+        return gzip.open(path, mode + "t", encoding="utf-8")
+    return open(path, mode, encoding="utf-8")
+
+
 def read_jsonl(path: Path | str) -> list[dict]:
-    with open(path, encoding="utf-8") as f:
+    with open_text(path) as f:
         return [json.loads(line) for line in f if line.strip()]
 
 
