@@ -46,9 +46,13 @@ trajectories, 2.44 it/s; 6 s per trajectory on the Mac GPU); the analysis is 8 s
 
 ## E2 — adapter label conditions (RQ1, RQ3) → Table 1(b) `scripts/experiments/e2_adapter.sh`
 
-`python -m earned_retrieval.adapter.labels --cond {C1,C1p,C2,C3,C4}` (size-matched, seed-controlled) →
-`python -m earned_retrieval.adapter.train --cond … --seed {0,1,2}`; evaluation = replayed gold recall@3 on
-test trajectories and, for the 2 best conditions, live rollouts (E4). Paired bootstrap over questions.
+Done 3 Dec 2026 (Table 1b). `bash scripts/experiments/e2_adapter.sh` runs `python -m earned_retrieval.adapter.train --dataset <ds>`
+for both datasets (`SMOKE=1` for a one-minute check); log `logs/e2_<ds>.log`, outputs `results/ours/e2/`. Conditions, loss and
+controls follow `research/papers/rq_drafts/` (RQ1: C1, size-matched C1, C2, C3, C4, G1; RQ3: C2-matched, attention mixture / full,
+reciprocal-rank and shuffled controls), for two retrieval inputs (`q` and `<Q> [SEP] <q>`). Inputs: the aggregated train / test E5
+trajectories, the E1 attention file (layer 24, eta = 1) and the E5 index. Everything is tensorised on one device: about 2 s per
+condition for three seeds on the RTX 3070, under 5 min for both datasets including query encoding. Evaluation = Recall@3 / @10
+on every logged test turn with a paired bootstrap over questions; live rollouts for selected adapters are E4.
 
 ## E3 — retriever input conditions (RQ2) → Table 1(c) `scripts/experiments/e3_history.sh`
 

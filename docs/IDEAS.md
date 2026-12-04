@@ -6,6 +6,30 @@ settled items into the plan.
 
 ---
 
+## 3 Dec 2026 — E2 done: neither evidence filtering nor attention weighting helps in replay
+
+- **Implementation.** `adapter/labels.py` and `adapter/train.py` were rewritten from the team drafts now in
+  `research/papers/rq_drafts/` (the old code read pre-chunk paths, had no development split, used the all-layer attention
+  instead of E1's layer 24 / eta = 1, and had no weighting, mined-negative or control conditions). The drafts were treated
+  as a specification to test, not as ground truth. Run on the RTX 3070 laptop only; numbers in Table 1b (docs/TABLES.md).
+- **Result.** With the sub-query input, C2 − C1 is +0.002 (HotpotQA) and −0.003 (MuSiQue) Recall@3; the attention mixture
+  minus uniform weights is −0.000 / −0.001; shuffled attention is indistinguishable from real attention. Gold positives
+  (G1) are the best row by under a point. Every weak condition gains about 2 points on MuSiQue and nothing on HotpotQA.
+- **Problems found in the drafts.** (1) They feed the retriever `Format(Q, q)`, but the trajectories were collected with
+  the sub-query alone; under that input the weak positives are another retriever's output, so every condition (C1
+  included) gains ~7 points on MuSiQue by re-learning the sub-query retriever, and loses 3–6 points on HotpotQA where
+  `<Q> [SEP] <q>` is already the better input (0.782 vs 0.639 Recall@3 frozen). (2) With the sub-query input the weak
+  positives are E5's own top-3, so the conditions can differ only through trajectory selection. (3) A raw C2 − C1 gap
+  must be read against the size-matched C1: the +2.2 points on HotpotQA under `<Q> [SEP] <q>` are exactly 0.000 against it.
+- **Choices the drafts leave open, fixed here and not tuned:** K = 16 negatives from the frozen-E5 top-100, at most 4
+  swapped in C4, input template `<Q> [SEP] <q>`, shared (T, lr, updates) selected on C1.
+- **Laptop access.** The IR clone lives in the `srishti` Windows user's Ubuntu-24.04 (`/root/IR_Project`); the
+  `fta_winlaptop` key logs into that account. `scripts/pull_laptop_results.sh` still expects an ssh host `winbox`.
+- Next: E3 (needs an attention pass over the test trajectories), then E4 live rollouts if any adapter is worth it; the
+  rank + attention combination test from 2 Nov is still open.
+
+---
+
 ## 2 Nov 2026 — E1 done: both gates pass (go)
 
 Teacher-forced attention pass over the 10,000 E5 train trajectories on the RTX 3070 (`--impl rows`, 34 min HotpotQA at

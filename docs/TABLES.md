@@ -146,22 +146,79 @@ RQ1 phenomenon the proposal predicts; the 500-question rows will say whether it 
 
 ---
 
-## Table 1b. Query-adapter label conditions (RQ1, RQ3) — replay on logged test trajectories
+## Table 1b. Query-adapter supervision conditions (RQ1, RQ3) — replay on held-out search states
 
-*Engine for the logged trajectories: ___ . Adapter: rank 16, 3 seeds, size-matched to the smallest cell (n_pairs = ?). Metric = gold recall when each logged sub-query is re-embedded through the adapter and top-3 is re-retrieved from the frozen E5 index. Last two columns: live rollout for the cells marked †.*
+*Measured 3 Dec 2026 on the RTX 3070 laptop (tanush-laptop-rtx3070-wsl2, cuda, torch-2.11.0+cu130, commit bd9d083+dirty); source `results/ours/e2/e2_<dataset>.json`, full tables `results/ours/e2/TABLE1b_<dataset>.md`. Conditions and loss follow `research/papers/rq_drafts/` (rq1 §2, rq3 §1.2): weak positives = every passage shown at the step, explicit negatives only (K = 16 drawn once from the frozen-E5 top-100, never a shown or gold passage; C4 swaps ≤ 4), loss averaged within a trajectory and then over trajectories. Rank-16 adapter, three seeds; temperature, learning rate and update budget are chosen once on C1 by Recall@3 on the 200 development questions and shared by every condition; α, μ and the teacher temperature are chosen the same way. Metric: annotated-evidence Recall@3 on every logged test turn, averaged within a question and then over questions; Δ = paired bootstrap vs the frozen retriever over questions (2,000 resamples, 95 %). Logged trajectories: Table 1a's E5 rows (vLLM bf16, 8 workers).*
 
-| eligibility | target | pairs | HotpotQA Rec@turn | Rec. | raw-Q R@3 | MuSiQue Rec@turn | Rec. | raw-Q R@3 | live EM † | live Uns.↓ † |
+**Input = sub-query only (the input the trajectories were collected with; the frozen retriever reproduces the logged top-3 on 99 % of states).**
+
+| condition | HotpotQA steps | R@3 | Δ R@3 | R@10 | coverage | MuSiQue steps | R@3 | Δ R@3 | R@10 | coverage |
 |---|---|---|---|---|---|---|---|---|---|---|
-| identity (no adapter) | — | 0 | ? | ? | 0.782 | ? | ? | 0.349 | ? | ? |
-| All (C1′) | exposure | ? | ? ± ? | ? ± ? | ? | ? | ? | ? | | |
-| Correct, EM = 1 (C1) | exposure | ? | ? | ? | ? | ? | ? | ? | | |
-| Evidence, EM = 1 ∧ Rec = 1 (C2) | exposure | ? | ? | ? | ? | ? | ? | ? | † ? | † ? |
-| Evidence + audited lucky negatives (C3, if audit passes) | exposure | ? | ? | ? | ? | ? | ? | ? | | |
-| Evidence | attention (C4) | ? | ? | ? | ? | ? | ? | ? | † ? | † ? |
-| All | attention | ? | ? | ? | ? | ? | ? | ? | | |
-| gold-positive reference (headroom) | gold | ? | ? | ? | ? | ? | ? | ? | | |
+| frozen E5 (no adapter) | 0 | 0.639 | — | 0.735 | 0.842 | 0 | 0.315 | — | 0.413 | 0.527 |
+| C1 correct trajectories | 4984 | 0.634 | -0.005 [-0.010, -0.001] | 0.735 | 0.837 | 3098 | 0.338 | +0.023 [+0.017, +0.028] | 0.448 | 0.554 |
+| C1 size-matched to C2 | 4148 | 0.633 | -0.006 [-0.011, -0.002] | 0.734 | 0.836 | 2264 | 0.339 | +0.024 [+0.018, +0.030] | 0.449 | 0.558 |
+| C2 correct ∧ full coverage | 4308 | 0.636 | -0.003 [-0.007, +0.001] | 0.734 | 0.839 | 2214 | 0.336 | +0.020 [+0.015, +0.026] | 0.443 | 0.549 |
+| C3 evidence-weighted | 4984 (alpha=0.5) | 0.635 | -0.005 [-0.009, -0.001] | 0.736 | 0.838 | 3098 (alpha=0.5) | 0.338 | +0.023 [+0.017, +0.028] | 0.449 | 0.552 |
+| C4 Lucky-pool negatives | 4308 (mu=0.02) | 0.635 | -0.004 [-0.008, -0.000] | 0.733 | 0.838 | 2214 (mu=0.02) | 0.336 | +0.021 [+0.015, +0.027] | 0.443 | 0.550 |
+| G1 newly acquired gold | 6189 | 0.640 | +0.001 [-0.004, +0.006] | 0.740 | 0.839 | 6387 | 0.341 | +0.026 [+0.019, +0.033] | 0.450 | 0.558 |
+| C2-matched (uniform, β = 0) | 4308 | 0.636 | -0.003 [-0.007, +0.001] | 0.734 | 0.839 | 2213 | 0.336 | +0.020 [+0.015, +0.026] | 0.443 | 0.549 |
+| R3-A-mixed (attention, β = 0.5) | 4308 | 0.636 | -0.003 [-0.007, +0.001] | 0.735 | 0.838 | 2213 | 0.335 | +0.020 [+0.014, +0.026] | 0.443 | 0.548 |
+| R3-A-full (attention, β = 1) | 4308 | 0.637 | -0.002 [-0.007, +0.002] | 0.735 | 0.839 | 2213 | 0.333 | +0.018 [+0.012, +0.024] | 0.443 | 0.546 |
+| R3-B reciprocal-rank mixture | 4308 | 0.635 | -0.005 [-0.009, -0.000] | 0.733 | 0.838 | 2213 | 0.338 | +0.022 [+0.016, +0.028] | 0.445 | 0.552 |
+| R3-C shuffled attention weights | 4308 | 0.636 | -0.004 [-0.008, +0.001] | 0.734 | 0.838 | 2213 | 0.336 | +0.020 [+0.014, +0.026] | 0.441 | 0.548 |
 
-Contrasts to report with CIs: Correct vs Evidence (filtering), All vs Correct (LRAT claim), Evidence/exposure vs Evidence/attention (attention targets), Evidence vs gold reference (headroom).
+Shared settings (HotpotQA / MuSiQue): T = 0.02 / 0.05, lr = 0.003 / 0.003, 312 / 245 updates; development R@3 frozen → C1: 0.648 → 0.641 / 0.366 → 0.385.
+
+| contrast (b − a), Δ R@3 | HotpotQA | MuSiQue |
+|---|---|---|
+| C2 − C1 | +0.002 [-0.000, +0.005] | -0.002 [-0.005, -0.000] |
+| C2 − C1-size-matched | +0.003 [+0.000, +0.006] | -0.004 [-0.006, -0.001] |
+| C3 − C1 | +0.001 [-0.001, +0.002] | -0.000 [-0.002, +0.001] |
+| C3 − C2 | -0.002 [-0.004, +0.001] | +0.002 [+0.000, +0.004] |
+| C4 − C2 | -0.001 [-0.003, +0.001] | +0.001 [-0.001, +0.002] |
+| G1 − C2 | +0.004 [+0.000, +0.007] | +0.006 [+0.002, +0.010] |
+| R3-A-mixed − C2-matched | -0.000 [-0.002, +0.002] | -0.001 [-0.002, +0.001] |
+| R3-A-full − C2-matched | +0.001 [-0.002, +0.003] | -0.002 [-0.005, -0.000] |
+| R3-B − C2-matched | -0.002 [-0.003, -0.000] | +0.002 [+0.001, +0.003] |
+| R3-C − C2-matched | -0.001 [-0.002, +0.001] | -0.000 [-0.002, +0.001] |
+| R3-A-mixed − R3-B | +0.001 [-0.001, +0.003] | -0.002 [-0.004, -0.001] |
+| R3-A-mixed − R3-C | +0.000 [-0.001, +0.002] | -0.000 [-0.002, +0.001] |
+
+**Input = `<Q> [SEP] <q>` (the drafts' Format(Q, q); the frozen retriever reproduces the logged top-3 on only 17–30 % of states, so gains here include re-learning the sub-query retriever).**
+
+| condition | HotpotQA steps | R@3 | Δ R@3 | R@10 | coverage | MuSiQue steps | R@3 | Δ R@3 | R@10 | coverage |
+|---|---|---|---|---|---|---|---|---|---|---|
+| frozen E5 (no adapter) | 0 | 0.782 | — | 0.880 | 0.848 | 0 | 0.332 | — | 0.447 | 0.411 |
+| C1 correct trajectories | 4984 | 0.726 | -0.056 [-0.062, -0.050] | 0.841 | 0.800 | 3098 | 0.409 | +0.077 [+0.069, +0.086] | 0.557 | 0.509 |
+| C1 size-matched to C2 | 4148 | 0.747 | -0.035 [-0.041, -0.029] | 0.860 | 0.819 | 2264 | 0.400 | +0.068 [+0.060, +0.077] | 0.550 | 0.501 |
+| C2 correct ∧ full coverage | 4308 | 0.747 | -0.035 [-0.040, -0.029] | 0.859 | 0.821 | 2214 | 0.407 | +0.075 [+0.067, +0.085] | 0.552 | 0.508 |
+| C3 evidence-weighted | 4984 (alpha=0.75) | 0.724 | -0.059 [-0.065, -0.052] | 0.841 | 0.798 | 3098 (alpha=0.5) | 0.410 | +0.078 [+0.070, +0.087] | 0.558 | 0.512 |
+| C4 Lucky-pool negatives | 4308 (mu=0.02) | 0.755 | -0.028 [-0.032, -0.023] | 0.862 | 0.827 | 2214 (mu=0.02) | 0.412 | +0.080 [+0.071, +0.089] | 0.556 | 0.511 |
+| G1 newly acquired gold | 6189 | 0.777 | -0.005 [-0.009, -0.001] | 0.879 | 0.846 | 6387 | 0.387 | +0.055 [+0.045, +0.066] | 0.531 | 0.483 |
+| C2-matched (uniform, β = 0) | 4308 | 0.747 | -0.035 [-0.040, -0.029] | 0.859 | 0.821 | 2213 | 0.406 | +0.074 [+0.065, +0.083] | 0.551 | 0.505 |
+| R3-A-mixed (attention, β = 0.5) | 4308 | 0.746 | -0.036 [-0.042, -0.030] | 0.859 | 0.820 | 2213 | 0.407 | +0.075 [+0.066, +0.084] | 0.554 | 0.507 |
+| R3-A-full (attention, β = 1) | 4308 | 0.754 | -0.029 [-0.034, -0.023] | 0.865 | 0.827 | 2213 | 0.405 | +0.073 [+0.065, +0.083] | 0.553 | 0.506 |
+| R3-B reciprocal-rank mixture | 4308 | 0.766 | -0.016 [-0.021, -0.011] | 0.873 | 0.837 | 2213 | 0.407 | +0.075 [+0.066, +0.084] | 0.553 | 0.507 |
+| R3-C shuffled attention weights | 4308 | 0.762 | -0.020 [-0.026, -0.015] | 0.870 | 0.833 | 2213 | 0.403 | +0.071 [+0.063, +0.080] | 0.550 | 0.503 |
+
+Shared settings (HotpotQA / MuSiQue): T = 0.01 / 0.02, lr = 0.003 / 0.001, 78 / 245 updates; development R@3 frozen → C1: 0.792 → 0.785 / 0.430 → 0.510.
+
+| contrast (b − a), Δ R@3 | HotpotQA | MuSiQue |
+|---|---|---|
+| C2 − C1 | +0.022 [+0.018, +0.025] | -0.001 [-0.005, +0.002] |
+| C2 − C1-size-matched | -0.000 [-0.003, +0.003] | +0.007 [+0.004, +0.010] |
+| C3 − C1 | -0.002 [-0.004, -0.000] | +0.001 [-0.000, +0.003] |
+| C3 − C2 | -0.024 [-0.028, -0.020] | +0.003 [+0.000, +0.005] |
+| C4 − C2 | +0.007 [+0.005, +0.010] | +0.004 [+0.002, +0.006] |
+| G1 − C2 | +0.030 [+0.025, +0.035] | -0.020 [-0.025, -0.015] |
+| R3-A-mixed − C2-matched | -0.001 [-0.002, +0.000] | +0.001 [-0.000, +0.003] |
+| R3-A-full − C2-matched | +0.006 [+0.004, +0.009] | -0.000 [-0.003, +0.002] |
+| R3-B − C2-matched | +0.019 [+0.016, +0.021] | +0.001 [+0.000, +0.002] |
+| R3-C − C2-matched | +0.014 [+0.012, +0.017] | -0.002 [-0.004, -0.001] |
+| R3-A-mixed − R3-B | -0.020 [-0.023, -0.018] | +0.000 [-0.001, +0.002] |
+| R3-A-mixed − R3-C | -0.016 [-0.018, -0.013] | +0.004 [+0.002, +0.006] |
+
+**Reading.** (1) *RQ1 is not supported in replay.* With the sub-query input, C2 − C1 is a fraction of a point and changes sign between the datasets; under `<Q> [SEP] <q>` the 2-point HotpotQA gap between C2 and C1 disappears against the size-matched C1 (0.000), so it is a data-size effect, not an effect of evidence filtering. C3 and C4 stay within half a point of C1/C2. (2) *RQ3 is not supported in replay.* The attention mixture is indistinguishable from uniform weights on the same data, and it does not beat the shuffled-weight or reciprocal-rank controls consistently (on HotpotQA with `<Q> [SEP] <q>` both controls beat it). (3) *The adapter itself moves little.* With the sub-query input every weak condition is at or just below the frozen retriever on HotpotQA and about 2 points above it on MuSiQue, C1 included; gold positives (G1) are the best row by 0.3–0.6 points. The ~7-point MuSiQue gains under `<Q> [SEP] <q>` are shared by every condition and come from undoing the input change. (4) *Not covered:* live rollouts (E4), other negative-sampling choices (K, M, V are fixed, not tuned), and turn-specific relevance (Recall is scored against the whole question's gold set). All five unit checks of rq3 §1.3.3 pass in every run (`self_checks` in the JSON).
 
 ---
 
