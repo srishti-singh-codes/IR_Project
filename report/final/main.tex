@@ -1,0 +1,204 @@
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\setlength{\headheight}{21pt}
+\input{generated}
+% \todo marks text the team still has to supply or confirm; search for it before submitting.
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Earned, Not Lucky: Do Evidence, History and Attention Signals Improve Retrieval for a Frozen Search Agent?\texorpdfstring{ \\ \large Final Project Report --- CS 646, Fall 2026}{ (Final Project Report, CS 646, Fall 2026)}}
+
+\author{Srishti Singh}
+\author{Srijan Kumar Dubey}
+\author{Tanush Mohindra}
+\author{Vaibhav Kumar}
+\author{Yuan-Jhe Yin}
+\affiliation{\institution{University of Massachusetts Amherst}\city{Amherst}\state{MA}\country{USA}}
+
+\begin{abstract}
+Retrievers for search agents are trained on the agent's own trajectories, usually keeping a trajectory because its final answer was correct. We ask whether three signals that every trajectory of a frozen, open-weight agent already contains can give a better retriever without changing the agent: whether the gold evidence was actually retrieved (RQ1), which part of its history the agent attends to while it writes a search query (RQ2), and which retrieved passage it attends to after reading (RQ3). We test each signal with a controlled comparison on HotpotQA and MuSiQue, using a frozen Search-R1 agent, a frozen E5 encoder and a 25K-parameter query adapter as the only trained component. The premises hold: a sizeable share of correct answers is reached without the full evidence, and post-read attention separates gold from non-gold passages well above chance. The interventions built on them do not pay off in our setting: filtering or down-weighting unsupported trajectories, attention-weighted positives, and attention-selected history each match their uniform or simpler baseline within a fraction of a point, while the format of the retriever's input (with or without the original question) moves retrieval far more than any of the three signals. We report the controls that separate these effects, including two that would otherwise have produced false positives.
+\end{abstract}
+
+\begin{document}
+\maketitle
+
+%% ============================================================
+\section{Introduction}
+Search agents such as Search-R1~\cite{jin2025searchr1} answer multi-hop questions by alternating reasoning, search queries and reading. They are trained against a fixed, off-the-shelf retriever, and that retriever is a bottleneck: an oracle retriever would raise such an agent's F1 by up to 26.8\% (relative)~\cite{zeng2026cosearch}. A line of recent work therefore trains retrievers \emph{for} agents from the agents' own trajectories~\cite{liu2026agenticr,alam2026criticr,zhou2026lrat,chen2026agentir,chen2026iter}. Three practices in that work are open to question. Trajectories are kept because the answer was correct, although an agent can answer correctly without the evidence~\cite{wang2026pathrouter}. History is given to the retriever as whole segments, and papers disagree on which segments help. Passage-level labels come from a second, large LLM that reads the agent's reasoning.
+
+We study whether a frozen, open-weight agent already exposes cheaper signals for all three: annotated evidence coverage of a trajectory (RQ1), the agent's attention over its history while it writes a query (RQ2), and its attention over the passages it has just read (RQ3). The agent is never updated, so every change is attributable to the retriever. We (i) measured the premises on 10,000 training trajectories, (ii) trained the same rank-16 query adapter under matched supervision conditions and replayed 9,000 logged test search states, (iii) replayed seven retriever-input conditions under one token budget, and (iv) ran live rollouts for the selected configurations.
+
+\textbf{Findings.} The premises hold: \luckyCorrectH\% (HotpotQA) and \luckyCorrectM\% (MuSiQue) of correct training answers lack full evidence, and post-read attention ranks gold above non-gold passages of the same step with AUC \aucAttH{} / \aucAttM. None of the three interventions beats its matched baseline by a margin we can distinguish from zero in both datasets. The largest effect in the study is one we did not set out to test: prepending the original question to the sub-query. Our contributions are the controlled comparisons themselves, a reusable cross-platform implementation, and an account of two confounds (input format and training-set size) that would have turned null results into apparent gains.
+
+%% ============================================================
+\section{Related Work}
+\paragraph{Correct answers are not always earned.}
+LRAT trains only on trajectories with a correct final answer~\cite{zhou2026lrat}; Agentic-R prefers passages that lead the agent to the correct answer~\cite{liu2026agenticr}. PathRouter calls trajectories that are correct but barely overlap the gold evidence \emph{shortcut successes} and down-weights them in the agent's RL reward~\cite{wang2026pathrouter}; CoSearch gates its answer reward on evidence being ranked~\cite{zeng2026cosearch}. Both act on the agent. RQ1 applies the evidence check to the \emph{retriever's} training data for a frozen agent.
+
+\paragraph{History is added in whole segments.}
+Agentic-R prepends the question~\cite{liu2026agenticr}, AgentIR the current reasoning~\cite{chen2026agentir}, ITER the question, reasoning and earlier sub-queries~\cite{chen2026iter}, with conflicting ablations. Outside search agents, history is selected by attention: DRAGIN builds queries from the tokens a model attends to~\cite{su2024dragin}, and ADKE extracts history keywords from an LLM's attention while it rewrites a query~\cite{zhao2026attention}; QRHead selects retrieval-oriented heads~\cite{zhang2025qrhead} and RECOMP compresses at sentence level~\cite{xu2024recomp}. RQ2 transfers attention-based selection to an agent's self-generated history, with no retriever training.
+
+\paragraph{Passage-level labels rely on an LLM judge.}
+Critic-R uses a critic of up to 72B parameters~\cite{alam2026criticr} and LRAT an LLM judge~\cite{zhou2026lrat} to read the post-read reasoning. FiD-KD showed for single-turn QA that a reader's own attention can label passages~\cite{izacard2021distilling}, and REPLUG that a frozen reader can supervise a retriever~\cite{shi2024replug}. RQ3 asks whether a search agent's post-read attention can weight positives in the multi-turn setting.
+
+\paragraph{Where we differ.} Prior work reports end-to-end gains of a full method. We isolate each signal against a baseline that differs in that signal only, on the same trajectories, with size-matched, shuffled and rank controls.
+
+%% ============================================================
+\section{Problem Statement and Research Questions}
+An agent answers question $Q$ over corpus $\mathcal{C}$. At turn $t$ it writes reasoning $r_t$, a sub-query $q_t$, and reads the top-$k$ passages $D_t$ ($k{=}3$); after at most four searches it outputs answer $A$. A trajectory is $\tau=(Q,r_1,q_1,D_1,\dots,r_n,q_n,D_n,A)$; $M_t=D_1\cup\dots\cup D_{t-1}$ are the passages already shown. The agent is frozen. \textbf{Input} to the retriever at turn $t$: a text $x_t$ built from $q_t$, $Q$ and the history; \textbf{output}: $D_t\subset\mathcal{C}$. With gold answer $A^*$ and gold supporting passages $G$, correctness is $C=\mathbf{1}[\mathrm{EM}(A,A^*)=1]$ and evidence coverage is $e=|\bigcup_t D_t\cap G|/|G|$. A correct trajectory is \emph{faithful} if $e=1$ and \emph{lucky} otherwise. These are operational labels: coverage does not prove the agent used the passages.
+
+\smallskip\noindent\textbf{RQ1.} Does restricting, down-weighting or negative-mining by evidence coverage improve a retriever trained on success-conditioned weak positives?\\
+\textbf{RQ2.} Does attention-guided selection of history improve evidence retrieval over current-reasoning and budget-matched history baselines, with no training?\\
+\textbf{RQ3.} Do post-read attention weights on the positives improve the adapter over uniform weights on identical data?
+
+%% ============================================================
+\section{Approach}
+\label{sec:approach}
+\paragraph{Shared retriever and objective.}
+All trained conditions use frozen E5-base-v2~\cite{wang2022e5} with a rank-16 residual query adapter, $\hat z_t=\mathrm{norm}(z_t+UVz_t)$, $U\in\mathbb{R}^{768\times16}$ zero-initialised, 24,576 parameters; passage vectors and the index never change. For a kept trajectory every distinct shown passage is a weak positive, $\mathcal{P}_t=\mathrm{Unique}(D_t)$, contrasted only with an explicit negative set $\mathcal{N}_t$ (16 passages drawn once from the frozen-E5 top 100, never a shown or gold passage):
+\begin{equation}
+\ell_{tp}=-\log\frac{e^{s(x_t,p)/T}}{e^{s(x_t,p)/T}+\sum_{n\in\mathcal{N}_t}e^{s(x_t,n)/T}},\quad
+\ell_t=\sum_{p\in\mathcal{P}_t}y_t(p)\,\ell_{tp},
+\end{equation}
+\begin{equation}
+\mathcal{L}=\textstyle\sum_i w_i\,\bar\ell_i\,/\,\sum_i w_i,
+\end{equation}
+with $\bar\ell_i$ the mean of $\ell_t$ over trajectory $i$'s steps. RQ1 varies $w_i$ and $\mathcal{N}_t$; RQ3 varies only $y_t$.
+
+\paragraph{RQ1 conditions.}
+\textbf{C1}: all correct trajectories. \textbf{C2}: faithful only. \textbf{C3}: lucky trajectories weighted $\alpha\in\{0.25,0.5,0.75\}$. \textbf{C4}: C2, with up to four negatives swapped for E5-ranked passages from lucky trajectories that are not gold and score at least $\mu$ below the best positive. \textbf{G1}: positives are newly acquired gold passages $(D_t\cap G)\setminus M_t$, from any trajectory (a gold-supervised reference). A \textbf{size-matched C1} uses as many correct trajectories as C2 has.
+
+\paragraph{RQ2 conditions.}
+No training. The input is $x_t=Q\,[\mathrm{SEP}]\,q_t\,[\mathrm{SEP}]\,\phi_B$, with at most $B{=}64$ E5 tokens of history in whole units. Following ADKE~\cite{zhao2026attention}, each query token uses the attention row that predicted it, averaged over the heads of one layer. Over eligible history tokens (reasoning, earlier queries, earlier passages; no question, prompt or delimiters) each query position gets a normalised attention entropy; 60\% of positions are kept and their three most-attended content words become seeds. \textbf{B6} adds the sentences containing the best seeds; \textbf{B5} adds the seed words. Baselines: \textbf{B0} $q_t$; \textbf{B1} $Q\oplus q_t$; \textbf{B2} B1 + current reasoning; \textbf{B3}/\textbf{B4} B1 + most recent / random sentences.
+
+\paragraph{RQ3 conditions.}
+On the C2 pool, with inputs and negatives fixed, the attention density of passage $d$ is the mean attention from the first 128 post-read reasoning tokens to the passage's tokens, divided by its length. A softmax over the step's positives with temperature $T_a$ gives $p^{\mathrm{att}}_t$, and $y_t(p)=(1-\beta)/|\mathcal{P}_t|+\beta\,p^{\mathrm{att}}_t(p)$. $\beta{=}0$ is \textbf{C2-matched}; \textbf{R3-A} uses $\beta\in\{0.5,1\}$; \textbf{R3-B} replaces attention by reciprocal E5 rank; \textbf{R3-C} permutes the R3-A weights within each turn.
+
+\paragraph{What is original.} The evidence-coverage conditions for retriever training, the transfer of ADKE-style selection to agent history at sentence level, attention-weighted positives with rank and shuffle controls, and the implementation. Adopted: Search-R1's agent and prompt, E5, the released Agentic-R and Critic-Embed retrievers, and the InfoNCE-style loss.
+
+\paragraph{Design choices.} Freezing the agent and the encoder makes each contrast attributable; a small adapter trains in seconds, which allowed three seeds and every control. All choices ($T$, learning rate, update budget, $\alpha$, $\mu$, $T_a$, attention layer) are made on 200 development questions held out of the training split; the shared settings are chosen once, on C1, and reused for every condition.
+
+%% ============================================================
+\section{Experiments}
+\subsection{Datasets}
+HotpotQA~\cite{yang2018hotpotqa} (distractor setting) and MuSiQue~\cite{trivedi2022musique} (answerable subset) provide gold supporting paragraphs, which the coverage label needs. Following the Graph-R1 setting~\cite{luo2026graphr1}, we sample 5,000 training and 2,000 test questions per dataset (seed 0; test from the official dev splits) and index the union of their candidate paragraphs: 122,003 passages in one shared index, so every question's gold passages and distractors are in the corpus.
+
+\subsection{Evaluation}
+\emph{Replay} (RQ1--3): every logged test search step is a fixed state; we re-run retrieval for it. RQ1/RQ3 report annotated-evidence Recall@3 per state; RQ2 reports NewGoldRecall@3 $=|L_3\cap(G\setminus M_t)|/|G\setminus M_t|$ on states with unread gold. Scores are averaged within a question, then over questions. \emph{Live}: fresh rollouts scored by EM, F1 (Search-R1's normalisation), trajectory gold recall and the lucky share. Every contrast is paired on the same questions with a 2,000-resample bootstrap over questions; adapters use three seeds. The agent, prompt, corpus, $k$ and turn limit are identical in every row.
+
+\subsection{Setup, Code and Baselines}
+Agent: released Search-R1 checkpoint (Qwen2.5-3B-Instruct, PPO v0.3)~\cite{jin2025searchr1}, bf16, greedy, 512 new tokens per turn, served with vLLM at a fixed batching setting. Retrievers: BM25 (bm25s~\cite{bm25s}, $k_1{=}0.9$, $b{=}0.4$), E5-base-v2, and the released Agentic-R\_e5~\cite{liu2026agenticr} and Critic-Embed~\cite{alam2026criticr}, each in its own query format. Adapter: AdamW, batch 64; $T\in\{0.01,0.02,0.05,0.1\}$, learning rate $\in\{3\!\cdot\!10^{-4},10^{-3},3\!\cdot\!10^{-3}\}$ and up to ten epochs searched on C1; about two seconds per condition for three seeds on one 8\,GB GPU. Attention is read in one teacher-forced pass per trajectory (0.4--0.75\,s) by recomputing only the needed attention rows from each layer's queries and keys. We implemented the corpus builder, retrieval, rollout loop, attention passes, adapter trainer, replay harnesses and statistics in one package that runs on CUDA, Apple silicon and CPU; the upstream repositories are used for reference only. Code, result files and the scripts that generate every number in this report: \url{https://github.com/srishti-singh-codes/IR_Project}. \todo{confirm the repository is public before submitting}
+
+The baselines are the frozen retrievers above (all our own runs; Table~\ref{tab:base}) and, for each research question, the condition that differs from ours in one factor only: C1 and size-matched C1 for RQ1, B2 (with B3/B4 as cheap selection rules) for RQ2, and C2-matched with the rank and shuffle controls for RQ3.
+
+\begin{table}[t]
+\caption{Frozen retrievers under the frozen agent, 2,000 test questions per dataset (our runs). Rec.\ = gold-passage recall of the trajectory; Lucky = correct answers with Rec.$<$1. All in \%.}
+\label{tab:base}
+\footnotesize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}l rrr rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{HotpotQA} & \multicolumn{3}{c}{MuSiQue} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Retriever & EM & Rec. & Lucky & EM & Rec. & Lucky \\
+\midrule
+BM25 & 43.6 & 74.9 & 25.2 & 17.6 & 45.6 & 43.9 \\
+E5-base-v2 & 46.6 & 84.2 & 13.4 & 19.2 & 52.7 & 39.2 \\
+Agentic-R\_e5 (released) & 45.5 & 84.7 & 13.7 & 19.6 & 51.9 & 40.7 \\
+Critic-Embed (released) & 45.8 & 82.2 & 15.5 & 20.5 & 52.5 & 44.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results}
+\paragraph{Premises (E1).} On the 10,000 training trajectories, \luckyCorrectH\% / \luckyCorrectM\% of correct answers are lucky. Post-read attention at layer 24 of 36, length-normalised (both chosen on development questions), has within-step AUC \aucAttH{} \aucAttCIH{} on HotpotQA and \aucAttM{} \aucAttCIM{} on MuSiQue; a within-step shuffle gives 0.50. The retriever's own rank is a stronger detector (\aucRankH{} / \aucRankM), and adding attention to rank changes AUC by \aucComboDeltaH{} / \aucComboDeltaM.
+
+\begin{table}[t]
+\caption{RQ1 and RQ3: Recall@3 (\%) on held-out search states, sub-query input, mean of three seeds. $\Delta$ = paired difference to frozen E5 in points with 95\% interval; bold = interval excludes 0.}
+\label{tab:adapter}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l rr rr@{}}
+\toprule
+ & \multicolumn{2}{c}{HotpotQA} & \multicolumn{2}{c}{MuSiQue} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Supervision & R@3 & $\Delta$ & R@3 & $\Delta$ \\
+\midrule
+\tabAdapterRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{RQ2: replay on \statesEH{} / \statesEM{} logged states, frozen E5, 64-token history budget. NGR = NewGoldRecall@3, R@3 and R@20 against all gold passages (\%).}
+\label{tab:history}
+\footnotesize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}l rrr rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{HotpotQA} & \multicolumn{3}{c}{MuSiQue} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Retriever input & NGR & R@3 & R@20 & NGR & R@3 & R@20 \\
+\midrule
+\tabHistoryRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{RQ1 and RQ3 (Table~\ref{tab:adapter}, Figure~\ref{fig:contrasts}).} C2 minus C1 is \cTwoVsOneqH{} points on HotpotQA and \cTwoVsOneqM{} on MuSiQue. Attention-weighted positives minus uniform weights on the same data is \attVsUniqH{} and \attVsUniqM; against shuffled attention weights it is \attVsShufqH{} and \attVsShufqM.
+
+\paragraph{RQ2 (Table~\ref{tab:history}).} B6 minus B2 on NewGoldRecall@3 is \bSixVsTwoH{} (HotpotQA) and \bSixVsTwoM{} (MuSiQue). B6 exceeds recent sentences by \bSixVsThreeH{} / \bSixVsThreeM{} and random sentences by \bSixVsFourH{} / \bSixVsFourM. Prepending the question (B1 vs.\ B0) changes NewGoldRecall@3 by \bOneVsZeroH{} on HotpotQA and \bOneVsZeroM{} on MuSiQue.
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{fig_contrasts}
+\caption{The comparisons that answer each research question, as paired differences with 95\% intervals.}
+\Description{Forest plot of six paired differences for HotpotQA and MuSiQue; the primary contrasts lie within one point of zero, the comparison against random sentences is clearly positive.}
+\label{fig:contrasts}
+\end{figure}
+
+\begin{table*}[t]
+\caption{Live rollouts of the frozen agent (our runs). $n$ = test questions completed; EM and Rec.\ in \% with the paired difference to the baseline row in parentheses; Lucky = share of correct answers with Rec.$<$1. Runs still in progress when this draft was built: \livePending.}
+\label{tab:live}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\centering
+\begin{tabular}{@{}l rrrr rrrr@{}}
+\toprule
+ & \multicolumn{4}{c}{HotpotQA} & \multicolumn{4}{c}{MuSiQue} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Retriever configuration & $n$ & EM & Rec. & Lucky & $n$ & EM & Rec. & Lucky \\
+\midrule
+\tabLiveRows
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Live rollouts (Table~\ref{tab:live}).} \todo{E4 was still running when this draft was built. After it finishes, run \texttt{bash todo/pull\_results.sh \&\& bash todo/02\_e4\_tables.sh}, then \texttt{make\_tables.py}; the table fills itself. Then replace this paragraph with two sentences: (1) the EM and Rec.\ change of $Q\oplus q_t$ and of $Q\oplus q_t$ + reasoning against the baseline, per dataset, with intervals (macros \texttt{\textbackslash liveQqEmH} etc.); (2) whether any adapter row differs from the baseline.} On the questions completed so far, $Q\oplus q_t$ changes HotpotQA EM by \liveQqEmH{} points and trajectory recall by \liveQqRecH.
+
+\subsection{Analysis}
+\paragraph{RQ1: evidence filtering does not help this adapter.} The comparison is C2 vs.\ C1 in Table~\ref{tab:adapter}. The difference is a fraction of a point and changes sign between datasets; C3 and C4 stay within half a point of both. The reason is visible in the design: with the sub-query input the weak positives are E5's own top three, so C1 and C2 differ only in which trajectories they keep, and lucky trajectories are a minority whose shown passages are still topically close. Direct gold supervision (G1) is the best row but only by 0.3--0.6 points, so the adapter's ceiling, not the label noise, limits these numbers. When the input is $Q\oplus q_t$, C2 beats C1 by \cTwoVsOneQqH{} points on HotpotQA, but it equals the size-matched C1 (\cTwoVsSMQqH): a data-size effect that an unmatched comparison would have reported as a win for filtering.
+
+\paragraph{RQ2: attention selects sensibly but adds nothing over the current reasoning.} The comparison is B6 vs.\ B2 in Table~\ref{tab:history}; the interval includes zero on both datasets. Attention is not noise, since B6 clearly beats recent and random sentences under the same budget, but what it selects is largely what the agent has just written. No history condition beats the best history-free input in the top three (B1 on HotpotQA, B0 on MuSiQue); history does raise Recall@20 by 3--10 points, which would matter to a reranker. Prepending $Q$ helps on two-hop HotpotQA and hurts on MuSiQue, where the full question keeps retrieving first-hop passages the agent has already read.
+
+\paragraph{RQ3: attention is informative, but not as a training weight.} R3-A vs.\ C2-matched isolates the weights; the difference is within $\pm$0.2 points, and the shuffled control performs the same, so the adapter is insensitive to how the positives of a step are weighted. E1 explains part of this: attention adds at most half an AUC point to the retriever's rank, and the positives are already rank-ordered.
+
+\paragraph{Limitations and failure cases.} Baselines matched or beat our variants in every primary contrast. On HotpotQA every weak-supervision condition is at or slightly below frozen E5. The adapter is deliberately small; full encoder fine-tuning could behave differently. Replay scores are against whole-question gold sets, not turn-specific relevance. The corpus is the gold-complete candidate set, not full Wikipedia. Negative sampling (16 from the top 100) was fixed, not tuned. Attention used layer averages, not selected heads. One agent (3B) and one encoder were studied. The baseline rows of Table~\ref{tab:live} mix two machines whose greedy outputs agree on about five questions in six, so live differences under about two EM points are not evidence.
+
+\subsection{Conclusion}
+For a frozen 3B search agent with a frozen E5 encoder and a rank-16 query adapter, the signals are real but the interventions are not useful: a quarter of correct answers lack full evidence and attention identifies gold passages, yet evidence filtering, attention-weighted positives and attention-selected history each tie their matched baseline. The most important condition on this conclusion is the capacity and locus of the trained component: a query-side adapter trained on the retriever's own outputs has little to gain from cleaner or re-weighted versions of those outputs, and the result should not be read as evidence about full retriever fine-tuning.
+
+\section*{Member Contributions}
+\todo{Each member: replace the planned role below with what you actually did, and say what was done jointly. The roles are copied from the Milestone 1 plan and have not been verified.}
+\textbf{Tanush Mohindra}: RQ1 lead (trajectory labelling, adapter conditions C1--C4, RQ1 write-up).
+\textbf{Srishti Singh}: shared infrastructure (retrieval index, frozen-agent integration, baseline and live runs, GPU scheduling, repository).
+\textbf{Vaibhav Kumar}: shared evaluation (metrics, tables and plots, reproducibility checks, report integration).
+\textbf{Srijan Kumar Dubey}: RQ2 lead (attention-based history selection, history baselines, RQ2 write-up).
+\textbf{Yuan-Jhe Yin}: RQ3 lead (passage-attention scoring, AUC analysis, attention-supervised training, RQ3 write-up).
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+\end{document}

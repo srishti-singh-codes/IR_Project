@@ -1,0 +1,147 @@
+% Poster, 48 x 36 in landscape.  Build: tectonic poster.tex   (numbers come from generated.tex, like the report)
+% Red dashed boxes are placeholders: replace their text, then change \begin{todobox} to \begin{block}{...}.
+\documentclass{article}
+\usepackage[paperwidth=48in,paperheight=36in,margin=1.3in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor,graphicx,booktabs,multicol,array}
+\usepackage[most]{tcolorbox}
+\definecolor{navy}{HTML}{14213D}
+\definecolor{teal}{HTML}{1F6F8B}
+\definecolor{rust}{HTML}{C8553D}
+\definecolor{paper}{HTML}{FBFBF8}
+\definecolor{soft}{HTML}{3B4860}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\columnsep}{1.1in}
+\input{generated}
+\newcommand{\body}{\fontsize{30}{39}\selectfont\color{navy}}
+\renewcommand{\small}{\fontsize{24}{31}\selectfont}
+\newtcolorbox{block}[1]{enhanced,breakable=false,colback=white,colframe=teal,boxrule=3pt,arc=14pt,
+  left=22pt,right=22pt,top=20pt,bottom=20pt,before skip=0pt,after skip=30pt,
+  title={\fontsize{38}{46}\selectfont\bfseries #1},coltitle=white,colbacktitle=teal,toptitle=10pt,bottomtitle=10pt}
+\newtcolorbox{keybox}{enhanced,colback=navy,colframe=navy,arc=14pt,left=26pt,right=26pt,top=24pt,bottom=24pt,before skip=0pt,after skip=30pt}
+\newtcolorbox{todobox}[1]{enhanced,colback=rust!6,colframe=rust,boxrule=4pt,arc=14pt,borderline={4pt}{0pt}{rust,dashed},
+  left=22pt,right=22pt,top=20pt,bottom=20pt,before skip=0pt,after skip=30pt,
+  title={\fontsize{34}{42}\selectfont\bfseries TO ADD: #1},coltitle=white,colbacktitle=rust,toptitle=10pt,bottomtitle=10pt}
+\renewcommand{\arraystretch}{1.25}
+
+\begin{document}
+\pagecolor{paper}
+% ---------------------------------------------------------------- header
+{\color{navy}\fontsize{96}{106}\selectfont\bfseries Earned, Not Lucky\par}
+\vspace{10pt}
+{\color{teal}\fontsize{50}{60}\selectfont Do evidence, history and attention signals improve retrieval for a frozen search agent?\par}
+\vspace{16pt}
+{\color{soft}\fontsize{32}{40}\selectfont Srishti Singh \,\textperiodcentered\, Srijan Kumar Dubey \,\textperiodcentered\, Tanush Mohindra \,\textperiodcentered\, Vaibhav Kumar \,\textperiodcentered\, Yuan-Jhe Yin \hfill CS 646, Fall 2026 \,\textperiodcentered\, University of Massachusetts Amherst\par}
+\vspace{14pt}{\color{teal}\rule{\linewidth}{5pt}}\vspace{26pt}
+
+\begin{multicols}{3}
+\body
+% ---------------------------------------------------------------- column 1
+\begin{block}{The question}
+Retrievers for search agents are trained on the agent's own trajectories, usually kept because the final answer was correct. A frozen, open-weight agent already exposes three cheaper signals. Does any of them give a better retriever?
+\vspace{12pt}
+
+\textbf{\color{rust}RQ1 Evidence.} Should the retriever learn from ``lucky'' runs: correct answers reached without all the gold passages?
+
+\textbf{\color{rust}RQ2 History.} Can the agent's attention while it writes a query select the history sentences worth giving to the retriever?
+
+\textbf{\color{rust}RQ3 Attention.} Can the agent's attention over the passages it just read replace an LLM judge as a training label?
+\end{block}
+
+\begin{block}{Setup: everything frozen except 25K parameters}
+\textbf{Agent:} released Search-R1 (Qwen2.5-3B), greedy, 3 passages per search, at most 4 searches; never updated.\\[6pt]
+\textbf{Retriever:} frozen E5-base-v2 and index; the only trained part is a rank-16 query adapter (24,576 parameters).\\[6pt]
+\textbf{Data:} HotpotQA and MuSiQue, 5,000 train / 2,000 test questions each, 122,003 passages with gold evidence marked.\\[6pt]
+\textbf{Replay:} retrieval re-run on \statesEH{} + \statesEM{} logged test search steps. \textbf{Live:} fresh agent rollouts.\\[6pt]
+\textbf{Statistics:} every comparison paired on the same questions, bootstrap intervals, three seeds; all choices on 200 held-out development questions.
+\end{block}
+
+\begin{block}{Step 1: the signals are real}
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & HotpotQA & MuSiQue \\
+\midrule
+Correct answers that are lucky & \luckyCorrectH\% & \luckyCorrectM\% \\
+Attention finds the gold passage (AUC) & \aucAttH & \aucAttM \\
+Shuffled-attention control (AUC) & 0.50 & 0.50 \\
+Retriever's own rank (AUC) & \aucRankH & \aucRankM \\
+Rank + attention (AUC) & \aucComboH & \aucComboM \\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\color{soft}10,000 training trajectories; within-step AUC; attention from layer 24 of 36.\par}
+\vspace{8pt}
+Lucky answers are common and attention is far above chance. But the retriever's rank is a better detector, and attention adds at most half a point to it.
+\end{block}
+
+\begin{todobox}{one example trajectory}
+A real test question as four rows: question; query 1 with its three passages (gold marked); query 2 with its passages; answer. Pick a lucky one. Source: \texttt{results/aggregated/musique\_test\_e5\_subquery.jsonl.gz} (fields \texttt{turns}, \texttt{gold\_ids}); the Milestone 1 report has an illustrative version you can reuse.
+\end{todobox}
+
+\columnbreak
+% ---------------------------------------------------------------- column 2
+\begin{keybox}
+{\color{white}\fontsize{44}{54}\selectfont\bfseries The signals are real. The interventions built on them each tie their matched baseline.\par}
+\vspace{12pt}
+{\color{white}\fontsize{30}{39}\selectfont What moved retrieval instead was the format of the retriever's input.\par}
+\end{keybox}
+
+\begin{block}{The three primary comparisons sit on zero}
+\begin{center}\includegraphics[width=0.98\linewidth]{fig_contrasts}\end{center}
+{\small\color{soft}Paired differences in points with 95\% bootstrap intervals over questions. Blue: HotpotQA. Orange: MuSiQue.\par}
+\end{block}
+
+\begin{block}{RQ1 and RQ3: adapter supervision (Recall@3, \%)}
+\begin{center}\fontsize{25}{32}\selectfont
+\begin{tabular}{@{}l rr rr@{}}
+\toprule
+ & \multicolumn{2}{c}{HotpotQA} & \multicolumn{2}{c}{MuSiQue} \\
+Supervision & R@3 & $\Delta$ vs frozen & R@3 & $\Delta$ vs frozen \\
+\midrule
+\tabAdapterRows
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{RQ1:} faithful (C2) minus correct (C1) is \cTwoVsOneqH{} and \cTwoVsOneqM{} points.\\
+\textbf{RQ3:} attention weights minus uniform is \attVsUniqH{} and \attVsUniqM; shuffled attention performs the same.
+\end{block}
+
+\columnbreak
+% ---------------------------------------------------------------- column 3
+\begin{block}{RQ2: history given to the retriever (\%)}
+\begin{center}\fontsize{25}{32}\selectfont
+\begin{tabular}{@{}l rrr rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{HotpotQA} & \multicolumn{3}{c}{MuSiQue} \\
+Retriever input & NGR & R@3 & R@20 & NGR & R@3 & R@20 \\
+\midrule
+\tabHistoryRows
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\color{soft}NGR = share of not-yet-seen gold passages in the top 3. 64-token history budget.\par}
+\vspace{6pt}
+Attention sentences (B6) minus reasoning (B2): \bSixVsTwoH{} and \bSixVsTwoM. B6 beats random sentences by \bSixVsFourH{} and \bSixVsFourM: the selection is real, but the current reasoning already contains it.
+\end{block}
+
+\begin{block}{What moved the numbers, and two traps}
+\textbf{Input format.} Question + sub-query against sub-query alone: \bOneVsZeroH{} points of new-gold recall on HotpotQA, \bOneVsZeroM{} on MuSiQue.\\[8pt]
+\textbf{Trap 1, input confound.} Trained with question + sub-query, every condition gains about 7 points on MuSiQue, plain C1 included (\cOneVsIdQqM): the adapter relearns the original retriever.\\[8pt]
+\textbf{Trap 2, size confound.} There C2 beats C1 by \cTwoVsOneQqH{} on HotpotQA, but equals a size-matched C1 (\cTwoVsSMQqH).
+\end{block}
+
+\begin{todobox}{live rollouts (running)}
+A table of EM and evidence recall for six rows (E5 baseline; question + sub-query; + reasoning; C1, C2, G1 adapters) on both datasets, 2,000 questions each. So far: question + sub-query on HotpotQA, 1,162 questions, EM \liveQqEmH, recall \liveQqRecH. When the run ends: \texttt{bash todo/pull\_results.sh}, \texttt{bash todo/02\_e4\_tables.sh}, \texttt{make\_tables.py}; then paste \texttt{\textbackslash tabLiveRows} here as in the report's Table 5 and add one sentence.
+\end{todobox}
+
+\begin{block}{Conclusion and limits}
+For a frozen 3B agent, a frozen E5 encoder and a rank-16 query adapter, evidence filtering, attention-weighted positives and attention-selected history do not beat their matched baselines. A query-side adapter trained on the retriever's own outputs has little to gain from cleaner or re-weighted versions of them.\\[8pt]
+\textbf{Limits:} one agent, one encoder, a small adapter, a gold-complete corpus; replay scored against whole-question gold. Not evidence about full retriever fine-tuning.\\[8pt]
+{\small\color{soft}Code, results and the scripts behind every number: github.com/srishti-singh-codes/IR\_Project\par}
+\end{block}
+\end{multicols}
+\end{document}
