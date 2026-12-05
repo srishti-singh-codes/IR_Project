@@ -159,7 +159,7 @@ Within one search step, the agent's post-read attention ranks a gold passage abo
 \begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
 % ---------------- column 1
 \begin{card}{RQ1 \,\textperiodcentered\, evidence filtering}{Dropping lucky runs changes nothing}
-\begin{center}\includegraphics[width=\linewidth]{poster_figs/rq1}\end{center}
+\begin{center}\includegraphics[width=0.8\linewidth]{poster_figs/rq1}\end{center}
 {\fine Each dot: change in Recall@3 against the frozen retriever when the adapter is trained that way; bar = 95\% interval; 3 seeds.\par}
 \begin{verdict}
 \textbf{C2 minus C1: \cTwoVsOneqH{} points (HotpotQA), \cTwoVsOneqM{} (MuSiQue).} A fraction of a point, and the sign flips. Even gold supervision (G1) gains under one point: the small adapter is the ceiling.
@@ -167,10 +167,25 @@ Within one search step, the agent's post-read attention ranks a gold passage abo
 \end{card}
 
 \begin{card}{RQ3 \,\textperiodcentered\, attention as a training weight}{Attention weights tie uniform weights, and shuffled ones}
-\begin{center}\includegraphics[width=\linewidth]{poster_figs/rq3}\end{center}
+\begin{center}\includegraphics[width=0.8\linewidth]{poster_figs/rq3}\end{center}
 \begin{verdict}
 \textbf{Attention minus uniform: \attVsUniqH{} and \attVsUniqM{} points.} The shuffled control scores the same, so the adapter is insensitive to how a step's positives are weighted.
 \end{verdict}
+\end{card}
+
+\begin{card}{Pilot \,\textperiodcentered\, other agents}{Under two other agents, no retriever separates from E5}
+{\fontsize{19.5}{26}\selectfont\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ll rrr rrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{HotpotQA} & \multicolumn{3}{c}{MuSiQue} \\
+Agent & Retriever & EM & $\Delta$ EM & Rec. & EM & $\Delta$ EM & Rec. \\
+\midrule
+\tabPolicyRows
+\bottomrule
+\end{tabular}}
+\vspace{6pt}
+
+{\fine 500 test questions per cell. $\Delta$ EM = paired difference to E5 under the same agent, in points, with 95\% interval. ``Pending'' cells were still running when the poster was built.\par}
 \end{card}
 
 \end{minipage}\hfill\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
@@ -209,9 +224,10 @@ Within one search step, the agent's post-read attention ranks a gold passage abo
 
 \begin{card}{Live rollouts}{Does any of it change the agent's answers?}
 \begin{center}\includegraphics[width=\linewidth]{poster_figs/live}\end{center}
-\begin{pending}
-\textbf{In progress.} base = E5 with the sub-query; Q+q = question + sub-query; Q+q+r adds the current reasoning; C1, C2, G1 = adapters. Hatched bars are runs not finished when this poster was built. So far, question + sub-query on HotpotQA: EM \liveQqEmH, evidence recall \liveQqRecH{} points against the baseline. Rebuild after \texttt{todo/02\_e4\_tables.sh} and replace this box with one sentence.
-\end{pending}
+{\fine base = E5 with the sub-query; Q+q = question + sub-query; Q+q+r adds the current reasoning; C1, C2, G1 = adapters. 2,000 test questions per bar.\par}
+\begin{verdict}
+\textbf{Adding the question:} EM \liveQqEmH{} on HotpotQA, \liveQqEmM{} on MuSiQue. \textbf{Adapters on MuSiQue:} C1 \liveCOneEmM, C2 \liveCTwoEmM, G1 \liveGOneEmM{} EM; nothing on HotpotQA. \textbf{C2 against C1 directly:} \liveCTwoVsCOneEmH{} and \liveCTwoVsCOneEmM{} EM: no measurable difference.
+\end{verdict}
 \end{card}
 
 \begin{darkcard}

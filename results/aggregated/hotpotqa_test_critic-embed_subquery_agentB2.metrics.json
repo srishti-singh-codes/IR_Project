@@ -1,0 +1,50 @@
+{
+  "n": 500,
+  "EM": 0.488,
+  "F1": 0.6176869134449785,
+  "Rec": 0.852,
+  "Rec_turn": 0.5709219858156028,
+  "Uns": 0.0,
+  "turns": 2.256,
+  "has_answer": 1.0,
+  "lucky_share_of_correct": 0.1598360655737705,
+  "Full": 0.74,
+  "EM_ci95": 0.04385818852393725,
+  "Full_ci95": 0.038486492438262,
+  "Rec_ci95": 0.023230171521921063,
+  "secs_per_trajectory": {
+    "tanush-laptop-rtx3070-wsl2": 9.4
+  },
+  "dataset": "hotpotqa",
+  "split": "test",
+  "run": "critic-embed_subquery_agentB2",
+  "expected": 2000,
+  "missing": 1500,
+  "missing_by_chunk": {
+    "hotpotqa-test-ext-c02of12-32a9fd": 125,
+    "hotpotqa-test-ext-c12of12-d30262": 125,
+    "hotpotqa-test-ext-c10of12-158bf3": 125,
+    "hotpotqa-test-ext-c03of12-828863": 125,
+    "hotpotqa-test-ext-c05of12-b629b6": 125,
+    "hotpotqa-test-ext-c08of12-e5c918": 125,
+    "hotpotqa-test-ext-c09of12-c0d240": 125,
+    "hotpotqa-test-ext-c07of12-ac0e83": 125,
+    "hotpotqa-test-ext-c04of12-5bb475": 125,
+    "hotpotqa-test-ext-c06of12-1e73db": 125,
+    "hotpotqa-test-ext-c11of12-316129": 125,
+    "hotpotqa-test-ext-c01of12-261132": 125
+  },
+  "chunks_present": [
+    "hotpotqa-test-c1of4-ac2940",
+    "hotpotqa-test-c2of4-5a94c7",
+    "hotpotqa-test-c3of4-661fac",
+    "hotpotqa-test-c4of4-cb624f"
+  ],
+  "machines": [
+    "tanush-laptop-rtx3070-wsl2"
+  ],
+  "configs": [
+    "tanush-laptop-rtx3070-wsl2/openai@cf524e8"
+  ],
+  "delta": 1.0
+}

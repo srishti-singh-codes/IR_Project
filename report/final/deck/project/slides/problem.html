@@ -1,0 +1,12 @@
+<section id="problem" data-transition="fade">
+<p class="eyebrow">THE QUESTION</p>
+<h2>A frozen agent gives away three signals for free</h2>
+<div class="cols">
+<div class="card"><p class="tag">RQ1 · EVIDENCE</p><h3>Was the answer earned?</h3><p class="body">A correct answer is “lucky” when the gold passages were never all retrieved. Should a retriever learn from lucky runs?</p></div>
+<div class="card"><p class="tag">RQ2 · HISTORY</p><h3>What is the agent looking at?</h3><p class="body">While it writes a search query, its attention points at earlier text. Can those sentences improve the query?</p></div>
+<div class="card"><p class="tag">RQ3 · ATTENTION</p><h3>Which passage did it use?</h3><p class="body">After reading three passages, its attention favours some. Can that replace an LLM judge as a training label?</p></div>
+</div>
+<div class="spacer"></div>
+<p class="note">Prior work: Search-R1, Agentic-R, Critic-R, LRAT, AgentIR, ITER, PathRouter. They report end-to-end gains; we isolate one signal at a time.</p>
+<aside>[0:15–0:50] Prior retrievers for agents keep a trajectory because the answer was right, hand the retriever whole chunks of history, and use a second large LLM to label passages. Each of our three questions replaces one of those with a signal the frozen agent already exposes. The agent is never updated, so any change comes from the retriever.</aside>
+</section>

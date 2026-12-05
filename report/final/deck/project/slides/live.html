@@ -1,0 +1,16 @@
+<section id="live" data-transition="fade">
+<p class="eyebrow">LIVE ROLLOUTS · 2,000 QUESTIONS PER CELL</p>
+<h2>Does any of it change the agent’s answers?</h2>
+<table>
+<tr><th style="width:36%">Retriever setting</th><th style="text-align:right">HotpotQA EM</th><th style="text-align:right">change</th><th style="text-align:right">MuSiQue EM</th><th style="text-align:right">change</th></tr>
+<tr><td>E5, sub-query (baseline)</td><td style="text-align:right">46.6</td><td style="text-align:right">—</td><td style="text-align:right">19.2</td><td style="text-align:right">—</td></tr>
+<tr><td>E5, question + sub-query</td><td style="text-align:right">46.6</td><td style="text-align:right">−0.1</td><td style="text-align:right">13.9</td><td style="text-align:right">−5.3 *</td></tr>
+<tr><td>… + current reasoning</td><td style="text-align:right">45.4</td><td style="text-align:right">−1.3</td><td style="text-align:right">15.3</td><td style="text-align:right">−4.0 *</td></tr>
+<tr><td>E5 + C1 adapter</td><td style="text-align:right">47.1</td><td style="text-align:right">+0.5</td><td style="text-align:right">20.2</td><td style="text-align:right">+1.0</td></tr>
+<tr><td>E5 + C2 adapter</td><td style="text-align:right">46.2</td><td style="text-align:right">−0.4</td><td style="text-align:right">21.2</td><td style="text-align:right">+2.0 *</td></tr>
+<tr><td>E5 + G1 adapter</td><td style="text-align:right">45.8</td><td style="text-align:right">−0.8</td><td style="text-align:right">21.2</td><td style="text-align:right">+1.9 *</td></tr>
+</table>
+<p class="verdict">The input format changes answers; evidence filtering does not.</p>
+<p class="verdict-sub">* interval excludes zero. C2 against C1 directly: −0.9 and +1.0 EM, no measurable difference. The adapter itself helps a little on MuSiQue, whichever runs it was trained on.</p>
+<aside>[4:20–4:40] Three things. One: adding the question does nothing for HotpotQA answers and costs five points on MuSiQue, so the replay warning was right for MuSiQue. Two: a small adapter trained on the agent’s own runs gives about two points on MuSiQue. Three: that gain is the same with or without evidence filtering, so RQ1’s answer does not change. Caveat if asked: the baseline row mixes two machines, so differences under about two points against it are weak; the C2 versus C1 comparison is from one machine.</aside>
+</section>

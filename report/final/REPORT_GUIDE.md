@@ -172,7 +172,8 @@ one factor only.
 | Table 2 | RQ1 and RQ3 replay, sub-query input | every row within about half a point of every other row; G1 best by < 1 point |
 | Table 3 | RQ2 replay | B6 ≈ B2; B6 > B3 > B4; B0 vs B1 flips between datasets |
 | Figure 1 | the six key paired differences | the primary ones sit on zero; only "attention vs random" is clearly positive |
-| Table 4 | live rollouts (E4) | **incomplete**, see section 8 |
+| Table 4 | live rollouts (E4) | question + sub-query: 0 on HotpotQA, −5.3 EM on MuSiQue; adapters: ~+2 EM on MuSiQue only; C2 ≈ C1 |
+| Table 5 | two other agents, 500 questions | no retriever separates from E5 under either agent |
 
 ### 5.5 Analysis (the argument, RQ by RQ)
 
@@ -241,7 +242,8 @@ Each file starts with a comment block that states exactly what it implements; `a
 | Rank + attention | 5.4 "Premises" | `results/ours/attention/rank_combo_<dataset>_e5.json` |
 | E2 (RQ1, RQ3) | Table 2, Figure 1, 5.5 | `results/ours/e2/e2_<dataset>.json`, readable table `results/ours/e2/TABLE1b_<dataset>.md`, adapters `results/ours/e2/<dataset>/<q or Qq>/<condition>_seed<k>.pt` |
 | E3 (RQ2) | Table 3, Figure 1, 5.5 | `results/ours/e3/e3_<dataset>.json`, readable table `results/ours/e3/TABLE1c_<dataset>.md` |
-| E4 live | Table 4 | `results/aggregated/TABLE_E4.md`, `results/aggregated/compare_live.json`, raw `results/chunks/<chunk>/e5_*.jsonl` |
+| E4 live | Table 4 | `results/aggregated/TABLE_E4.md` (+ `.json`), `TABLE_E4_vsC1.md`, raw `results/chunks/<chunk>/e5_*.jsonl` |
+| RQ4 other agents | Table 5 | `results/aggregated/TABLE_RQ4_B1.md`, `TABLE_RQ4_B2.md` (+ `.json`) |
 | Raw trajectories | everything | `results/aggregated/<dataset>_<split>_<run>.jsonl.gz` |
 | Raw attention | E1, E2, E3 | `results/ours/attention/<dataset>_train_e5.attn.jsonl.gz` (after reading), `<dataset>_{test,dev}_e5.qattn.jsonl.gz` (query tokens) |
 | Human-readable tables of all of it | — | `docs/TABLES.md` (Tables 0, 1a, 1b, 1c, 2) |
@@ -322,7 +324,7 @@ Readable version: `results/ours/e3/TABLE1c_<dataset>.md`.
 - `examples`: 12 real states with the exact text each condition gave the retriever. **Read these**: they show what
   attention selected, and they are the easiest way to explain B6 in the presentation.
 
-### 6.6 E4 live (`results/aggregated/TABLE_E4.md`, `compare_live.json`)
+### 6.6 E4 live and RQ4 (`results/aggregated/TABLE_E4.md`, `TABLE_E4_vsC1.md`, `TABLE_RQ4_B*.md`)
 One row per run: `n` paired questions, EM / F1 / Rec. / Full with the paired difference to the E5 baseline and its
 interval, lucky share, searches per question. A run with fewer than 2,000 questions is unfinished.
 Run names: `e5_subquery` (baseline), `e5_Qq`, `e5_Qq_reasoning`, `e5_subquery_adapter-C1_seed0` (and `C2`, `G1`).
@@ -353,10 +355,11 @@ Red text in the PDF is a `\todo{...}`: search `main.tex` for `\todo` before subm
 
 ## 8. What is still missing from the report
 
-1. **Table 4 and the "Live rollouts" paragraph.** E4 was still running on the laptop when the draft was built
-   (only HotpotQA with question + sub-query, 1,162 of 2,000 questions: EM +0.9 [−1.4, +3.2]). When it finishes:
-   `bash todo/pull_results.sh`, `bash todo/02_e4_tables.sh`, rebuild (section 7), then replace the red paragraph
-   with two sentences. If a live result contradicts a replay result, say so in the Analysis too.
+1. **Live rollouts are in** (Table 4, filled 5 Dec). The files are `results/aggregated/TABLE_E4.md` (every run against the
+   baseline), `TABLE_E4_vsC1.md` (C2 and G1 adapters against the C1 adapter) and `TABLE_RQ4_B1.md` / `TABLE_RQ4_B2.md`
+   (other agents). What they say: adding the question does nothing on HotpotQA and costs 5.3 EM points on MuSiQue; the
+   adapters add about 2 EM points on MuSiQue and nothing on HotpotQA; C2 against C1 is not a measurable difference.
+   **RQ4 (Table 5) is complete** (finished 5 Dec 14:17): under agents B1 and B2 no retriever changes EM measurably.
 2. **Member contributions.** Planned roles only; each member must write what they did.
 3. **Repository link.** Check the repository is public, and that its README explains how to run the experiments
    (the course requires both).

@@ -27,3 +27,7 @@ logs/
 wandb/
 *.log
 docs/hub/stage/
+
+# submission/: the code snapshot and the zip duplicate the repository (rebuilt by scripts/make_submission.sh)
+submission/code/
+submission.zip

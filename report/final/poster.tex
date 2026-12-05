@@ -16,7 +16,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\columnsep}{1.1in}
 \input{generated}
-\newcommand{\body}{\fontsize{30}{39}\selectfont\color{navy}}
+\newcommand{\body}{\fontsize{27}{35}\selectfont\color{navy}}
 \renewcommand{\small}{\fontsize{24}{31}\selectfont}
 \newtcolorbox{block}[1]{enhanced,breakable=false,colback=white,colframe=teal,boxrule=3pt,arc=14pt,
   left=22pt,right=22pt,top=20pt,bottom=20pt,before skip=0pt,after skip=30pt,
@@ -78,9 +78,9 @@ Rank + attention (AUC) & \aucComboH & \aucComboM \\
 Lucky answers are common and attention is far above chance. But the retriever's rank is a better detector, and attention adds at most half a point to it.
 \end{block}
 
-\begin{todobox}{one example trajectory}
-A real test question as four rows: question; query 1 with its three passages (gold marked); query 2 with its passages; answer. Pick a lucky one. Source: \texttt{results/aggregated/musique\_test\_e5\_subquery.jsonl.gz} (fields \texttt{turns}, \texttt{gold\_ids}); the Milestone 1 report has an illustrative version you can reuse.
-\end{todobox}
+\begin{block}{A real run: correct, but one gold passage never retrieved}
+{\fontsize{22}{29}\selectfont\input{poster_figs/example_trajectory}}
+\end{block}
 
 \columnbreak
 % ---------------------------------------------------------------- column 2
@@ -134,9 +134,19 @@ Attention sentences (B6) minus reasoning (B2): \bSixVsTwoH{} and \bSixVsTwoM. B6
 \textbf{Trap 2, size confound.} There C2 beats C1 by \cTwoVsOneQqH{} on HotpotQA, but equals a size-matched C1 (\cTwoVsSMQqH).
 \end{block}
 
-\begin{todobox}{live rollouts (running)}
-A table of EM and evidence recall for six rows (E5 baseline; question + sub-query; + reasoning; C1, C2, G1 adapters) on both datasets, 2,000 questions each. So far: question + sub-query on HotpotQA, 1,162 questions, EM \liveQqEmH, recall \liveQqRecH. When the run ends: \texttt{bash todo/pull\_results.sh}, \texttt{bash todo/02\_e4\_tables.sh}, \texttt{make\_tables.py}; then paste \texttt{\textbackslash tabLiveRows} here as in the report's Table 5 and add one sentence.
-\end{todobox}
+\begin{block}{Live rollouts: does it change the agent's answers?}
+\begin{center}\fontsize{17.5}{23}\selectfont\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}l rr rr rr rr@{}}
+\toprule
+ & \multicolumn{4}{c}{HotpotQA} & \multicolumn{4}{c}{MuSiQue} \\
+Configuration & EM & $\Delta$ EM & Rec. & $\Delta$ Rec. & EM & $\Delta$ EM & Rec. & $\Delta$ Rec. \\
+\midrule
+\tabLiveRows
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Adding the question:} EM \liveQqEmH{} on HotpotQA, \liveQqEmM{} on MuSiQue. \textbf{Adapters on MuSiQue:} C1 \liveCOneEmM, C2 \liveCTwoEmM, G1 \liveGOneEmM{} EM; nothing on HotpotQA. \textbf{C2 against C1 directly:} \liveCTwoVsCOneEmH{} and \liveCTwoVsCOneEmM{} EM: no measurable difference.
+\end{block}
 
 \begin{block}{Conclusion and limits}
 For a frozen 3B agent, a frozen E5 encoder and a rank-16 query adapter, evidence filtering, attention-weighted positives and attention-selected history do not beat their matched baselines. A query-side adapter trained on the retriever's own outputs has little to gain from cleaner or re-weighted versions of them.\\[8pt]

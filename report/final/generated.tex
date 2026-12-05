@@ -79,22 +79,57 @@ B5: B1 + attention keywords & 74.2 & 77.4 & 91.0 & 25.7 & 33.4 & 51.1 \\
 $q_t$ + reasoning (no $Q$) & 69.8 & 72.9 & 87.3 & 28.1 & 35.0 & 53.6 \\
 $q_t$ + attention sentences (no $Q$) & 69.8 & 70.5 & 85.0 & 28.7 & 33.9 & 51.9 \\}
 \newcommand{\tabLiveRows}{%
-E5, $q_t$ (baseline) & 2,000 & 46.6 & 84.2 & 13.4 & 2,000 & 19.2 & 52.7 & 39.2 \\
-E5, $Q\oplus q_t$ & 1,162 & 48.4 (+0.9) & 84.9 (+0.2) & 13.5 & \multicolumn{4}{c}{\emph{pending}} \\
-E5, $Q\oplus q_t$ + reasoning & \multicolumn{4}{c}{\emph{pending}} & \multicolumn{4}{c}{\emph{pending}} \\
-E5 + C1 adapter & \multicolumn{4}{c}{\emph{pending}} & \multicolumn{4}{c}{\emph{pending}} \\
-E5 + C2 adapter & \multicolumn{4}{c}{\emph{pending}} & \multicolumn{4}{c}{\emph{pending}} \\
-E5 + G1 adapter & \multicolumn{4}{c}{\emph{pending}} & \multicolumn{4}{c}{\emph{pending}} \\}
-\newcommand{\livePending}{hotpotqa/e5\_Qq (n=1162); musique/e5\_Qq; hotpotqa/e5\_Qq\_reasoning; musique/e5\_Qq\_reasoning; hotpotqa/e5\_subquery\_adapter-C1\_seed0; musique/e5\_subquery\_adapter-C1\_seed0; hotpotqa/e5\_subquery\_adapter-C2\_seed0; musique/e5\_subquery\_adapter-C2\_seed0; hotpotqa/e5\_subquery\_adapter-G1\_seed0; musique/e5\_subquery\_adapter-G1\_seed0}
-\newcommand{\liveQqEmH}{+0.9\,[-1.4,\,+3.2]}
-\newcommand{\liveQqRecH}{+0.2\,[-1.1,\,+1.5]}
-\newcommand{\liveQqREmH}{\emph{pending}}
-\newcommand{\liveQqRRecH}{\emph{pending}}
-\newcommand{\liveCTwoEmH}{\emph{pending}}
-\newcommand{\liveCTwoRecH}{\emph{pending}}
-\newcommand{\liveQqEmM}{\emph{pending}}
-\newcommand{\liveQqRecM}{\emph{pending}}
-\newcommand{\liveQqREmM}{\emph{pending}}
-\newcommand{\liveQqRRecM}{\emph{pending}}
-\newcommand{\liveCTwoEmM}{\emph{pending}}
-\newcommand{\liveCTwoRecM}{\emph{pending}}
+E5, $q_t$ (baseline) & 46.6 & -- & 84.2 & -- & 19.2 & -- & 52.7 & -- \\
+E5, $Q\oplus q_t$ & 46.6 & -0.1\,[-1.7,\,+1.8] & 84.2 & +0.0\,[-1.0,\,+0.9] & 13.9 & \textbf{-5.3\,[-6.9,\,-3.8]} & 39.6 & \textbf{-13.1\,[-14.3,\,-11.8]} \\
+E5, $Q\oplus q_t$ + reasoning & 45.4 & -1.2\,[-3.1,\,+0.5] & 83.4 & -0.7\,[-1.9,\,+0.4] & 15.3 & \textbf{-4.0\,[-5.6,\,-2.3]} & 41.0 & \textbf{-11.7\,[-13.1,\,-10.3]} \\
+E5 + C1 adapter & 47.1 & +0.5\,[-1.1,\,+2.1] & 83.5 & -0.7\,[-1.6,\,+0.2] & 20.2 & +1.0\,[-0.5,\,+2.6] & 55.2 & \textbf{+2.5\,[+1.3,\,+3.8]} \\
+E5 + C2 adapter & 46.2 & -0.4\,[-2.1,\,+1.2] & 84.8 & +0.6\,[-0.4,\,+1.5] & 21.2 & \textbf{+2.0\,[+0.4,\,+3.7]} & 54.6 & \textbf{+1.9\,[+0.7,\,+3.1]} \\
+E5 + G1 adapter & 45.8 & -0.8\,[-2.5,\,+1.0] & 83.6 & -0.5\,[-1.5,\,+0.4] & 21.2 & \textbf{+1.9\,[+0.3,\,+3.6]} & 56.0 & \textbf{+3.4\,[+2.1,\,+4.6]} \\}
+\newcommand{\livePending}{none}
+\newcommand{\liveQqEmH}{-0.1\,[-1.7,\,+1.8]}
+\newcommand{\liveQqRecH}{+0.0\,[-1.0,\,+0.9]}
+\newcommand{\liveQqREmH}{-1.2\,[-3.1,\,+0.5]}
+\newcommand{\liveQqRRecH}{-0.7\,[-1.9,\,+0.4]}
+\newcommand{\liveCOneEmH}{+0.5\,[-1.1,\,+2.1]}
+\newcommand{\liveCOneRecH}{-0.7\,[-1.6,\,+0.2]}
+\newcommand{\liveCTwoEmH}{-0.4\,[-2.1,\,+1.2]}
+\newcommand{\liveCTwoRecH}{+0.6\,[-0.4,\,+1.5]}
+\newcommand{\liveGOneEmH}{-0.8\,[-2.5,\,+1.0]}
+\newcommand{\liveGOneRecH}{-0.5\,[-1.5,\,+0.4]}
+\newcommand{\liveCTwoVsCOneEmH}{-0.9\,[-2.5,\,+0.5]}
+\newcommand{\liveCTwoVsCOneRecH}{\textbf{+1.3\,[+0.5,\,+2.1]}}
+\newcommand{\liveQqEmM}{\textbf{-5.3\,[-6.9,\,-3.8]}}
+\newcommand{\liveQqRecM}{\textbf{-13.1\,[-14.3,\,-11.8]}}
+\newcommand{\liveQqREmM}{\textbf{-4.0\,[-5.6,\,-2.3]}}
+\newcommand{\liveQqRRecM}{\textbf{-11.7\,[-13.1,\,-10.3]}}
+\newcommand{\liveCOneEmM}{+1.0\,[-0.5,\,+2.6]}
+\newcommand{\liveCOneRecM}{\textbf{+2.5\,[+1.3,\,+3.8]}}
+\newcommand{\liveCTwoEmM}{\textbf{+2.0\,[+0.4,\,+3.7]}}
+\newcommand{\liveCTwoRecM}{\textbf{+1.9\,[+0.7,\,+3.1]}}
+\newcommand{\liveGOneEmM}{\textbf{+1.9\,[+0.3,\,+3.6]}}
+\newcommand{\liveGOneRecM}{\textbf{+3.4\,[+2.1,\,+4.6]}}
+\newcommand{\liveCTwoVsCOneEmM}{+1.0\,[-0.5,\,+2.6]}
+\newcommand{\liveCTwoVsCOneRecM}{-0.6\,[-1.6,\,+0.4]}
+\newcommand{\tabPolicyRows}{%
+B1 (instruct, GRPO) & E5 & 45.4 & -- & 78.0 & 16.4 & -- & 46.4 \\
+ & Agentic-R\_e5 & 43.6 & -1.8\,[-5.6,\,+1.8] & 78.3 & 17.6 & +1.2\,[-2.0,\,+4.4] & 45.0 \\
+ & Critic-Embed & 43.6 & -1.8\,[-5.4,\,+1.8] & 77.9 & 17.4 & +1.0\,[-2.8,\,+4.8] & 45.8 \\
+ & E5 + our C2 adapter & 43.2 & -2.2\,[-5.4,\,+1.0] & 77.3 & 18.8 & +2.4\,[-0.6,\,+5.6] & 47.2 \\
+\addlinespace
+B2 (base, PPO) & E5 & 48.2 & -- & 86.3 & 23.0 & -- & 49.4 \\
+ & Agentic-R\_e5 & 48.4 & +0.2\,[-2.6,\,+3.2] & 87.1 & 23.2 & +0.2\,[-3.2,\,+3.6] & 50.8 \\
+ & Critic-Embed & 48.8 & +0.6\,[-2.8,\,+4.0] & 85.2 & 23.6 & +0.6\,[-3.0,\,+4.2] & 46.6 \\
+ & E5 + our C2 adapter & 47.4 & -0.8\,[-3.4,\,+1.8] & 86.2 & 23.0 & +0.0\,[-3.4,\,+3.4] & 53.6 \\}
+\newcommand{\policyPending}{0}
+\newcommand{\polAdEmBOneH}{-2.2\,[-5.4,\,+1.0]}
+\newcommand{\polAdRecBOneH}{-0.7\,[-2.9,\,+1.4]}
+\newcommand{\polLuckyBOneH}{25.1}
+\newcommand{\polAdEmBOneM}{+2.4\,[-0.6,\,+5.6]}
+\newcommand{\polAdRecBOneM}{+0.8\,[-1.7,\,+3.3]}
+\newcommand{\polLuckyBOneM}{41.5}
+\newcommand{\polAdEmBTwoH}{-0.8\,[-3.4,\,+1.8]}
+\newcommand{\polAdRecBTwoH}{-0.1\,[-1.6,\,+1.4]}
+\newcommand{\polLuckyBTwoH}{11.6}
+\newcommand{\polAdEmBTwoM}{+0.0\,[-3.4,\,+3.4]}
+\newcommand{\polAdRecBTwoM}{\textbf{+4.2\,[+1.3,\,+7.1]}}
+\newcommand{\polLuckyBTwoM}{37.4}

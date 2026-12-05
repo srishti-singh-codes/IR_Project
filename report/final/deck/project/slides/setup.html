@@ -1,0 +1,15 @@
+<section id="setup" data-transition="fade">
+<p class="eyebrow">SETUP</p>
+<h2>Everything frozen except 25K parameters</h2>
+<div class="cols">
+<div class="card"><p class="tag">AGENT</p><h3>Search-R1, 3B</h3><p class="body">Released checkpoint, greedy, 3 passages per search, up to 4 searches. Never updated.</p></div>
+<div class="card"><p class="tag">RETRIEVER</p><h3>E5-base + adapter</h3><p class="body">Frozen encoder and index. The only trained part is a rank-16 query adapter (24,576 parameters).</p></div>
+<div class="card"><p class="tag">DATA</p><h3>HotpotQA, MuSiQue</h3><p class="body">5,000 train and 2,000 test questions each; 122,003 passages with gold evidence marked.</p></div>
+</div>
+<div class="cols">
+<div class="card"><p class="tag">REPLAY</p><p class="body">Re-run retrieval on about 9,000 logged test search steps. Isolates the retriever; no agent noise.</p></div>
+<div class="card"><p class="tag">LIVE</p><p class="body">Fresh agent rollouts for the selected settings: EM, F1, evidence recall.</p></div>
+<div class="card"><p class="tag">STATISTICS</p><p class="body">Every comparison is paired on the same questions, with bootstrap intervals and 3 seeds.</p></div>
+</div>
+<aside>[0:50–1:20] Say why frozen: it makes every comparison attributable. Mention that all choices were made on 200 held-out development questions, and that each of our conditions has a baseline that differs in exactly one thing.</aside>
+</section>

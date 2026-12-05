@@ -1,0 +1,50 @@
+{
+  "n": 500,
+  "EM": 0.23,
+  "F1": 0.3175054787506401,
+  "Rec": 0.5363333333333333,
+  "Rec_turn": 0.26568352059925043,
+  "Uns": 0.002,
+  "turns": 2.848,
+  "has_answer": 1.0,
+  "lucky_share_of_correct": 0.33043478260869563,
+  "Full": 0.274,
+  "EM_ci95": 0.036924538766601345,
+  "Full_ci95": 0.03913356293894773,
+  "Rec_ci95": 0.030526151133184347,
+  "secs_per_trajectory": {
+    "tanush-laptop-rtx3070-wsl2": 10.3
+  },
+  "dataset": "musique",
+  "split": "test",
+  "run": "e5_subquery_agentB2_adapter-C2_seed0",
+  "expected": 2000,
+  "missing": 1500,
+  "missing_by_chunk": {
+    "musique-test-ext-c04of12-626209": 125,
+    "musique-test-ext-c02of12-da7c00": 125,
+    "musique-test-ext-c01of12-feea64": 125,
+    "musique-test-ext-c11of12-b7a1ca": 125,
+    "musique-test-ext-c10of12-ef63ad": 125,
+    "musique-test-ext-c05of12-3cc52b": 125,
+    "musique-test-ext-c09of12-e5096a": 125,
+    "musique-test-ext-c07of12-bd886b": 125,
+    "musique-test-ext-c06of12-e570cc": 125,
+    "musique-test-ext-c12of12-a78d3f": 125,
+    "musique-test-ext-c08of12-572305": 125,
+    "musique-test-ext-c03of12-e12cee": 125
+  },
+  "chunks_present": [
+    "musique-test-c1of4-d9724c",
+    "musique-test-c2of4-b7733f",
+    "musique-test-c3of4-78c2fa",
+    "musique-test-c4of4-28dd86"
+  ],
+  "machines": [
+    "tanush-laptop-rtx3070-wsl2"
+  ],
+  "configs": [
+    "tanush-laptop-rtx3070-wsl2/openai@cf524e8"
+  ],
+  "delta": 1.0
+}

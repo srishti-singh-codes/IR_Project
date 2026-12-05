@@ -27,7 +27,7 @@ e1 = {d: J(f"results/ours/attention/e1_{d}_e5.json") for d in DS}
 rc = {d: J(f"results/ours/attention/rank_combo_{d}_e5.json") for d in DS}
 e2 = {d: J(f"results/ours/e2/e2_{d}.json") for d in DS}
 e3 = {d: J(f"results/ours/e3/e3_{d}.json") for d in DS}
-live_p = ROOT / "results/aggregated/compare_live.json"
+live_p = ROOT / "results/aggregated/TABLE_E4.json"
 live = json.loads(live_p.read_text(encoding="utf-8")) if live_p.exists() else {}
 
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 15, "axes.spines.top": False, "axes.spines.right": False,

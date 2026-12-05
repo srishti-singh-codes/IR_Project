@@ -4,7 +4,7 @@
     uv run python scripts/compare_live.py --baseline e5_subquery --runs e5_Qq e5_Qq_reasoning
 
 Input : results/aggregated/<dataset>_<split>_<run>.jsonl.gz   (written by scripts/aggregate_chunks.py)
-Output: results/aggregated/TABLE_E4.md and compare_live.json: EM, F1, Rec., Full, lucky/correct, turns per run, and
+Output: results/aggregated/TABLE_E4.md and TABLE_E4.json (or --out <name>.md and <name>.json): EM, F1, Rec., Full, lucky/correct, turns per run, and
         the paired difference to the baseline with a 95 % interval (2,000 resamples of the questions both runs have).
 """
 from __future__ import annotations
@@ -78,7 +78,7 @@ def main():
                          f"{d_('rec')} | {B['full'].mean():.3f} | {d_('full')} | {lucky:.3f} | {B['turns'].mean():.2f} |")
         lines.append("")
     Path(a.out).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    Path(a.out).with_name("compare_live.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    Path(a.out).with_suffix(".json").write_text(json.dumps(res, indent=2), encoding="utf-8")   # same name as the table
     print("\n".join(lines))
     print(f"wrote {a.out}")
 

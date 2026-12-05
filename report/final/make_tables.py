@@ -19,8 +19,11 @@ e1 = {d: J(f"results/ours/attention/e1_{d}_e5.json") for d in DS}
 rc = {d: J(f"results/ours/attention/rank_combo_{d}_e5.json") for d in DS}
 e2 = {d: J(f"results/ours/e2/e2_{d}.json") for d in DS}
 e3 = {d: J(f"results/ours/e3/e3_{d}.json") for d in DS}
-live_p = ROOT / "results/aggregated/compare_live.json"
-live = json.loads(live_p.read_text(encoding="utf-8")) if live_p.exists() else {}
+def opt(p):
+    return json.loads((ROOT / p).read_text(encoding="utf-8")) if (ROOT / p).exists() else {}
+live = opt("results/aggregated/TABLE_E4.json")              # every run vs agent A + E5 (scripts/compare_live.py)
+live_c1 = opt("results/aggregated/TABLE_E4_vsC1.json")      # C2 / G1 adapters vs the C1 adapter
+rq4 = {b: opt(f"results/aggregated/TABLE_RQ4_{b}.json") for b in ("B1", "B2")}   # under agent B: retrievers vs E5
 
 pct = lambda x: f"{100 * x:.1f}"  # noqa: E731
 def dci(x, scale=100):          # paired difference with interval, in points
@@ -99,22 +102,50 @@ for run, label in runs:
         if r is None:
             cells += ["\\multicolumn{4}{c}{\\emph{pending}}"]; pending.append(f"{d}/{run}")
         else:
-            base = run == "e5_subquery"
             x = r["diff_vs_baseline"]
-            cells += [f"{r['n']:,}", pct(r["mean"]["em"]) + ("" if base else f" ({x['em']['value'] * 100:+.1f})"),
-                      pct(r["mean"]["rec"]) + ("" if base else f" ({x['rec']['value'] * 100:+.1f})"), pct(r["lucky_over_correct"])]
+            base = run == "e5_subquery"
+            cells += [pct(r["mean"]["em"]), "--" if base else dci(x["em"]), pct(r["mean"]["rec"]), "--" if base else dci(x["rec"])]
             if r["n"] < 2000:
                 pending.append(f"{d}/{run} (n={r['n']})")
     T.append(f"{label} & " + " & ".join(cells) + " \\\\")
 mac("tabLiveRows", "%\n" + "\n".join(T))
 mac("livePending", "; ".join(pending).replace("_", "\\_") if pending else "none")
-for d, s in zip(DS, ("H", "M")):
-    for run, n in (("e5_Qq", "liveQq"), ("e5_Qq_reasoning", "liveQqR"), ("e5_subquery_adapter-C2_seed0", "liveCTwo")):
+for d, s_ in zip(DS, ("H", "M")):
+    for run, n in (("e5_Qq", "liveQq"), ("e5_Qq_reasoning", "liveQqR"), ("e5_subquery_adapter-C1_seed0", "liveCOne"),
+                   ("e5_subquery_adapter-C2_seed0", "liveCTwo"), ("e5_subquery_adapter-G1_seed0", "liveGOne")):
         r = live.get(f"{d}/{run}")
-        mac(f"{n}Em{s}", dci(r["diff_vs_baseline"]["em"]) if r else "\\emph{pending}")
-        mac(f"{n}Rec{s}", dci(r["diff_vs_baseline"]["rec"]) if r else "\\emph{pending}")
+        mac(f"{n}Em{s_}", dci(r["diff_vs_baseline"]["em"]) if r else "\\emph{pending}")
+        mac(f"{n}Rec{s_}", dci(r["diff_vs_baseline"]["rec"]) if r else "\\emph{pending}")
+    r = live_c1.get(f"{d}/e5_subquery_adapter-C2_seed0")
+    mac(f"liveCTwoVsCOneEm{s_}", dci(r["diff_vs_baseline"]["em"]) if r else "\\emph{pending}")
+    mac(f"liveCTwoVsCOneRec{s_}", dci(r["diff_vs_baseline"]["rec"]) if r else "\\emph{pending}")
+
+# ---- Table: RQ4, other agents (500 questions per dataset)
+T, rq4_pending = [], []
+for b, agent in (("B1", "B1 (instruct, GRPO)"), ("B2", "B2 (base, PPO)")):
+    for run, label in ((f"e5_subquery_agent{b}", "E5"), (f"agentic-r_subquery_agent{b}", "Agentic-R\\_e5"),
+                       (f"critic-embed_subquery_agent{b}", "Critic-Embed"), (f"e5_subquery_agent{b}_adapter-C2_seed0", "E5 + our C2 adapter")):
+        cells = []
+        for d in DS:
+            r = rq4[b].get(f"{d}/{run}")
+            if r is None or r["n"] < 500:
+                cells += ["\\multicolumn{3}{c}{\\emph{pending" + (f" ({r['n']}/500)" if r else "") + "}}"]; rq4_pending.append(f"{b}/{d}/{label}")
+            else:
+                x = r["diff_vs_baseline"]; base = run.startswith("e5_subquery_agent") and "adapter" not in run
+                cells += [pct(r["mean"]["em"]), "--" if base else dci(x["em"]), pct(r["mean"]["rec"])]
+        T.append(f"{agent if label == 'E5' else ''} & {label} & " + " & ".join(cells) + " \\\\")
+    T.append("\\addlinespace")
+mac("tabPolicyRows", "%\n" + "\n".join(T[:-1]))
+mac("policyPending", str(len(rq4_pending)))
+for b, bn in (("B1", "One"), ("B2", "Two")):                 # the A-trained C2 adapter under each other agent
+    for d, s_ in zip(DS, ("H", "M")):
+        r = rq4[b].get(f"{d}/e5_subquery_agent{b}_adapter-C2_seed0")
+        mac(f"polAdEmB{bn}{s_}", dci(r["diff_vs_baseline"]["em"]) if r else "\\emph{pending}")
+        mac(f"polAdRecB{bn}{s_}", dci(r["diff_vs_baseline"]["rec"]) if r else "\\emph{pending}")
+        r0 = rq4[b].get(f"{d}/e5_subquery_agent{b}")
+        mac(f"polLuckyB{bn}{s_}", pct(r0["lucky_over_correct"]) if r0 else "\\emph{pending}")
 (OUT / "generated.tex").write_text("\n".join(L) + "\n", encoding="utf-8")
-print(f"wrote {OUT / 'generated.tex'}; live runs pending: {pending or 'none'}")
+print(f"wrote {OUT / 'generated.tex'}; live runs pending: {pending or 'none'}; RQ4 cells pending: {len(rq4_pending)}")
 
 # ---- Figure: the three primary contrasts
 try:
