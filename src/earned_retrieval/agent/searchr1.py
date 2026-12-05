@@ -28,7 +28,7 @@ from ..device import get_device, get_dtype, empty_cache
 DEFAULT_AGENT = "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3"
 STOP_SEQS = ["</search>", " </search>", "</search>\n", " </search>\n", "</search>\n\n", " </search>\n\n", "</answer>"]
 INFO_TEMPLATE = "\n\n{output_text}<information>{search_results}</information>\n\n"
-HISTORY_MODES = ("subquery", "past_queries", "reasoning", "attention", "attention_penalty", "oracle")
+HISTORY_MODES = ("subquery", "past_queries", "reasoning", "Qq", "Qq_reasoning", "attention", "attention_penalty", "oracle")
 
 
 @dataclass
@@ -83,7 +83,12 @@ class Retriever:
     def __init__(self, index=None, url: str | None = None, topk: int = 3):
         self.index, self.url, self.topk = index, url, topk
 
-    def __call__(self, query, question=None, reasoning=None, past_queries=None, exclude=None):
+    def __call__(self, query, question=None, reasoning=None, past_queries=None, exclude=None, verbatim=False):
+        """verbatim=True: `query` is the complete retriever input (history/live.py); it is encoded as it is."""
+        if verbatim:
+            if self.url:
+                raise ValueError("history modes Qq / Qq_reasoning need the in-process index")
+            return self.index.search([query], topk=self.topk, exclude=[set(exclude or [])])[0]
         if self.url:
             payload = {"queries": [query], "topk": self.topk, "return_scores": True, "questions": [question],
                        "reasonings": [reasoning], "past_queries": [past_queries or []],
@@ -154,11 +159,19 @@ class SearchR1Agent:
                 kw["question"] = question  # oracle selection is implemented in history/ at replay time
             if hasattr(retriever, "index") and getattr(getattr(retriever.index, "encoder", None), "name", "") == "agentic-r":
                 kw["question"] = question
-            hits = retriever(sq, exclude=read if exclude_read else None, **kw)
+            rq = sq
+            if history_mode in ("Qq", "Qq_reasoning"):
+                rq = retriever.live_input.build(history_mode, question, sq, reasoning)
+                hits = retriever(rq, exclude=read if exclude_read else None, verbatim=True)
+            else:
+                hits = retriever(sq, exclude=read if exclude_read else None, **kw)
+                enc = getattr(getattr(retriever, "index", None), "encoder", None)
+                if enc is not None and hasattr(enc, "format_query"):
+                    rq = enc.format_query(sq, **kw)          # log the text the retriever actually encoded
             ids_ = [h["document"]["id"] for h in hits]
             read.update(ids_)
             past_q.append(sq)
-            turns.append(Turn(reasoning, sq, ids_, sq))
+            turns.append(Turn(reasoning, sq, ids_, rq))
             prompt += INFO_TEMPLATE.format(output_text=text, search_results=passages_to_string(hits))
         answer = _last(r"<answer>(.*?)</answer>", prompt)
         return Trajectory(qid, question, turns, answer, prompt, sum(1 for u in turns if u.sub_query), stopped)
@@ -171,6 +184,7 @@ class _Locked:
     def __init__(self, inner):
         self.inner, self.lock = inner, threading.Lock()
         self.index = getattr(inner, "index", None)
+        self.live_input = getattr(inner, "live_input", None)
 
     def __call__(self, *a, **kw):
         with self.lock:

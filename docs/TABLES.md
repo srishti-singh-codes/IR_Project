@@ -222,25 +222,45 @@ Shared settings (HotpotQA / MuSiQue): T = 0.01 / 0.02, lr = 0.003 / 0.001, 78 / 
 
 ---
 
-## Table 1c. Retriever input conditions (RQ2) — replay, no training
+## Table 1c. Retriever input conditions (RQ2) — replay on logged search states, no training
 
-*Engine for the logged trajectories: ___ . Same frozen retriever per block; input budget matched (≤ 96 added tokens).*
+*Measured 3 Dec 2026 on the RTX 3070 laptop (tanush-laptop-rtx3070-wsl2, cuda, commit 29926b9+dirty); source `results/ours/e3/e3_<dataset>.json`, query-attention files `results/ours/attention/<dataset>_{test,dev}_e5.qattn.jsonl.gz`. Conditions follow `research/papers/rq_drafts/rq2_draft.pdf`: frozen E5, input `<Q> [SEP] <qₜ> [SEP] <history>`, history limited to 64 tokens of the E5 tokenizer, complete units only. Attention = the rows that predicted the query tokens; query positions ranked by normalised source-attention entropy, 60 % kept, 3 content words per position as seeds; B6 takes whole sentences scored by their best seed. Layer and entropy direction chosen on the 200 development questions by B6's NewGoldRecall@3: `L24/low` (HotpotQA), `L24/high` (MuSiQue). States: 3913 / 4785 logged test turns (3344 / 4625 with remaining gold, 1977 / 1882 questions; 22 / 115 trajectories skipped for malformed tags). NewGoldRecall@3 = share of the not-yet-shown gold passages retrieved in the top 3, averaged within a question and then over questions (95 % bootstrap interval). The last five rows are not in the draft: the same selected history appended to qₜ without Q.*
 
-| retriever input | HotpotQA Rec@turn | Rec. | new-gold rate | MuSiQue Rec@turn | Rec. | new-gold rate |
-|---|---|---|---|---|---|---|
-| qₜ only | ? | ? | ? | ? | ? | ? |
-| Q ⊕ qₜ (Agentic-R style) | ? | ? | ? | ? | ? | ? |
-| rₜ ⊕ qₜ (AgentIR style) | ? | ? | ? | ? | ? | ? |
-| previous sub-queries ⊕ qₜ (ITER style) | ? | ? | ? | ? | ? | ? |
-| most-recent 64 tokens ⊕ qₜ | ? | ? | ? | ? | ? | ? |
-| random 64 history tokens ⊕ qₜ (control) | ? | ? | ? | ? | ? | ? |
-| shuffled-attention selection ⊕ qₜ (control) | ? | ? | ? | ? | ? | ? |
-| DRAGIN-style attention selection ⊕ qₜ | ? | ? | ? | ? | ? | ? |
-| **φ(sₜ) attention-selected ⊕ qₜ** | ? | ? | ? | ? | ? | ? |
-| **φ(sₜ) ⊕ qₜ + Mₜ penalty (λ = ?)** | ? | ? | ? | ? | ? | ? |
-| oracle selection (HAConvDR rule; upper bound) | ? | ? | ? | ? | ? | ? |
+| retriever input | HotpotQA NewGoldRecall@3 | NewGoldHit@3 | Recall@3 | Recall@20 | MuSiQue NewGoldRecall@3 | NewGoldHit@3 | Recall@3 | Recall@20 | added tokens (H / M) |
+|---|---|---|---|---|---|---|---|---|---|
+| B0 qₜ only | 0.697 [0.683, 0.710] | 0.857 | 0.642 | 0.776 | 0.322 [0.310, 0.335] | 0.550 | 0.322 | 0.473 | 0 / 0 |
+| B1 Q + qₜ | 0.745 [0.731, 0.759] | 0.867 | 0.785 | 0.914 | 0.252 [0.239, 0.263] | 0.433 | 0.338 | 0.513 | 0 / 0 |
+| B2 B1 + current reasoning rₜ | 0.733 [0.718, 0.747] | 0.860 | 0.772 | 0.904 | 0.268 [0.256, 0.281] | 0.455 | 0.355 | 0.545 | 49 / 51 |
+| B3 B1 + recent history sentences | 0.699 [0.683, 0.713] | 0.827 | 0.746 | 0.898 | 0.246 [0.234, 0.258] | 0.430 | 0.335 | 0.536 | 55 / 57 |
+| B4 B1 + random history sentences (control) | 0.663 [0.648, 0.679] | 0.790 | 0.727 | 0.892 | 0.209 [0.198, 0.221] | 0.375 | 0.315 | 0.501 | 56 / 58 |
+| B5 B1 + attention keywords (ADKE-style) | 0.742 [0.728, 0.755] | 0.872 | 0.774 | 0.910 | 0.257 [0.244, 0.269] | 0.441 | 0.334 | 0.511 | 9 / 10 |
+| **B6 B1 + attention-selected sentences** | 0.731 [0.716, 0.745] | 0.859 | 0.767 | 0.902 | 0.271 [0.259, 0.284] | 0.458 | 0.350 | 0.541 | 47 / 50 |
+| qₜ + current reasoning (no Q) | 0.698 [0.684, 0.713] | 0.843 | 0.729 | 0.873 | 0.281 [0.269, 0.294] | 0.480 | 0.350 | 0.536 | 49 / 51 |
+| qₜ + recent sentences (no Q) | 0.658 [0.643, 0.673] | 0.807 | 0.688 | 0.859 | 0.258 [0.246, 0.270] | 0.456 | 0.328 | 0.524 | 55 / 57 |
+| qₜ + random sentences (no Q) | 0.626 [0.611, 0.642] | 0.773 | 0.679 | 0.855 | 0.212 [0.202, 0.223] | 0.387 | 0.307 | 0.495 | 56 / 58 |
+| qₜ + attention keywords (no Q) | 0.697 [0.683, 0.711] | 0.857 | 0.649 | 0.789 | 0.308 [0.295, 0.321] | 0.526 | 0.316 | 0.476 | 9 / 10 |
+| qₜ + attention-selected sentences (no Q) | 0.698 [0.684, 0.712] | 0.846 | 0.705 | 0.850 | 0.287 [0.275, 0.299] | 0.494 | 0.339 | 0.519 | 47 / 50 |
 
-One block each for retriever = E5, Agentic-R_e5, Critic-Embed (to show the selection is retriever-agnostic); BM25 block optional.
+| contrast (b − a) | HotpotQA Δ NewGoldRecall@3 | Δ Recall@20 | MuSiQue Δ NewGoldRecall@3 | Δ Recall@20 |
+|---|---|---|---|---|
+| B6 - B2 | -0.002 [-0.007, +0.003] | -0.002 [-0.004, +0.000] | +0.003 [-0.002, +0.008] | -0.004 [-0.008, -0.000] |
+| B6 - B3 | +0.032 [+0.026, +0.039] | +0.004 [+0.001, +0.006] | +0.025 [+0.019, +0.031] | +0.005 [+0.001, +0.010] |
+| B6 - B4 | +0.068 [+0.059, +0.077] | +0.009 [+0.006, +0.013] | +0.062 [+0.054, +0.069] | +0.040 [+0.034, +0.047] |
+| B6 - B5 | -0.011 [-0.018, -0.003] | -0.008 [-0.012, -0.005] | +0.015 [+0.007, +0.022] | +0.031 [+0.024, +0.037] |
+| B6 - B1 | -0.014 [-0.022, -0.007] | -0.012 [-0.016, -0.008] | +0.020 [+0.012, +0.027] | +0.028 [+0.022, +0.036] |
+| B1 - B0 | +0.048 [+0.039, +0.058] | +0.138 [+0.129, +0.147] | -0.071 [-0.080, -0.062] | +0.040 [+0.031, +0.049] |
+| B2 - B1 | -0.012 [-0.020, -0.005] | -0.010 [-0.014, -0.006] | +0.017 [+0.009, +0.025] | +0.033 [+0.026, +0.039] |
+| B3 - B1 | -0.046 [-0.055, -0.038] | -0.016 [-0.020, -0.012] | -0.006 [-0.013, +0.002] | +0.023 [+0.016, +0.030] |
+| B4 - B1 | -0.082 [-0.092, -0.072] | -0.022 [-0.026, -0.017] | -0.042 [-0.050, -0.034] | -0.012 [-0.019, -0.005] |
+| B6q - B2q | -0.000 [-0.006, +0.006] | -0.024 [-0.028, -0.020] | +0.006 [+0.002, +0.011] | -0.017 [-0.022, -0.013] |
+| B6q - B3q | +0.040 [+0.033, +0.048] | -0.009 [-0.013, -0.005] | +0.029 [+0.023, +0.036] | -0.005 [-0.010, -0.000] |
+| B6q - B4q | +0.072 [+0.063, +0.081] | -0.005 [-0.011, -0.000] | +0.075 [+0.067, +0.083] | +0.024 [+0.018, +0.031] |
+| B2q - B0 | +0.002 [-0.008, +0.012] | +0.098 [+0.089, +0.106] | -0.042 [-0.050, -0.033] | +0.063 [+0.055, +0.072] |
+| B3q - B0 | -0.039 [-0.049, -0.028] | +0.083 [+0.074, +0.092] | -0.064 [-0.074, -0.055] | +0.051 [+0.043, +0.059] |
+| B5q - B0 | +0.001 [-0.007, +0.007] | +0.013 [+0.008, +0.018] | -0.014 [-0.019, -0.009] | +0.003 [-0.003, +0.009] |
+| B6q - B0 | +0.002 [-0.008, +0.011] | +0.074 [+0.065, +0.082] | -0.035 [-0.044, -0.026] | +0.046 [+0.038, +0.054] |
+
+**Reading.** (1) *The primary comparison is a tie:* attention-selected sentences (B6) against current reasoning (B2) is -0.002 [-0.007, +0.003] on HotpotQA and +0.003 [-0.002, +0.008] on MuSiQue. (2) *Attention does beat the cheap selection rules:* B6 is 2.5–3 points above recent sentences and 6–7 points above random sentences on both datasets, so the selection is not noise; it mostly recovers what the current reasoning already contains. (3) *No history condition beats the best history-free input on the primary metric:* that input is Q + qₜ on HotpotQA (0.745) and qₜ alone on MuSiQue (0.322); adding Q costs 7 points of new-gold recall on MuSiQue because the full question pulls back first-hop passages that were already shown. (4) *History helps deeper in the ranking:* Recall@20 rises by 3–10 points with reasoning or attention sentences, which matters for a reranker, not for top-3. (5) Keywords (B5) add only ~9 tokens and are within a point of their base input. Departures from the draft: both entropy directions were extracted and the development questions chose; layer averages only (no per-head ensemble); a stop-word filter on seed words.
 
 ---
 

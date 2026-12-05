@@ -6,6 +6,28 @@ settled items into the plan.
 
 ---
 
+## 5 Dec 2026 — E3 done (attention-selected history ties current reasoning); E4 live queue started
+
+- **E3 (Table 1c), run on the laptop 3 Dec.** `history/replay.py` was rewritten from `rq_drafts/rq2_draft.pdf` (the old
+  version matched 64 stored tokens by string, counted whitespace words, had no sentence reconstruction and no
+  NewGoldRecall), with a new extraction pass `attention/query_attention.py` (0.75 s per trajectory, 2,200 per dataset).
+  B6 − B2 on NewGoldRecall@3: −0.002 [−0.007, +0.003] (HotpotQA), +0.003 [−0.002, +0.008] (MuSiQue). B6 beats recent and
+  random sentences by 2.5–7 points, so the selection is real, but it recovers what the current reasoning already holds.
+  No history condition beats the best history-free input in the top 3; Recall@20 gains 3–10 points.
+- **The input format decides more than the history does.** Q + q vs q alone: +4.8 points of new-gold recall on HotpotQA,
+  −7.1 on MuSiQue (the full question keeps pulling first-hop passages that were already shown). The draft keeps Q in
+  every history condition; a no-Q family was added for that reason.
+- **Open choices in the draft, settled on development questions or fixed:** entropy direction (both extracted; dev
+  picked low on HotpotQA, high on MuSiQue, with differences under half a point), layer 24 on both datasets (same depth as
+  E1), no per-head ensemble, a stop-word filter on seed words.
+- **E4 started 5 Dec 00:37 on the laptop** (`scripts/experiments/e4_live.sh`, tmux session `e4`, log `logs/e4_live.log`):
+  live rollouts on the 2,000 test questions per dataset for Qq, Qq + reasoning, and the C2 / G1 / C1 adapters (seed 0,
+  sub-query input); baseline = Table 1a's E5 row. The live loop gained the `Qq` and `Qq_reasoning` history modes
+  (`history/live.py`, same 64-token sentence rule as the replay) and now logs the text the retriever actually encoded.
+  Attention-selected history is not run live: vLLM does not expose attention and it ties B2 in replay.
+
+---
+
 ## 3 Dec 2026 — E2 done: neither evidence filtering nor attention weighting helps in replay
 
 - **Implementation.** `adapter/labels.py` and `adapter/train.py` were rewritten from the team drafts now in

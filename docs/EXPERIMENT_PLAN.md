@@ -56,17 +56,18 @@ on every logged test turn with a paired bootstrap over questions; live rollouts 
 
 ## E3 — retriever input conditions (RQ2) → Table 1(c) `scripts/experiments/e3_history.sh`
 
-`python -m earned_retrieval.history.replay --retriever e5 --dataset …` over test trajectories: sub-query only |
-+ past sub-queries | + reasoning (AgentIR-style) | + φ (attention select, N=32 tokens) | + φ + M_t penalty |
-oracle selection (HAConvDR rule) | shuffled-attention control. Retrieval metrics only (no agent). Runs also with
-`--retriever agentic-r|critic-embed` to show the selection is retriever-agnostic. Also the ITER i7-style
-structured history for the released ITER checkpoints (Phase 2).
+Done 3 Dec 2026 (Table 1c). `bash scripts/experiments/e3_history.sh` (`LIMIT=40` for a smoke run): (1)
+`attention/query_attention.py` over the test trajectories and the 200 development questions (query-token attention
+reduced to ADKE-style seed words, 0.75 s per trajectory on the RTX 3070), (2) `history/replay.py --dataset <ds>`:
+conditions B0–B6 of `rq_drafts/rq2_draft.pdf` plus the no-Q variants, frozen E5, 64-token history budget,
+NewGoldRecall@3 with a paired bootstrap over questions. Outputs `results/ours/e3/`, logs `logs/e3_<ds>.log`.
 
 ## E4 — live rollouts (RQ1–3) → Table 1(a) `scripts/experiments/e4_live.sh`
 
-`er rollout --dataset {hotpotqa,musique} --retriever {bm25,e5,agentic-r,critic-embed}` (500 test q each) and
-`er rollout … --adapter results/ours/adapters/<best>.pt --history-mode attention_penalty` for the 2–3 best
-settings. Metrics: EM, F1, Rec., Uns.↓, turns; paired bootstrap, 3 seeds where sampling is used.
+Released-retriever rows: done (Table 1a). Our rows: `bash scripts/experiments/e4_live.sh` on the CUDA box (chunk mode,
+same engine settings as Table 1a, resumable): retriever input Qq and Qq + reasoning, and the C2 / G1 / C1 adapters with
+the sub-query input; about half an hour per configuration and dataset on the RTX 3070. Merge with
+`scripts/aggregate_chunks.py`. Metrics: EM, F1, Rec., Full, Uns.↓, turns; paired bootstrap against the E5 row.
 
 ## RQ4 — policy shift `scripts/experiments/rq4_policy_shift.sh`
 

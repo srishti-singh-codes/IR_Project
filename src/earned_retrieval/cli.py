@@ -138,6 +138,9 @@ def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5
             idx.encoder.encode_queries = _adapted
             tag = (tag + "_" if tag else "") + "adapter-" + Path(adapter).stem
         ret = Retriever(index=idx, topk=topk)
+        if history_mode in ("Qq", "Qq_reasoning"):
+            from .history.live import LiveInput
+            ret.live_input = LiveInput(retriever)
     ag = SearchR1Agent(agent, dtype=dtype, max_new_tokens=max_new_tokens, max_turns=max_turns,
                        temperature=temperature, seed=seed, engine=engine, engine_url=engine_url,
                        engine_model=engine_model, model_path=model_path)

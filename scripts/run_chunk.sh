@@ -59,6 +59,7 @@ for chunk in "${chunks[@]}"; do
   for r in $RETRIEVERS; do
     echo "=== $chunk / $r  $(date)" | tee -a "$L"
     uv run er rollout --chunk "$chunk" --retriever "$r" --engine "$ENGINE" --engine-url "$ENGINE_URL" --workers "$WORKERS" \
+      --history-mode "${HISTORY_MODE:-subquery}" ${ADAPTER:+--adapter "$ADAPTER"} \
       2>&1 | grep --line-buffered -vE "Warning|warn\(|^\s*$" | tee -a "$L"
   done
   echo "=== chunk $chunk finished $(date); staging to to_export/results/" | tee -a "$L"
