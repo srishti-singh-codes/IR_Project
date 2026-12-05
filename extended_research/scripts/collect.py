@@ -39,8 +39,10 @@ def find(dct: dict, name: str):
     return next((v for k, v in dct.items() if k.split("(")[0] == name), None)
 
 
-def contrast(dct: dict, b: str, a: str):
-    return next((v for k, v in dct.items() if k.split(" - ")[0].split("(")[0] == b and k.split(" - ")[1].split("(")[0] == a), None)
+def contrast(dct: dict, b: str, a: str, metric: str = "r3"):
+    """the paired difference b - a on one metric (None when that comparison was not run)"""
+    c = next((v for k, v in dct.items() if k.split(" - ")[0].split("(")[0] == b and k.split(" - ")[1].split("(")[0] == a), None)
+    return c.get(metric) if c else None
 
 
 L, pending, summary = ["# Extended research: results so far", "",
@@ -99,7 +101,7 @@ def e2_rows(tags: list[tuple[str, str]], sub: str = "e2") -> list[str] | None:
 section("2. Adapter capacity, data size, negatives, label threshold (replay Recall@3)", e2_rows(
     [("rank4", "rank 4"), ("rank16", "rank 16 (report)"), ("rank64", "rank 64"), ("rank256", "rank 256"), ("rank768", "rank 768 = full linear map"),
      ("frac0.1", "10 % of the training trajectories"), ("frac0.25", "25 %"), ("frac0.5", "50 %"),
-     ("neg4", "4 negatives per step"), ("neg64", "64 negatives per step"), ("depth20", "negatives from the top 20"),
+     ("neg4", "4 negatives per step"), ("neg64", "64 negatives per step"), ("depth20", "8 negatives from the top 20"),
      ("depth1000", "negatives from the top 1,000"), ("depth0", "random negatives"), ("delta0.5", "faithful = at least 50 % coverage")]),
     "One change at a time from the report's setting (rank 16, 16 negatives from the frozen top 100, all trajectories, faithful = full coverage). "
     "C2 − C1 is the RQ1 comparison; G1 − frozen shows how far gold supervision can move the retriever at that capacity.")
@@ -113,7 +115,7 @@ def ft_rows() -> list[str] | None:
         g = lambda n: (f"{pts(c[n]['mean']['r3'])} ({d(c[n]['vs_identity']['r3'])})" if n in c else "—")  # noqa: E731
         rows.append(f"| {NAME.get(r['dataset'], r['dataset'])} | {r['model'].split('/')[-1]} | {r['tower']} | {r['recipe']['train_frac']:g} | "
                     f"{pts(r['identity']['r3']['value'])} | {g('C1')} | {g('C1-size-matched')} | {g('C2')} | {g('G1')} | "
-                    f"{d(r['contrasts'].get('C2 - C1'))} | {d(r['contrasts'].get('C2 - C1-size-matched'))} |")
+                    f"{d(contrast(r['contrasts'], 'C2', 'C1'))} | {d(contrast(r['contrasts'], 'C2', 'C1-size-matched'))} |")
     if not rows:
         return None
     return ["| dataset | encoder | towers trained | data share | frozen R@3 | C1 (Δ frozen) | C1 size-matched | C2 | G1 | C2 − C1 | C2 − C1 size-matched |",
