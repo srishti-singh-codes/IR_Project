@@ -13,7 +13,8 @@ connect || exit 1
 echo "[pull] 1/3 live-rollout chunks"
 bash scripts/pull_laptop_results.sh || echo "[pull] chunk pull reported an error (see above)"
 echo "[pull] 2/3 results/ours and logs"
-$LAPTOP_SSH "wsl -d $DISTRO -u root -- bash -c \"cd $RDIR && tar cf - --exclude=qcache_e5.npz --exclude=*.attn.jsonl --exclude=*.qattn.jsonl --exclude=adapters --exclude=adapters_predraft results/ours logs\"" 2>/dev/null | tar xf - \
+# (also: trajectories and data of datasets that exist only on the laptop, e.g. twowiki; missing paths are skipped)
+$LAPTOP_SSH "wsl -d $DISTRO -u root -- bash -c \"cd $RDIR && shopt -s nullglob && tar cf - --exclude=qcache_*.npz --exclude=index_*.npy --exclude=*.attn.jsonl --exclude=*.attn_heads.jsonl --exclude=*.qattn.jsonl --exclude=*.qattn_heads.jsonl --exclude=heads_passages_*.npz --exclude=*.parquet --exclude=adapters --exclude=adapters_predraft --exclude=_smoke --exclude=*_smoke results/ours logs results/aggregated/twowiki_* downloadable_files/data/twowiki*\"" 2>/dev/null | tar xf - \
   && echo "[pull] results/ours and logs copied" || echo "[pull] copying results/ours failed"
 echo "[pull] 3/3 staging to_export/"
 uv run python scripts/downloadables.py export-results 2>&1 | tail -1

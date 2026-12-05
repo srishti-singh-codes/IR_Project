@@ -59,7 +59,7 @@ def question_aucs(rows, groups, score: np.ndarray) -> dict[str, float]:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dataset", required=True, choices=["hotpotqa", "musique"])
+    ap.add_argument("--dataset", required=True)
     ap.add_argument("--variant", default="L24/eta1", help="attention variant chosen in E1")
     ap.add_argument("--n-boot", type=int, default=2000)
     a = ap.parse_args()
