@@ -1,0 +1,12 @@
+<section id="input" class="accent" data-transition="fade">
+<p class="eyebrow">WHAT MOVED THE NUMBERS INSTEAD</p>
+<h2>The retriever’s input format, and two traps it set</h2>
+<div class="cols">
+<div class="card"><p class="tag">THE BIG EFFECT</p><h3>Adding the question</h3><p class="body">Question + sub-query vs sub-query alone: +4.8 points of new-gold recall on HotpotQA, −7.1 on MuSiQue.</p><p class="body">On 3- and 4-hop questions the full question keeps retrieving passages already read.</p></div>
+<div class="card"><p class="tag">TRAP 1</p><h3>Input confound</h3><p class="body">Train the adapter with question + sub-query and every condition gains about 7 points on MuSiQue, plain C1 included.</p><p class="body">It is relearning the original retriever, not using better labels.</p></div>
+<div class="card"><p class="tag">TRAP 2</p><h3>Size confound</h3><p class="body">There, C2 beats C1 by 2.2 points on HotpotQA.</p><p class="body">Against a C1 cut to the same size, the gap is 0.0. Fewer trajectories, not better ones.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lede">Without the size-matched and same-input controls, we would have reported two wins that are not there.</p>
+<aside>[3:50–4:20] This is the methodological contribution. The largest effect in the project is one we did not plan to test. And two controls, same input and size-matched, turned apparent wins for evidence filtering into nulls.</aside>
+</section>

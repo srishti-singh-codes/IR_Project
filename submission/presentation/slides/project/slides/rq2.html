@@ -1,0 +1,16 @@
+<section id="rq2" data-transition="fade">
+<p class="eyebrow">RQ2 · ATTENTION-SELECTED HISTORY</p>
+<h2>It picks sensible sentences, but the reasoning already has them</h2>
+<table>
+<tr><th style="width:46%">Text given to the retriever (64-token budget)</th><th style="text-align:right">HotpotQA new-gold recall</th><th style="text-align:right">MuSiQue new-gold recall</th></tr>
+<tr><td>B0: sub-query only</td><td style="text-align:right">69.7</td><td style="text-align:right">32.2</td></tr>
+<tr><td>B1: question + sub-query</td><td style="text-align:right">74.5</td><td style="text-align:right">25.2</td></tr>
+<tr><td>B2: B1 + current reasoning</td><td style="text-align:right">73.3</td><td style="text-align:right">26.8</td></tr>
+<tr><td>B3: B1 + most recent sentences</td><td style="text-align:right">69.9</td><td style="text-align:right">24.6</td></tr>
+<tr><td>B4: B1 + random sentences</td><td style="text-align:right">66.3</td><td style="text-align:right">20.9</td></tr>
+<tr><td>B6: B1 + attention-selected sentences</td><td style="text-align:right">73.1</td><td style="text-align:right">27.1</td></tr>
+</table>
+<p class="verdict">B6 minus B2: −0.2 and +0.3 points. A tie.</p>
+<p class="verdict-sub">B6 does beat recent (+3) and random (+6 to +7) sentences, so the selection is real. It just adds nothing over what the agent has just written.</p>
+<aside>[2:55–3:30] New-gold recall is the share of not-yet-seen gold passages found in the top three. The primary comparison is B6 against B2. Also point at B0 versus B1: adding the original question helps by 5 points on HotpotQA and hurts by 7 on MuSiQue. That leads to the next slide.</aside>
+</section>

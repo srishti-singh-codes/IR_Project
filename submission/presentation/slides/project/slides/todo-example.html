@@ -1,0 +1,11 @@
+<section id="todo-example" class="todo" data-transition="fade">
+<p class="eyebrow">EMPTY SLIDE · TO ADD · GOES AFTER “THE QUESTION”</p>
+<h2>[One real trajectory, shown in 20 seconds]</h2>
+<div class="todo-box">
+<p class="steps"><b>What goes here:</b> one MuSiQue or HotpotQA test question with the agent’s reasoning, its two search queries, the three passages it read each time (gold ones marked), and its answer. Ideally a lucky one: correct answer, a gold passage missing.</p>
+<p class="steps"><b>Where to get it:</b> open results/aggregated/musique_test_e5_subquery.jsonl.gz, pick a record with a correct answer whose retrieved_ids do not cover gold_ids. The “raw” field is the full text; “turns” has the queries and passage ids.</p>
+<p class="steps"><b>How to show it:</b> four short rows (question, query 1 + passages, query 2 + passages, answer). Trim each passage to one line. Highlight the sentences the attention picked if you have time: results/ours/e3/e3_musique.json has 12 examples under “examples”.</p>
+<p class="steps"><b>Then:</b> move this slide to position 3 and delete this box.</p>
+</div>
+<aside>Script to write: “Here is what one run looks like. The agent asks, reads three passages, asks again, answers. In this run it answered correctly although it never saw the second gold passage. That is a lucky trajectory.”</aside>
+</section>

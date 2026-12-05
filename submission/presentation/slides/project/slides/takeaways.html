@@ -1,0 +1,12 @@
+<section id="takeaways" class="dark" data-transition="fade">
+<p class="eyebrow">CONCLUSION</p>
+<h2>The signals are real. The interventions are not useful here.</h2>
+<div class="cols">
+<div class="card"><p class="tag">WHAT WE SHOWED</p><p class="body">About a quarter of correct answers lack full evidence, and attention identifies gold passages.</p><p class="body">Evidence filtering, attention weights and attention-selected history each tie their matched baseline, in replay and live.</p></div>
+<div class="card"><p class="tag">WHAT DID MATTER</p><p class="body">The retriever’s input: adding the question costs 5 EM points on MuSiQue.</p><p class="body">Adapting the query encoder to the agent at all: about +2 EM on MuSiQue, with or without filtering.</p></div>
+<div class="card"><p class="tag">LIMITS</p><p class="body">One 3B agent for the main study, one encoder, a 25K-parameter adapter, a gold-complete corpus.</p><p class="body">Not evidence about full retriever fine-tuning.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="note">Code, results and the scripts behind every number: github.com/srishti-singh-codes/IR_Project</p>
+<aside>[4:40–5:00] Close with the one-sentence answer, the main condition on it, and what we would do next: full encoder fine-tuning for C1 versus C2, a reranker that can use the Recall@20 gains from history, and more agents.</aside>
+</section>

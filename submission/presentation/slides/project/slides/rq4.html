@@ -1,0 +1,14 @@
+<section id="rq4" data-transition="fade">
+<p class="eyebrow">PILOT · TWO OTHER AGENTS · 500 QUESTIONS PER CELL</p>
+<h2>Does it carry to other agents? No retriever separates from E5</h2>
+<table>
+<tr><th style="width:34%">Retriever</th><th style="text-align:right">B1 HotpotQA EM</th><th style="text-align:right">B1 MuSiQue EM</th><th style="text-align:right">B2 HotpotQA EM</th><th style="text-align:right">B2 MuSiQue EM</th></tr>
+<tr><td>E5 (baseline)</td><td style="text-align:right">45.4</td><td style="text-align:right">16.4</td><td style="text-align:right">48.2</td><td style="text-align:right">23.0</td></tr>
+<tr><td>Agentic-R (released)</td><td style="text-align:right">43.6</td><td style="text-align:right">17.6</td><td style="text-align:right">48.4</td><td style="text-align:right">23.2</td></tr>
+<tr><td>Critic-Embed (released)</td><td style="text-align:right">43.6</td><td style="text-align:right">17.4</td><td style="text-align:right">48.8</td><td style="text-align:right">23.6</td></tr>
+<tr><td>E5 + our C2 adapter</td><td style="text-align:right">43.2</td><td style="text-align:right">18.8</td><td style="text-align:right">47.4</td><td style="text-align:right">23.0</td></tr>
+</table>
+<p class="verdict">Every difference to E5 has an interval that includes zero.</p>
+<p class="verdict-sub">B1 = the same 3B model trained with GRPO; B2 = the 3B base model trained with PPO. The adapter trained on the original agent’s runs raises evidence recall on MuSiQue under B2 by 4.2 points, without changing its answers. Lucky answers appear under both agents too (12 to 42% of correct answers).</p>
+<aside>[optional, about 0:15; if you use it, trim 0:15 from the setup slide] We also ran two other released agents on 500 questions each. Nothing separates from plain E5, including the two retrievers that were trained for agents. So the main conclusions are not specific to one agent, at this model size.</aside>
+</section>

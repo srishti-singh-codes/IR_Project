@@ -1,0 +1,244 @@
+% Poster v2: two pages, 48 x 36 in landscape.  Page 1 = question, setup, premises.  Page 2 = results.
+% Build:  uv run --with matplotlib python report/final/make_poster_figs.py
+%         uv run --with matplotlib python report/final/make_tables.py
+%         cd report/final && tectonic poster_v2.tex
+% Charts and both examples come from poster_figs/ (generated from the result files); numbers come from generated.tex.
+\documentclass{article}
+\usepackage[paperwidth=48in,paperheight=36in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor,graphicx,booktabs,multicol,array,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage[most]{tcolorbox}
+\definecolor{navy}{HTML}{14213D}
+\definecolor{teal}{HTML}{1F6F8B}
+\definecolor{rust}{HTML}{C8553D}
+\definecolor{sand}{HTML}{F0B67F}
+\definecolor{paper}{HTML}{F4F1EA}
+\definecolor{soft}{HTML}{3B4860}
+\definecolor{line}{HTML}{D9DDE5}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\columnsep}{0.9in}
+\input{generated}
+\newcommand{\body}{\fontsize{29}{38}\selectfont\color{navy}}
+\newcommand{\fine}{\fontsize{23}{30}\selectfont\color{soft}}
+\newcommand{\bignum}[1]{{\fontsize{72}{76}\selectfont\bfseries\color{rust}#1}}
+\newcommand{\tagline}[1]{{\fontsize{22}{26}\selectfont\bfseries\color{rust}\MakeUppercase{#1}}\par\vspace{4pt}}
+% card: small coloured tag line, large title, white body
+\newtcolorbox{card}[2]{enhanced,breakable=false,colback=white,colframe=line,boxrule=2pt,arc=18pt,
+  left=30pt,right=30pt,top=26pt,bottom=26pt,before skip=0pt,after skip=20pt plus 1fill,
+  drop fuzzy shadow=black!18,
+  before upper={\raggedright\tagline{#1}{\fontsize{42}{48}\selectfont\bfseries\color{navy}#2\par}\vspace{14pt}\body}}
+\newtcolorbox{darkcard}{enhanced,colback=navy,colframe=navy,arc=18pt,left=34pt,right=34pt,top=30pt,bottom=30pt,before skip=0pt,after skip=20pt plus 1fill}
+\newtcolorbox{verdict}{enhanced,colback=teal!9,colframe=teal,boxrule=0pt,leftrule=10pt,arc=4pt,left=20pt,right=16pt,top=12pt,bottom=12pt,before skip=12pt,after skip=0pt,
+  before upper={\fontsize{27}{34}\selectfont\color{navy}}}
+\newtcolorbox{pending}{enhanced,colback=rust!6,colframe=rust,boxrule=0pt,leftrule=10pt,arc=4pt,left=20pt,right=16pt,top=12pt,bottom=12pt,before skip=12pt,after skip=0pt,
+  before upper={\fontsize{24}{31}\selectfont\color{navy}}}
+\renewcommand{\arraystretch}{1.3}
+\newcommand{\header}[2]{%
+\noindent\begin{tikzpicture}[remember picture,overlay]
+\fill[navy] (current page.north west) rectangle ([yshift=-5.1in]current page.north east);
+\fill[rust] ([yshift=-5.1in]current page.north west) rectangle ([yshift=-5.28in]current page.north east);
+\node[anchor=north west,text=white,inner sep=0pt] at ([xshift=1.3in,yshift=-0.85in]current page.north west) {\fontsize{118}{124}\selectfont\bfseries Earned, Not Lucky};
+\node[anchor=north west,text=sand,inner sep=0pt] at ([xshift=1.35in,yshift=-2.75in]current page.north west) {\fontsize{50}{58}\selectfont #1};
+\node[anchor=north west,text=white,inner sep=0pt] at ([xshift=1.35in,yshift=-3.95in]current page.north west) {\fontsize{30}{38}\selectfont Srishti Singh \,\textperiodcentered\, Srijan Kumar Dubey \,\textperiodcentered\, Tanush Mohindra \,\textperiodcentered\, Vaibhav Kumar \,\textperiodcentered\, Yuan-Jhe Yin};
+\node[anchor=north east,text=white,inner sep=0pt,align=right] at ([xshift=-1.3in,yshift=-1.0in]current page.north east) {\fontsize{34}{44}\selectfont\bfseries #2\\[6pt]\fontsize{28}{36}\selectfont CS 646, Fall 2026\\\fontsize{28}{36}\selectfont UMass Amherst};
+\end{tikzpicture}\par\vspace*{5.6in}}
+\newenvironment{posterpage}[2]{\noindent\begin{minipage}[t][35.5in][t]{\paperwidth}\header{#1}{#2}\hspace*{1.3in}\begin{minipage}[t][29.4in][t]{45.4in}}{\end{minipage}\end{minipage}\newpage}
+\setlength{\topskip}{0pt}
+
+\begin{document}
+\pagecolor{paper}
+%% =====================================================================  PAGE 1
+\begin{posterpage}{Do evidence, history and attention signals improve retrieval for a frozen search agent?}{1 of 2 \,\textperiodcentered\, Question, setup, premises}
+\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 1
+\begin{card}{The setting}{A search agent, and three signals it gives away}
+\begin{center}
+\begin{tikzpicture}[font=\fontsize{22}{26}\selectfont, node distance=0.55in,
+  box/.style={draw=navy,line width=2.4pt,rounded corners=10pt,fill=white,minimum height=1.05in,minimum width=2.7in,align=center,text=navy},
+  frozen/.style={box,fill=navy!8}, ret/.style={box,draw=teal,fill=teal!10},
+  sig/.style={draw=rust,line width=2.4pt,rounded corners=10pt,fill=rust!7,align=left,text=navy,inner sep=12pt,text width=3.9in},
+  arr/.style={-{Latex[length=16pt,width=14pt]},line width=2.6pt,navy}]
+\node[frozen] (reason) {reasoning $r_t$};
+\node[frozen,right=of reason] (query) {search query $q_t$};
+\node[ret,right=of query] (retr) {\textbf{retriever}\\(what we change)};
+\node[frozen,below=1.1in of retr] (read) {reads 3 passages $D_t$};
+\node[frozen,below=1.1in of reason] (ans) {answer $A$};
+\node[box,above=0.75in of reason] (q) {question $Q$};
+\draw[arr] (q) -- (reason); \draw[arr] (reason) -- (query); \draw[arr] (query) -- (retr); \draw[arr] (retr) -- (read);
+\draw[arr] (read) -- node[above,text=soft] {up to 4 turns} (ans);
+\draw[arr,dashed] (read.north west) -- (reason.south east);
+\node[sig,below=0.8in of ans,anchor=north west,xshift=-1.35in] (s1) {\textbf{\color{rust}RQ1 evidence}\\Were all gold passages among the $D_t$? If not, a correct answer was \emph{lucky}.};
+\node[sig,right=0.3in of s1] (s2) {\textbf{\color{rust}RQ2 history}\\While writing $q_t$, which earlier sentences does the agent attend to?};
+\node[sig,right=0.3in of s2] (s3) {\textbf{\color{rust}RQ3 attention}\\After reading $D_t$, which passage does its next reasoning attend to?};
+\end{tikzpicture}
+\end{center}
+\vspace{6pt}
+The agent (grey) is \textbf{frozen}: its weights never change, so every difference we measure comes from the retriever. Prior work trains retrievers from such runs but keeps a run because its answer was right, passes whole chunks of history, and needs a second LLM to label passages.
+\end{card}
+
+\begin{card}{A real run from our test set}{Correct, but one gold passage was never retrieved}
+{\fontsize{25}{33}\selectfont\input{poster_figs/example_trajectory}}
+\vspace{10pt}
+
+{\fine The agent read a passage that answers the question although the dataset does not mark it as gold. ``Lucky'' is an operational label: it says the annotated evidence was not all retrieved, not that the agent guessed.\par}
+\end{card}
+
+\end{minipage}\hfill\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 2
+\begin{card}{Design}{One signal at a time, against a baseline that differs in that signal only}
+{\fontsize{24}{32}\selectfont
+\begin{tabular}{@{}>{\bfseries\color{rust}}p{0.09\linewidth} >{\raggedright\arraybackslash}p{0.3\linewidth} >{\raggedright\arraybackslash}p{0.24\linewidth} >{\raggedright\arraybackslash}p{0.27\linewidth}@{}}
+\toprule
+ & \textbf{What we change} & \textbf{Matched baseline} & \textbf{Controls} \\
+\midrule
+RQ1 & which runs train the adapter: faithful only (C2), lucky down-weighted (C3), lucky-pool negatives (C4) & all correct runs (C1) & C1 cut to C2's size; gold positives (G1) \\
+RQ2 & text given to the retriever: + attention-selected sentences (B6) or keywords (B5) & + current reasoning (B2) & + recent (B3) or random (B4) sentences, same 64-token budget \\
+RQ3 & weight of each positive passage: the agent's post-read attention & uniform weights, same data & retriever-rank weights; shuffled attention \\
+\bottomrule
+\end{tabular}}
+\end{card}
+
+\begin{card}{Setup}{Everything frozen except 24,576 parameters}
+{\fontsize{27}{35}\selectfont
+\begin{tabular}{@{}>{\bfseries\color{teal}}p{0.2\linewidth} >{\raggedright\arraybackslash}p{0.76\linewidth}@{}}
+Agent & released Search-R1 (Qwen2.5-3B-Instruct), greedy, top-3 passages, at most 4 searches \\
+Retriever & frozen E5-base-v2 and index; a rank-16 query adapter is the only trained part \\
+Data & HotpotQA and MuSiQue: 5,000 train / 2,000 test questions each; 122,003 passages with gold evidence marked \\
+Replay & retrieval re-run on \statesEH{} + \statesEM{} logged test search steps; the agent is not re-run \\
+Live & fresh agent rollouts for the selected settings (EM, F1, evidence recall) \\
+Statistics & paired on the same questions, 95\% bootstrap intervals, 3 seeds; every setting chosen on 200 held-out development questions \\
+\end{tabular}}
+\end{card}
+
+\begin{card}{Baselines, our own runs}{Released retrievers under the frozen agent}
+{\fontsize{28}{37}\selectfont
+\begin{tabular}{@{}l rrr rrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{HotpotQA}} & \multicolumn{3}{c}{\textbf{MuSiQue}} \\
+Retriever & EM & Recall & Lucky & EM & Recall & Lucky \\
+\midrule
+BM25 & 43.6 & 74.9 & 25.2 & 17.6 & 45.6 & 43.9 \\
+E5-base-v2 & 46.6 & 84.2 & 13.4 & 19.2 & 52.7 & 39.2 \\
+Agentic-R (released) & 45.5 & 84.7 & 13.7 & 19.6 & 51.9 & 40.7 \\
+Critic-Embed (released) & 45.8 & 82.2 & 15.5 & 20.5 & 52.5 & 44.1 \\
+\bottomrule
+\end{tabular}}
+\vspace{8pt}
+
+{\fine 2,000 test questions per cell, in \%. Recall = gold passages retrieved over the run; Lucky = correct answers with recall below 100\%. The released agent-trained retrievers do not separate from plain E5 under this agent.\par}
+\end{card}
+
+\end{minipage}\hfill\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 3
+\begin{darkcard}
+{\color{sand}\fontsize{24}{28}\selectfont\bfseries STEP 1 \,\textperiodcentered\, ARE THE SIGNALS REAL?\par}\vspace{8pt}
+{\color{white}\fontsize{50}{58}\selectfont\bfseries Yes. Both premises hold.\par}
+\end{darkcard}
+
+\begin{card}{Premise for RQ1}{Many correct answers are not backed by full evidence}
+\begin{center}\includegraphics[width=\linewidth]{poster_figs/outcomes}\end{center}
+\begin{minipage}{0.48\linewidth}\bignum{\luckyCorrectH\%}\\[4pt]{\fine of correct HotpotQA answers are lucky\par}\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}\bignum{\luckyCorrectM\%}\\[4pt]{\fine of correct MuSiQue answers are lucky\par}\end{minipage}
+\end{card}
+
+\begin{card}{Premise for RQ3}{Attention knows which passage is gold, but so does the retriever}
+\begin{center}\includegraphics[width=0.96\linewidth]{poster_figs/auc}\end{center}
+Within one search step, the agent's post-read attention ranks a gold passage above a non-gold one with AUC \aucAttH{} / \aucAttM{} (chance: 0.50).
+\begin{verdict}
+\textbf{The catch:} the retriever's own rank does better (\aucRankH{} / \aucRankM), and adding attention to it changes AUC by only \aucComboDeltaH{} and \aucComboDeltaM.
+\end{verdict}
+\end{card}
+\end{minipage}
+\end{posterpage}
+%% =====================================================================  PAGE 2
+\begin{posterpage}{The signals are real. The interventions built on them each tie their matched baseline.}{2 of 2 \,\textperiodcentered\, Results}
+\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 1
+\begin{card}{RQ1 \,\textperiodcentered\, evidence filtering}{Dropping lucky runs changes nothing}
+\begin{center}\includegraphics[width=0.8\linewidth]{poster_figs/rq1}\end{center}
+{\fine Each dot: change in Recall@3 against the frozen retriever when the adapter is trained that way; bar = 95\% interval; 3 seeds.\par}
+\begin{verdict}
+\textbf{C2 minus C1: \cTwoVsOneqH{} points (HotpotQA), \cTwoVsOneqM{} (MuSiQue).} A fraction of a point, and the sign flips. Even gold supervision (G1) gains under one point: the small adapter is the ceiling.
+\end{verdict}
+\end{card}
+
+\begin{card}{RQ3 \,\textperiodcentered\, attention as a training weight}{Attention weights tie uniform weights, and shuffled ones}
+\begin{center}\includegraphics[width=0.8\linewidth]{poster_figs/rq3}\end{center}
+\begin{verdict}
+\textbf{Attention minus uniform: \attVsUniqH{} and \attVsUniqM{} points.} The shuffled control scores the same, so the adapter is insensitive to how a step's positives are weighted.
+\end{verdict}
+\end{card}
+
+\begin{card}{Pilot \,\textperiodcentered\, other agents}{Under two other agents, no retriever separates from E5}
+{\fontsize{19.5}{26}\selectfont\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}ll rrr rrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{HotpotQA} & \multicolumn{3}{c}{MuSiQue} \\
+Agent & Retriever & EM & $\Delta$ EM & Rec. & EM & $\Delta$ EM & Rec. \\
+\midrule
+\tabPolicyRows
+\bottomrule
+\end{tabular}}
+\vspace{6pt}
+
+{\fine 500 test questions per cell. $\Delta$ EM = paired difference to E5 under the same agent, in points, with 95\% interval. ``Pending'' cells were still running when the poster was built.\par}
+\end{card}
+
+\end{minipage}\hfill\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 2
+\begin{card}{RQ2 \,\textperiodcentered\, attention-selected history}{It picks sensible sentences, but the reasoning already has them}
+\begin{center}\includegraphics[width=\linewidth]{poster_figs/rq2}\end{center}
+{\fine NewGoldRecall@3: share of the gold passages the agent has not seen yet that land in the top 3. Frozen E5, no training, 64-token history budget.\par}
+\begin{verdict}
+\textbf{B6 minus B2: \bSixVsTwoH{} and \bSixVsTwoM{} points: a tie.} B6 does beat random sentences by \bSixVsFourH{} and \bSixVsFourM, so the selection is real.
+\end{verdict}
+\end{card}
+
+\begin{card}{One real search state}{What attention selected}
+{\fontsize{24}{31}\selectfont\input{poster_figs/example_history}}
+\vspace{8pt}
+
+{\fine B6 kept the agent's own reasoning and added the tail of a passage it had just read: attention to the most recent text is strong.\par}
+\end{card}
+
+\begin{card}{Where history does help}{Deeper in the ranking}
+\begin{minipage}{0.56\linewidth}\includegraphics[width=\linewidth]{poster_figs/r20}\end{minipage}\hfill
+\begin{minipage}{0.4\linewidth}Reasoning or attention sentences raise Recall@20 by 3 to 10 points. That would matter to a reranker, not to a top-3 reader.\end{minipage}
+\end{card}
+
+\end{minipage}\hfill\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 3
+\begin{card}{What moved the numbers instead}{The retriever's input format, and two traps it set}
+\begin{minipage}[t]{0.48\linewidth}\centering\includegraphics[width=\linewidth]{poster_figs/input}\\[4pt]
+{\fine\raggedright \textbf{Adding the question:} \bOneVsZeroH{} points on HotpotQA, \bOneVsZeroM{} on MuSiQue, where it keeps retrieving passages already read.\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}\centering\includegraphics[width=\linewidth]{poster_figs/sizetrap}\\[4pt]
+{\fine\raggedright \textbf{Size trap:} with that input C2 ``beats'' C1 by \cTwoVsOneQqH, but equals a C1 cut to the same size (\cTwoVsSMQqH).\par}\end{minipage}
+\begin{verdict}
+\textbf{Input trap:} trained with question + sub-query, every condition gains about 7 points on MuSiQue, plain C1 included. The adapter relearns the original retriever; the labels are not better.
+\end{verdict}
+\end{card}
+
+\begin{card}{Live rollouts}{Does any of it change the agent's answers?}
+\begin{center}\includegraphics[width=\linewidth]{poster_figs/live}\end{center}
+{\fine base = E5 with the sub-query; Q+q = question + sub-query; Q+q+r adds the current reasoning; C1, C2, G1 = adapters. 2,000 test questions per bar.\par}
+\begin{verdict}
+\textbf{Adding the question:} EM \liveQqEmH{} on HotpotQA, \liveQqEmM{} on MuSiQue. \textbf{Adapters on MuSiQue:} C1 \liveCOneEmM, C2 \liveCTwoEmM, G1 \liveGOneEmM{} EM; nothing on HotpotQA. \textbf{C2 against C1 directly:} \liveCTwoVsCOneEmH{} and \liveCTwoVsCOneEmM{} EM: no measurable difference.
+\end{verdict}
+\end{card}
+
+\begin{darkcard}
+{\color{sand}\fontsize{24}{28}\selectfont\bfseries CONCLUSION\par}\vspace{8pt}
+{\color{white}\fontsize{32}{41}\selectfont For a frozen 3B agent, a frozen E5 encoder and a rank-16 query adapter, evidence filtering, attention-weighted positives and attention-selected history do not beat their matched baselines. A query-side adapter trained on the retriever's own outputs has little to gain from cleaner or re-weighted versions of them.\par}
+\vspace{14pt}
+{\color{sand}\fontsize{24}{28}\selectfont\bfseries LIMITS\par}\vspace{6pt}
+{\color{white}\fontsize{26}{34}\selectfont One agent, one encoder, a small adapter, a gold-complete 122K-passage corpus; replay is scored against whole-question gold. Not evidence about full retriever fine-tuning.\par}
+\vspace{14pt}
+{\color{white}\fontsize{24}{30}\selectfont Code, results and the scripts behind every number: \textbf{github.com/srishti-singh-codes/IR\_Project}\par}
+\end{darkcard}
+\end{minipage}
+\end{posterpage}
+\end{document}

@@ -1,0 +1,16 @@
+<section id="rq1" data-transition="fade">
+<p class="eyebrow">RQ1 · EVIDENCE FILTERING</p>
+<h2>Dropping lucky trajectories changes nothing</h2>
+<table>
+<tr><th style="width:46%">Adapter trained on</th><th style="text-align:right">HotpotQA Recall@3</th><th style="text-align:right">MuSiQue Recall@3</th></tr>
+<tr><td>Frozen E5, no adapter</td><td style="text-align:right">63.9</td><td style="text-align:right">31.5</td></tr>
+<tr><td>C1: all correct trajectories</td><td style="text-align:right">63.4</td><td style="text-align:right">33.8</td></tr>
+<tr><td>C2: faithful trajectories only</td><td style="text-align:right">63.6</td><td style="text-align:right">33.6</td></tr>
+<tr><td>C3: lucky ones down-weighted</td><td style="text-align:right">63.5</td><td style="text-align:right">33.8</td></tr>
+<tr><td>C4: negatives mined from lucky runs</td><td style="text-align:right">63.5</td><td style="text-align:right">33.6</td></tr>
+<tr><td>G1: gold passages as positives</td><td style="text-align:right">64.0</td><td style="text-align:right">34.1</td></tr>
+</table>
+<p class="verdict">C2 minus C1: +0.2 points on HotpotQA, −0.3 on MuSiQue.</p>
+<p class="verdict-sub">A fraction of a point, and the sign flips. Even gold supervision adds under one point, so the small adapter is the ceiling.</p>
+<aside>[1:50–2:25] The comparison that answers RQ1 is row C2 against row C1. Intervals: plus 0.2 with interval minus 0.0 to plus 0.5, and minus 0.3 with interval minus 0.5 to minus 0.0. Why: the weak positives are the retriever’s own top three, so C1 and C2 only differ in which trajectories they keep.</aside>
+</section>

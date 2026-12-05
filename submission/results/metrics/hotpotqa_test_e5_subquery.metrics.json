@@ -1,0 +1,56 @@
+{
+  "n": 2000,
+  "EM": 0.466,
+  "F1": 0.5856746313802205,
+  "Rec": 0.8415,
+  "Rec_turn": 0.5977255686078481,
+  "Uns": 0.0015,
+  "turns": 2.0005,
+  "has_answer": 1.0,
+  "lucky_share_of_correct": 0.13412017167381973,
+  "Full": 0.718,
+  "EM_ci95": 0.02186821127875452,
+  "Full_ci95": 0.01972588289603316,
+  "Rec_ci95": 0.011732493677984809,
+  "secs_per_trajectory": {
+    "Srishtis-MacBook-Pro.local": 42.3,
+    "tanush-laptop-rtx3070-wsl2": 8.1
+  },
+  "dataset": "hotpotqa",
+  "split": "test",
+  "run": "e5_subquery",
+  "expected": 2000,
+  "missing": 0,
+  "missing_by_chunk": {},
+  "chunks_present": [
+    "hotpotqa-test-c1of4-ac2940",
+    "hotpotqa-test-c2of4-5a94c7",
+    "hotpotqa-test-c3of4-661fac",
+    "hotpotqa-test-c4of4-cb624f",
+    "hotpotqa-test-ext-c01of12-261132",
+    "hotpotqa-test-ext-c02of12-32a9fd",
+    "hotpotqa-test-ext-c03of12-828863",
+    "hotpotqa-test-ext-c04of12-5bb475",
+    "hotpotqa-test-ext-c05of12-b629b6",
+    "hotpotqa-test-ext-c06of12-1e73db",
+    "hotpotqa-test-ext-c07of12-ac0e83",
+    "hotpotqa-test-ext-c08of12-e5c918",
+    "hotpotqa-test-ext-c09of12-c0d240",
+    "hotpotqa-test-ext-c10of12-158bf3",
+    "hotpotqa-test-ext-c11of12-316129",
+    "hotpotqa-test-ext-c12of12-d30262"
+  ],
+  "machines": [
+    "Srishtis-MacBook-Pro.local",
+    "tanush-laptop-rtx3070-wsl2"
+  ],
+  "configs": [
+    "Srishtis-MacBook-Pro.local/openai@30427d5",
+    "Srishtis-MacBook-Pro.local/openai@9458626",
+    "Srishtis-MacBook-Pro.local/openai@ad0f33c",
+    "Srishtis-MacBook-Pro.local/openai@c68d29b",
+    "tanush-laptop-rtx3070-wsl2/openai@999a2b4",
+    "tanush-laptop-rtx3070-wsl2/openai@db72eb9"
+  ],
+  "delta": 1.0
+}

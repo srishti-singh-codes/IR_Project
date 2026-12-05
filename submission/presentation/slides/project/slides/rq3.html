@@ -1,0 +1,15 @@
+<section id="rq3" data-transition="fade">
+<p class="eyebrow">RQ3 · ATTENTION AS A TRAINING WEIGHT</p>
+<h2>Attention weights tie uniform weights, and shuffled ones</h2>
+<table>
+<tr><th style="width:46%">Weights on the positives (same data)</th><th style="text-align:right">HotpotQA Recall@3</th><th style="text-align:right">MuSiQue Recall@3</th></tr>
+<tr><td>Uniform (C2-matched baseline)</td><td style="text-align:right">63.6</td><td style="text-align:right">33.6</td></tr>
+<tr><td>Attention mixture, β = 0.5</td><td style="text-align:right">63.6</td><td style="text-align:right">33.5</td></tr>
+<tr><td>Attention only, β = 1</td><td style="text-align:right">63.7</td><td style="text-align:right">33.3</td></tr>
+<tr><td>Control: reciprocal retriever rank</td><td style="text-align:right">63.5</td><td style="text-align:right">33.8</td></tr>
+<tr><td>Control: attention weights shuffled</td><td style="text-align:right">63.6</td><td style="text-align:right">33.6</td></tr>
+</table>
+<p class="verdict">Attention minus uniform: −0.0 and −0.1 points. Both intervals include zero.</p>
+<p class="verdict-sub">The shuffled control performs the same, so the adapter does not care how a step’s positives are weighted.</p>
+<aside>[2:25–2:55] Same trajectories, same negatives, same adapter; only the weight on each positive changes. Attention carries information, as the premise slide showed, but it does not help as a training weight here. The shuffle control is what tells us this is insensitivity, not a bad attention signal.</aside>
+</section>

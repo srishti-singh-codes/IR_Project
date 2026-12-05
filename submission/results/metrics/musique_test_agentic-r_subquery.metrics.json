@@ -1,0 +1,55 @@
+{
+  "n": 2000,
+  "EM": 0.1955,
+  "F1": 0.27191578743052186,
+  "Rec": 0.5189999999999998,
+  "Rec_turn": 0.3106644277624097,
+  "Uns": 0.0055,
+  "turns": 2.531,
+  "has_answer": 1.0,
+  "lucky_share_of_correct": 0.40664961636828645,
+  "Full": 0.242,
+  "EM_ci95": 0.017385455726998088,
+  "Full_ci95": 0.01877551940331947,
+  "Rec_ci95": 0.014933336835083811,
+  "secs_per_trajectory": {
+    "Srishtis-MacBook-Pro.local": 58.0,
+    "tanush-laptop-rtx3070-wsl2": 11.0
+  },
+  "dataset": "musique",
+  "split": "test",
+  "run": "agentic-r_subquery",
+  "expected": 2000,
+  "missing": 0,
+  "missing_by_chunk": {},
+  "chunks_present": [
+    "musique-test-c1of4-d9724c",
+    "musique-test-c2of4-b7733f",
+    "musique-test-c3of4-78c2fa",
+    "musique-test-c4of4-28dd86",
+    "musique-test-ext-c01of12-feea64",
+    "musique-test-ext-c02of12-da7c00",
+    "musique-test-ext-c03of12-e12cee",
+    "musique-test-ext-c04of12-626209",
+    "musique-test-ext-c05of12-3cc52b",
+    "musique-test-ext-c06of12-e570cc",
+    "musique-test-ext-c07of12-bd886b",
+    "musique-test-ext-c08of12-572305",
+    "musique-test-ext-c09of12-e5096a",
+    "musique-test-ext-c10of12-ef63ad",
+    "musique-test-ext-c11of12-b7a1ca",
+    "musique-test-ext-c12of12-a78d3f"
+  ],
+  "machines": [
+    "Srishtis-MacBook-Pro.local",
+    "tanush-laptop-rtx3070-wsl2"
+  ],
+  "configs": [
+    "Srishtis-MacBook-Pro.local/openai@30427d5",
+    "Srishtis-MacBook-Pro.local/openai@9458626",
+    "Srishtis-MacBook-Pro.local/openai@999a2b4",
+    "Srishtis-MacBook-Pro.local/openai@d780041",
+    "tanush-laptop-rtx3070-wsl2/openai@999a2b4"
+  ],
+  "delta": 1.0
+}
