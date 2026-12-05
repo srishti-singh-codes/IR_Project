@@ -1,25 +1,39 @@
 #!/usr/bin/env bash
-# RQ4: retriever trained on agent A's trajectories, deployed under agents B1/B2 (Mac-able) and B3/B4 (CUDA).
-# Released retrievers (Agentic-R_e5, Critic-Embed) were trained for *other* agents, so they are zero-training
-# policy-shift baselines under the same B agents.
-set -euo pipefail; source "$(dirname "$0")/common.sh"
+# RQ4 pilot (Table 3): retrievers built for agent A, deployed under other released Search-R1 agents.
+#   B1 = 3B-instruct trained with GRPO, B2 = 3B base model trained with PPO  (both fit the 8 GB GPU like agent A)
+# For each agent B and dataset, live rollouts on the four original test chunks (c1of4..c4of4 = 500 questions) with
+#   e5 | agentic-r | critic-embed | e5 + the adapter trained on A's trajectories (E2 condition $ADAPTER_COND, seed 0)
+# Agent A's rows on the same 500 questions are the Table 1a / E4 files of those chunks.
+# Chunk mode, fixed engine settings, resumable.  Needs internet once per agent (model download, ~6 GB each).
+# AGENTS="B1" / DATASETS="hotpotqa" / CONFIGS="e5 adapter" narrow the run.  Log: logs/rq4.log
+set -uo pipefail
+cd "$(dirname "$0")/../.."
+export PATH="$HOME/.local/bin:$PATH"
+if command -v nvidia-smi >/dev/null 2>&1; then
+  export ER_DEVICE="${ER_DEVICE:-cpu}" GPU_MEM="${GPU_MEM:-0.86}" EXTRA_ARGS="${EXTRA_ARGS:---max-num-batched-tokens 2048}"
+fi
 B1="PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-grpo-v0.3"
 B2="PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-em-ppo-v0.3"
-B3="PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-7b-em-ppo-v0.3"
-B4="liuwenhan/triviaqa_hotpotqa_train-search-r1-ppo-qwen2.5-7b-em-iter1"
-AGENTS="${AGENTS:-$B1 $B2}"
-for d in $DATASETS; do
-  ADAPTER="${ADAPTER:-results/ours/adapters/${d}/${d}_train_e5_subquery.C3_seed0.pt}"   # A-trained (E2)
-  for a in $AGENTS; do
-    tag="agent-$(basename "$a" | tr -c 'A-Za-z0-9\n' '-' | cut -c1-40)"
-    for r in e5 agentic-r critic-embed; do
-      $ER rollout --dataset "$d" --split test --retriever "$r" --agent "$a" --limit "$LIMIT" --tag "$tag"
+AGENTS="${AGENTS:-B1 B2}"
+DATASETS="${DATASETS:-hotpotqa musique}"
+CONFIGS="${CONFIGS:-e5 agentic-r critic-embed adapter}"
+ADAPTER_COND="${ADAPTER_COND:-C2}"
+mkdir -p logs
+for name in $AGENTS; do
+  agent="${!name}"
+  echo "######## RQ4 agent $name = $agent  $(date)" | tee -a logs/rq4.log
+  pkill -f "vllm serve" 2>/dev/null; sleep 5                       # never reuse a server that holds another agent
+  HF_HUB_OFFLINE=0 uv run python -c "from huggingface_hub import snapshot_download; snapshot_download('$agent')" 2>&1 | tail -1 | tee -a logs/rq4.log
+  for d in $DATASETS; do
+    chunks=$(ls downloadable_files/chunks/ | grep -E "^${d}-test-c[0-9]of4-[0-9a-f]+\.json$" | sed 's/\.json$//' | tr '\n' ' ')
+    for cfg in $CONFIGS; do
+      if [ "$cfg" = adapter ]; then r=e5; ad="results/ours/e2/${d}/q/${ADAPTER_COND}_seed0.pt"; [ -f "$ad" ] || { echo "missing $ad" | tee -a logs/rq4.log; continue; }
+      else r="$cfg"; ad=""; fi
+      echo "#### RQ4 $name / $d / $cfg  $(date)" | tee -a logs/rq4.log
+      AGENT="$agent" TAG="agent$name" ADAPTER="$ad" RETRIEVERS="$r" ENGINE=openai WORKERS=8 HF_HUB_OFFLINE=1 \
+        bash scripts/run_chunk.sh $chunks 2>&1 | tee -a logs/rq4.log
     done
-    # (1) A-trained adapter replayed on B's logged e5 trajectories: retrieval metrics only
-    $PY -m earned_retrieval.adapter.train --cond C3 --train "results/baselines/${d}_train_e5_subquery.jsonl" \
-        --test "results/baselines/${d}_test_e5_subquery_${tag}.jsonl" --seeds 0 --epochs 0 --out-dir "results/ours/rq4/${d}_${tag}" || true
-    # (2) live rollout of agent B with the A-trained adapter
-    [ -f "$ADAPTER" ] && $ER rollout --dataset "$d" --split test --retriever e5 --agent "$a" --adapter "$ADAPTER" --limit "$LIMIT" --tag "$tag"
   done
 done
-uv run python scripts/collect_results.py
+pkill -f "vllm serve" 2>/dev/null
+echo "RQ4 queue done $(date)" | tee -a logs/rq4.log

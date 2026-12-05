@@ -10,21 +10,28 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HOST="${1:-winbox}"
+# LAPTOP_SSH: complete ssh command up to and including the host (todo/laptop.sh exports it); default: ssh host alias "$HOST"
+LAPTOP_SSH="${LAPTOP_SSH:-ssh -o BatchMode=yes $HOST}"
 MACHINE="${LAPTOP_MACHINE:-tanush-laptop-rtx3070-wsl2}"
 STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
 REMOTE='wsl -d Ubuntu-24.04 -u root -- bash -c "cd /root/IR_Project && tar cf - results/chunks to_export/results 2>/dev/null"'
 echo "[pull] $HOST -> staging  $(date +%T)"
-ssh -o BatchMode=yes "$HOST" "$REMOTE" | tar xf - -C "$STAGE"
+$LAPTOP_SSH "$REMOTE" | tar xf - -C "$STAGE"
 MT="results/machines/$MACHINE/chunks"; mkdir -p "$MT" results/chunks to_export/results
 for d in "$STAGE"/results/chunks/*/; do
   [ -d "$d" ] || continue
   chunk=$(basename "$d"); mkdir -p "$MT/$chunk"
   cp -p "$d"/* "$MT/$chunk/" 2>/dev/null || true                      # 1) per-machine copy, always
   if [[ "$chunk" == *overlap* ]]; then continue; fi                     # 2) overlap slices never enter results/chunks
-  if ls results/chunks/"$chunk"/*.jsonl >/dev/null 2>&1 && grep -lq '"machine": "Srishtis-MacBook' results/chunks/"$chunk"/*.jsonl 2>/dev/null; then
-    echo "[pull] SKIP $chunk: this Mac has its own records there"; continue
-  fi
-  mkdir -p "results/chunks/$chunk"; cp -p "$d"/* "results/chunks/$chunk/"
+  mkdir -p "results/chunks/$chunk"
+  for f in "$d"*.jsonl; do                                              # per run file: never overwrite a run this Mac made itself
+    [ -f "$f" ] || continue
+    own="results/chunks/$chunk/$(basename "$f")"
+    if [ -f "$own" ] && grep -q '"machine": "Srishtis-MacBook' "$own" 2>/dev/null; then
+      echo "[pull] SKIP $chunk/$(basename "$f"): this Mac has its own records of that run"; continue
+    fi
+    cp -p "$f" "$own"
+  done
 done
 for z in "$STAGE"/to_export/results/*.zip; do
   [ -f "$z" ] || continue

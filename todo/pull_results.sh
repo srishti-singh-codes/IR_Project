@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Second script of every to-do: copy what the laptop produced back to this Mac and stage it for upload.
+#   bash todo/pull_results.sh
+# Safe to run at any time, also while a job is still running (you get what is finished so far), and as often as you like.
+#   1. results/chunks/  (live rollouts)   -> results/machines/<laptop>/ and results/chunks/  (scripts/pull_laptop_results.sh;
+#      a run file this Mac produced itself is never overwritten)
+#   2. results/ours/    (E2, E3, attention, rank test) and the laptop's logs -> the same paths here
+#   3. to_export/       refreshed (to_export/UPLOAD.md lists what goes where on Drive)
+set -uo pipefail
+source "$(dirname "$0")/laptop.sh"
+cd "$REPO"
+connect || exit 1
+echo "[pull] 1/3 live-rollout chunks"
+bash scripts/pull_laptop_results.sh || echo "[pull] chunk pull reported an error (see above)"
+echo "[pull] 2/3 results/ours and logs"
+$LAPTOP_SSH "wsl -d $DISTRO -u root -- bash -c \"cd $RDIR && tar cf - --exclude=qcache_e5.npz --exclude=*.attn.jsonl --exclude=*.qattn.jsonl --exclude=adapters --exclude=adapters_predraft results/ours logs\"" 2>/dev/null | tar xf - \
+  && echo "[pull] results/ours and logs copied" || echo "[pull] copying results/ours failed"
+echo "[pull] 3/3 staging to_export/"
+uv run python scripts/downloadables.py export-results 2>&1 | tail -1
+echo
+echo "Done. Upload the files listed in to_export/UPLOAD.md to Drive (IR_Project / results / chunks /), then empty to_export/."
