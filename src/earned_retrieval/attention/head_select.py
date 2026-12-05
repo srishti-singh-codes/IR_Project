@@ -135,12 +135,12 @@ def main():
     s_heads = doc_score(mass, best["heads"], ntok, best["eta"])
     s_layer = doc_score(mass, [(layer, h) for h in range(mass.shape[2])], ntok, 1.0)
 
-    def feats(s):                                                               # slot dummies + step-standardised log score
+    def feats(s, sl):                                                           # slot dummies + step-standardised log score
         ls = np.log(np.maximum(s, 1e-12))
         zs = (ls - ls.mean(1, keepdims=True)) / (ls.std(1, keepdims=True) + 1e-9)
-        return np.stack([(slot == 2).ravel(), (slot == 3).ravel(), zs.ravel()], 1).astype(float)
-    w = logistic(feats(s_heads[is_dev]), gold[is_dev].ravel().astype(float))
-    s_combo = (w[0] + feats(s_heads) @ w[1:]).reshape(s_heads.shape)
+        return np.stack([(sl == 2).ravel(), (sl == 3).ravel(), zs.ravel()], 1).astype(float)
+    w = logistic(feats(s_heads[is_dev], slot[is_dev]), gold[is_dev].ravel().astype(float))
+    s_combo = (w[0] + feats(s_heads, slot) @ w[1:]).reshape(s_heads.shape)
     per_q = {n: by_question(step_auc(s[ev], gold[ev], valid[ev]), qid[ev])
              for n, s in (("layer24", s_layer), ("heads", s_heads), ("rank", -slot), ("rank+heads", s_combo))}
     qs = sorted(per_q["rank"])
