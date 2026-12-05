@@ -85,7 +85,34 @@ def _musique_examples(split: str):
         }
 
 
+# ----------------------------------------------------------------------------- 2WikiMultiHopQA
+def _twowiki_examples(split: str, pool: int = 20000):
+    """2WikiMultiHopQA (Ho et al., 2020) from the Hub mirror framolfese/2WikiMultihopQA: 10 paragraphs per question,
+    2 or 4 of them gold (the titles in supporting_facts).  The train split has 167K questions; a fixed, seeded pool of
+    `pool` of them is materialised so the sampler below does not hold the whole split in memory."""
+    ds = load_dataset("framolfese/2WikiMultihopQA", split=split)
+    if len(ds) > pool:
+        ds = ds.shuffle(seed=0).select(range(pool))
+    for ex in ds:
+        titles, sents = ex["context"]["title"], ex["context"]["sentences"]
+        paras = [(t, " ".join(x.strip() for x in s)) for t, s in zip(titles, sents)]
+        gold_titles = set(ex["supporting_facts"]["title"])
+        if not ex.get("answer") or not gold_titles:
+            continue
+        yield {
+            "id": ex["id"],
+            "question": ex["question"].strip(),
+            "answer": ex["answer"].strip(),
+            "answers": [ex["answer"].strip()],
+            "type": ex["type"],
+            "n_hops": len(gold_titles),
+            "paras": paras,
+            "gold": [p for p in paras if p[0] in gold_titles],
+        }
+
+
 SOURCES = {
+    "twowiki": {"train": ("train", _twowiki_examples), "test": ("validation", _twowiki_examples)},
     "hotpotqa": {"train": ("train", _hotpot_examples), "test": ("validation", _hotpot_examples)},
     "musique": {"train": ("train", _musique_examples), "test": ("validation", _musique_examples)},
 }

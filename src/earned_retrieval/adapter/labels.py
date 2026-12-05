@@ -70,7 +70,8 @@ def build_steps(trajs: list[dict], attention: dict | None = None, input_mode: st
                 continue
             att = None
             at = (attention or {}).get((r["qid"], ti))
-            if at is not None and at.get("has_next_step") and list(at["doc_ids"]) == list(t["retrieved_ids"]):
+            if at is not None and at.get("has_next_step") and list(at["doc_ids"]) == list(t["retrieved_ids"]) \
+                    and (layer == "all" or str(layer) in (at.get("a_layers") or {})):
                 dens = dict(zip(at["doc_ids"], attention_density(at, layer, eta)))
                 if all(math.isfinite(v) for v in dens.values()):
                     att = [dens[d] for d in shown]

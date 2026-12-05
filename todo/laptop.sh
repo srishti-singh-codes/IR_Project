@@ -4,7 +4,7 @@
 #
 #   connect            open the keep-alive connection if it is not open yet (safe to call again and again)
 #   status             what is running on the laptop, GPU memory, last lines of the job logs
-#   sync               bring the laptop's code to origin/main (push from the Mac first; refuses while a job runs)
+#   sync               bring the laptop's code to the pushed state of the branch the Mac is on (refuses while a job runs)
 #   run <name> <cmd>   start <cmd> in the project folder inside a detached tmux session; log: logs/job_<name>.log
 #   wait <name>        follow that log until the job ends (Ctrl-C stops following, not the job)
 #   log <name> [n]     last n lines of the job log (default 30)
@@ -27,7 +27,7 @@ MACHINE="${ER_MACHINE:-tanush-laptop-rtx3070-wsl2}"
 PIDFILE="$TODO_DIR/.keepalive.pid"
 SSH_OPTS=(-i "$LAPTOP_KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=30 -o ServerAliveCountMax=20)
 export LAPTOP_SSH="ssh ${SSH_OPTS[*]} $LAPTOP_HOST"     # used by scripts/pull_laptop_results.sh
-BUSY_RE='e4_live.sh|rq4_policy_shift.sh|run_chunk.sh|er rollout|adapter.train|query_attention|teacher_forced|vllm serve'
+BUSY_RE='e4_live.sh|rq4_policy_shift.sh|queue_runner|xr_job_|run_chunk.sh|er rollout|adapter.train|adapter.finetune|history.replay|query_attention|head_scores|teacher_forced|vllm serve'
 
 remote() {              # remote <<'EOS' ... EOS : run a bash script (stdin) in the project folder on the laptop
   { echo "cd $RDIR || exit 1; export PATH=\"\$HOME/.local/bin:\$PATH\" HF_HUB_OFFLINE=\${HF_HUB_OFFLINE:-1} ER_MACHINE=$MACHINE"; cat; } |
@@ -72,16 +72,17 @@ EOS
     ;;
   sync)
     connect || exit 1
-    if [ -n "$(cd "$REPO" && git status --porcelain -- src scripts configs pyproject.toml)" ] || \
-       [ "$(cd "$REPO" && git rev-parse HEAD)" != "$(cd "$REPO" && git fetch -q origin && git rev-parse origin/main)" ]; then
-      echo "[laptop] the Mac has code that is not on origin/main. Commit and push first:"
-      echo "           cd $REPO && git add -A src scripts todo docs && git commit -m 'update' && git push origin main"
+    BR="$(cd "$REPO" && git rev-parse --abbrev-ref HEAD)"      # the laptop follows the branch the Mac is on
+    if [ -n "$(cd "$REPO" && git status --porcelain -- src scripts configs pyproject.toml extended_research/jobs)" ] || \
+       [ "$(cd "$REPO" && git rev-parse HEAD)" != "$(cd "$REPO" && git fetch -q origin && git rev-parse "origin/$BR" 2>/dev/null)" ]; then
+      echo "[laptop] the Mac has code that is not on origin/$BR. Commit and push first:"
+      echo "           cd $REPO && git add -A src scripts todo docs extended_research && git commit -m 'update' && git push origin $BR"
       exit 1
     fi
     if [ -n "$(busy)" ]; then echo "[laptop] a job is running on the laptop; not touching its code. (bash todo/laptop.sh status)"; exit 1; fi
-    remote <<'EOS'
+    remote <<EOS
 export HF_HUB_OFFLINE=0
-git fetch -q origin && git checkout -q -f -B main origin/main && echo "[laptop] code now at: $(git log --oneline -1 | cut -c1-70)"
+git fetch -q origin "$BR" && git checkout -q -f -B "$BR" "origin/$BR" && echo "[laptop] code now at $BR: \$(git log --oneline -1 | cut -c1-70)"
 EOS
     ;;
   run)

@@ -41,19 +41,28 @@ FRACTION, WORDS_PER_POSITION = 0.6, 3
 class QueryReducer:
     """Accumulates, per step, the head-averaged attention rows of the query tokens: all-layer sum + candidate depths."""
 
-    def __init__(self, jobs: list[dict], keep_layers: list[int]):
+    def __init__(self, jobs: list[dict], keep_layers: list[int], head_sets: dict[str, list] | None = None):
         self.jobs, self.keep = jobs, set(keep_layers)
         self.all = [None] * len(jobs)
         self.layer = {li: [None] * len(jobs) for li in keep_layers}
         self.n_layers_seen = 0
+        # selected head sets (head_select.py): name -> {layer: [heads]}; their attention is averaged over the set
+        self.head_sets = {n: {l: [h for x, h in hs if x == l] for l in {x for x, _ in hs}} for n, hs in (head_sets or {}).items()}
+        self.sets = {n: [None] * len(jobs) for n in self.head_sets}
+        self.set_size = {n: len(hs) for n, hs in (head_sets or {}).items()}
 
     def reduce(self, layer_idx: int, rows):
         for k, j in enumerate(self.jobs):
             q0, q1 = j["q"]
-            A = rows(q0 - 1, q1 - 1)[:, :, j["lo"]:j["hi"]].mean(0)               # [n_q, hi - lo], mean over heads
+            full = rows(q0 - 1, q1 - 1)[:, :, j["lo"]:j["hi"]]                    # [H, n_q, hi - lo]
+            A = full.mean(0)                                                      # mean over heads
             self.all[k] = A if self.all[k] is None else self.all[k] + A
             if layer_idx in self.keep:
                 self.layer[layer_idx][k] = A
+            for n, by_layer in self.head_sets.items():
+                if layer_idx in by_layer:
+                    part = full[by_layer[layer_idx]].sum(0) / self.set_size[n]
+                    self.sets[n][k] = part if self.sets[n][k] is None else self.sets[n][k] + part
         self.n_layers_seen += 1
 
 
@@ -85,7 +94,7 @@ def select_seeds(A: torch.Tensor, tok_word: torch.Tensor, n_words: int, content:
 
 
 @torch.no_grad()
-def process_trajectory(rec: dict, tok, model, device, max_len: int = 8192) -> dict:
+def process_trajectory(rec: dict, tok, model, device, max_len: int = 8192, head_sets: dict | None = None) -> dict:
     raw = rec["raw"]
     spans = parse_char_spans(raw, [t.get("retrieved_ids", []) for t in rec["turns"] if t.get("sub_query")], rec.get("question"))
     tm = TokenMap(tok, raw, max_len)
@@ -111,7 +120,7 @@ def process_trajectory(rec: dict, tok, model, device, max_len: int = 8192) -> di
         return out
     layer_mods = model.model.layers
     keep = candidate_depths(len(layer_mods))
-    red = QueryReducer(jobs, keep)
+    red = QueryReducer(jobs, keep, head_sets)
     handles = [m.self_attn.register_forward_pre_hook(_rows_pre_hook(red, i), with_kwargs=True) for i, m in enumerate(layer_mods)]
     try:
         model(input_ids=torch.tensor([tm.input_ids], device=device), use_cache=False)
@@ -119,7 +128,8 @@ def process_trajectory(rec: dict, tok, model, device, max_len: int = 8192) -> di
         for h in handles:
             h.remove()
     for k, j in enumerate(jobs):
-        heads = {"all": red.all[k] / max(1, red.n_layers_seen), **{f"L{li}": red.layer[li][k] for li in keep}}
+        heads = {n: red.sets[n][k] for n in red.sets} if head_sets else \
+            {"all": red.all[k] / max(1, red.n_layers_seen), **{f"L{li}": red.layer[li][k] for li in keep}}
         configs = {}
         for name, A in heads.items():
             for order in ("low", "high"):
@@ -132,7 +142,8 @@ def process_trajectory(rec: dict, tok, model, device, max_len: int = 8192) -> di
 
 
 def run(traj_path: Path, out_path: Path, agent_id: str = DEFAULT_AGENT, limit: int = 0, max_len: int = 8192,
-        dev_only: bool = False, dtype: str = "auto") -> Path:
+        dev_only: bool = False, dtype: str = "auto", heads: str = "") -> Path:
+    head_sets = {n: [tuple(x) for x in hs] for n, hs in json.loads(Path(heads).read_text(encoding="utf-8"))["sets"].items()} if heads else None
     device = get_device()
     with open_text(traj_path) as f:
         recs = [json.loads(l) for l in f if l.strip()]
@@ -152,7 +163,7 @@ def run(traj_path: Path, out_path: Path, agent_id: str = DEFAULT_AGENT, limit: i
     tok, model = load_agent(agent_id, device, dtype, "rows")
     with open(out_path, "a", encoding="utf-8") as f:
         for rec in tqdm(todo, desc="query-attention", mininterval=30):
-            res = process_trajectory(rec, tok, model, device, max_len)
+            res = process_trajectory(rec, tok, model, device, max_len, head_sets)
             res.update({"agent": agent_id, "row_convention": "u_k-1", "fraction": FRACTION, "words_per_position": WORDS_PER_POSITION})
             f.write(json.dumps(res, ensure_ascii=False) + "\n")
             f.flush()
@@ -169,8 +180,9 @@ def main():
     ap.add_argument("--max-len", type=int, default=8192)
     ap.add_argument("--dtype", default="auto")
     ap.add_argument("--dev-only", action="store_true", help="only the 200 development questions of this (train) file")
+    ap.add_argument("--heads", default="", help="json of selected head sets (head_select.py --task history); replaces the layer averages")
     a = ap.parse_args()
-    print(f"wrote {run(Path(a.traj), Path(a.out), a.agent, a.limit, a.max_len, a.dev_only, a.dtype)}")
+    print(f"wrote {run(Path(a.traj), Path(a.out), a.agent, a.limit, a.max_len, a.dev_only, a.dtype, a.heads)}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,74 @@
+# Extended research
+
+Work done after the course submission, on the branch `extended-research`. The submitted state is `main` (folder
+`submission/`). Nothing here changes a number of the submitted report; every experiment writes to new files.
+
+- `RESEARCH_NOTES.md`: what the literature says about the methods used here (head selection, evidence blocking,
+  the fine-tuning recipes of the cited papers, RLHF, papers and datasets from the last two months), with sources.
+- `jobs/`: one script per experiment, run on the laptop by `queue_runner.sh`, in name order.
+- `scripts/collect.py`: builds `results/SUMMARY.md` from whatever has finished. `scripts/breakdown.py`: per-hop and
+  per-turn breakdown (`results/breakdown.md`).
+- `results/`: the generated summaries.
+
+## The queue
+
+| job | what it tests | needs | time on the RTX 3070 |
+|---|---|---|---|
+| `01_baseline_laptop` | Removes the two-machine mix from the live baseline: the 9 baseline chunks the Mac ran are rerun on the laptop. | agent server | 30 min |
+| `02_adapter_ablations` | Is the small adapter the ceiling? Rank 4 / 16 / 64 / 256 / 768 (a full linear map). Do the fixed choices matter? Negatives 4 / 64, from the top 20 / 1,000 / random; 10 / 25 / 50 % of the training trajectories; faithful at 50 % coverage. | GPU | 30 min |
+| `03_finetune` | Full fine-tuning of E5 with the Agentic-R recipe under C1 / size-matched C1 / C2 / G1: query side only, both sides (corpus re-encoded), and with a quarter of the data. | GPU | 3 h |
+| `04_replay_ablations` | Read-passage demotion in replay; history budget 32 / 128 / 256; the same states with BM25, Agentic-R, Critic-Embed; reranking the top 20 after adding history. Also writes the per-state scores the breakdown needs. | GPU | 1.5 h |
+| `05_demotion_live` | Read-passage demotion live, with question + sub-query and with the sub-query, both datasets. | agent server | 3.7 h |
+| `10_twowiki` | Third dataset, 2WikiMultiHopQA: data, index, 7,000 rollouts, E1, E2, E3, fine-tuning. | internet, both | 5 h |
+| `11_bigger_encoder` | e5-large-v2 fine-tuned with the same recipe under C1 / C2 / G1. | internet, GPU | 2 h |
+| `12_bigger_agent` | Search-R1 7B as the agent, 4-bit (it does not fit 8 GB otherwise): E5, question + sub-query, C2 adapter on 500 questions. An attempt; fails cleanly if the server does not start. | internet, agent server | 2 h |
+| `20_heads` | Attention from heads selected with the QRHead / CoRe scores instead of layer averages, for RQ3 (signal quality, adapter conditions) and RQ2 (history selection). | GPU | 3 h |
+| `21_blockgold` | Evidence-blocked rollouts: gold passages can never be retrieved. How much EM survives? | agent server | 1.8 h |
+| `30_live_seeds` | Adapter seeds 1 and 2 live on MuSiQue for C1 and C2: does the "+2 EM" survive reseeding? | agent server | 3.7 h |
+
+About 27 hours in total. Jobs are independent: a failed job is recorded and the queue goes on.
+
+## Running it (from the Mac)
+
+```bash
+git push origin extended-research                       # the laptop takes code and jobs from this branch
+bash todo/laptop.sh exec "git fetch -q origin extended-research && git checkout -q -f -B extended-research origin/extended-research"
+bash todo/laptop.sh run xr "bash extended_research/queue_runner.sh"
+```
+
+- **Progress:** `bash todo/laptop.sh exec "cat logs/xr/queue.log; tail -3 logs/xr/*.log | tail -20"`.
+- **Results back to the Mac, and the summary:**
+
+```bash
+bash todo/pull_results.sh
+uv run python scripts/aggregate_chunks.py > /dev/null
+uv run python extended_research/scripts/collect.py
+uv run python extended_research/scripts/breakdown.py
+```
+
+- **Adding or fixing a job:** edit or add a file in `jobs/`, commit, push. The runner picks it up before its next job.
+  To run a job again, delete its name from `logs/xr/done.txt` (or `failed.txt`) on the laptop.
+- **Stopping:** `bash todo/laptop.sh exec "touch logs/xr/STOP"` stops after the current job;
+  `bash todo/laptop.sh stop xr` stops now.
+- The laptop only runs while the Mac's keep-alive connection is open (`bash todo/laptop.sh connect`); see `todo/README.md`.
+
+## What was changed in the code for this
+
+All additions are options that default to the submitted behaviour.
+
+| file | addition |
+|---|---|
+| `src/earned_retrieval/adapter/train.py` | `--conds`, `--train-frac`, `--neg-depth 0` (random negatives), `--attention`, `--out-root`, `--no-save`; any dataset |
+| `src/earned_retrieval/adapter/finetune.py` | new: full fine-tuning with the Agentic-R recipe |
+| `src/earned_retrieval/history/replay.py` | `--demote`, `--rerank`, `--retriever` (BM25 and other dense retrievers), `--budget` with `--tag`, per-state output |
+| `src/earned_retrieval/attention/head_scores.py`, `head_select.py` | new: per-head masses, QRHead / CoRe head selection |
+| `src/earned_retrieval/attention/query_attention.py` | `--heads`: seed words from a selected head set |
+| `src/earned_retrieval/agent/searchr1.py`, `cli.py`, `scripts/run_chunk.sh` | `--block-gold`, demotion with the question + sub-query input, another corpus |
+| `src/earned_retrieval/data/build_corpus.py`, `paths.py` | 2WikiMultiHopQA; one corpus per added dataset |
+
+## Not done, and why
+
+- **A corpus ten times larger.** Would need about a million extra passages encoded and every live run repeated on it;
+  not started.
+- **A second, larger agent in full precision.** Needs a GPU with at least 16 GB.
+- **An RLHF-style reward model for passage usefulness.** No human preference data; see `RESEARCH_NOTES.md` §4.

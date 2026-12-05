@@ -10,6 +10,7 @@
 #                                                              # not already up (scripts/serve_agent_vllm_metal.sh)
 #   ENGINE=transformers bash scripts/run_chunk.sh <chunk>      # CUDA box without vLLM, or the reference engine
 #   ENGINE=mlx bash scripts/run_chunk.sh <chunk>               # in-process MLX
+#   EXCLUDE_READ=1 / BLOCK_GOLD=1 / CORPUS=<name>              # optional: read-passage demotion, evidence blocking, another corpus
 #   HISTORY_MODE=Qq ADAPTER=<pt> AGENT=<hf id> TAG=<name>      # optional: retriever input mode, query adapter, another agent
 #                                                              # (AGENT is also what the vLLM server started here serves), run tag
 #
@@ -62,6 +63,7 @@ for chunk in "${chunks[@]}"; do
     echo "=== $chunk / $r  $(date)" | tee -a "$L"
     uv run er rollout --chunk "$chunk" --retriever "$r" --engine "$ENGINE" --engine-url "$ENGINE_URL" --workers "$WORKERS" \
       --history-mode "${HISTORY_MODE:-subquery}" ${ADAPTER:+--adapter "$ADAPTER"} ${AGENT:+--agent "$AGENT"} ${TAG:+--tag "$TAG"} \
+      ${EXCLUDE_READ:+--exclude-read} ${BLOCK_GOLD:+--block-gold} ${CORPUS:+--corpus "$CORPUS"} \
       2>&1 | grep --line-buffered -vE "Warning|warn\(|^\s*$" | tee -a "$L"
   done
   echo "=== chunk $chunk finished $(date); staging to to_export/results/" | tee -a "$L"

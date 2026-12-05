@@ -1,5 +1,5 @@
-"""E3 -> Table 1(c): retrieval-input conditions B0-B6 replayed on fixed, logged search states, frozen E5, no
-training (research/papers/rq_drafts/rq2_draft.pdf; equation numbers refer to it).
+"""E3 -> Table 1(c): retrieval-input conditions B0-B6 replayed on fixed, logged search states, no training
+(research/papers/rq_drafts/rq2_draft.pdf; equation numbers refer to it).
 
   uv run python -m earned_retrieval.history.replay --dataset hotpotqa [--limit 50]
 
@@ -20,6 +20,16 @@ Metrics (per state, averaged within a question and then over questions; eq. 10-1
   NewGoldRecall@3 = |top3 ∩ G_remain| / |G_remain|, G_remain = G \\ (passages shown before step t), only where
   G_remain is not empty (primary); NewGoldHit@3; Recall@3 and Recall@20 against the whole gold set.
 Paired differences with question-level bootstrap intervals; the primary comparison is B6 - B2.
+
+Extensions (extended_research/, none changes the default run):
+  --retriever bm25|agentic-r|critic-embed   the same E5-collected states, retrieved with another retriever
+  --budget N --tag NAME                     another history budget; results go to results/ours/xr/e3_<NAME>/
+  --demote                                  adds B0+D, B1+D, B2+D, B6+D: passages already shown are never returned
+                                            (read-passage demotion, hard version; NewGoldRecall then gains
+                                            mechanically from the freed slots, so read it next to Recall@3)
+  --rerank MODEL                            adds RR-q(X) / RR-Qq(X): top-20 of input X re-ranked to top-3 by a cross-
+                                            encoder given the sub-query (q) or question + sub-query (Qq)
+Every run also writes per-state scores (per_state_<dataset>.npz) for the per-hop / per-turn breakdown.
 """
 from __future__ import annotations
 
@@ -36,15 +46,19 @@ from ..adapter.train import encode_queries, provenance, topk_rows
 from ..attention.spans import parse_char_spans
 from ..device import get_device
 from ..eval.splits import dev_qids
-from ..paths import DATA, INDEX, open_text
-from ..retrieval.index import index_stem, load_corpus
+from ..paths import DATA, INDEX, corpus_name, open_text
+from ..retrieval.index import BM25Index, index_stem, load_corpus
 from .sources import clean_word, segments, sentences
 
 ROOT = Path(__file__).resolve().parents[3]
 CONDS = ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B2q", "B3q", "B4q", "B5q", "B6q")   # "q" suffix: same history, without Q
+DEMOTED = ("B0", "B1", "B2", "B6")
 METRICS = ("ngr3", "ngh3", "r3", "r20")
 CONTRASTS = [("B2", "B6"), ("B3", "B6"), ("B4", "B6"), ("B5", "B6"), ("B1", "B6"), ("B0", "B1"), ("B1", "B2"), ("B1", "B3"), ("B1", "B4"),
-             ("B2q", "B6q"), ("B3q", "B6q"), ("B4q", "B6q"), ("B0", "B2q"), ("B0", "B3q"), ("B0", "B5q"), ("B0", "B6q")]
+             ("B2q", "B6q"), ("B3q", "B6q"), ("B4q", "B6q"), ("B0", "B2q"), ("B0", "B3q"), ("B0", "B5q"), ("B0", "B6q"),
+             ("B0", "B0+D"), ("B1", "B1+D"), ("B0+D", "B1+D"), ("B2+D", "B6+D"), ("B0", "B1+D"),
+             ("B0", "RR-q(B0)"), ("RR-q(B0)", "RR-q(B2)"), ("RR-q(B0)", "RR-q(B6)"), ("RR-q(B2)", "RR-q(B6)"),
+             ("RR-q(B0)", "RR-q(B1)"), ("RR-Qq(B1)", "RR-Qq(B2)"), ("RR-Qq(B1)", "RR-Qq(B6)")]
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -97,7 +111,7 @@ def build_states(trajs: list[dict], qattn: dict, configs: list[str], L: Lengths,
         for k, turn in enumerate(search):
             sents = sentences(rec["raw"], segments(rec["raw"], spans, k))
             st = {"qid": rec["qid"], "qi": qi, "t": k, "Q": rec["question"], "q": turn.get("retrieval_query") or turn["sub_query"],
-                  "gold": list(rec["gold_ids"]), "remain": [g for g in rec["gold_ids"] if g not in shown],
+                  "gold": list(rec["gold_ids"]), "remain": [g for g in rec["gold_ids"] if g not in shown], "shown": sorted(shown),
                   "logged": list(turn.get("retrieved_ids") or []), "sents": sents, "att": att.get(k)}
             if st["att"] is None:
                 skipped["no_attention"] += 1
@@ -148,31 +162,79 @@ def build_states(trajs: list[dict], qattn: dict, configs: list[str], L: Lengths,
     return states, skipped
 
 
-@torch.no_grad()
-def score_states(states: list[dict], cond: str, X, qrow, P, pid2row, device) -> dict:
-    """Per-question vectors of the four metrics for one condition (questions with at least one state)."""
-    top = topk_rows(X[torch.tensor([qrow[s["x"][cond]] for s in states], device=device)], P, 20).cpu().numpy()
+class Searcher:
+    """Top-k passage rows for a list of retriever inputs: exact dense search over the frozen index, or BM25."""
+
+    def __init__(self, retriever: str, corpus_dir: Path, index_dir: Path, cache: Path, device):
+        self.retriever, self.device, self.cache = retriever, device, cache
+        corpus = load_corpus(corpus_dir / "corpus.jsonl")
+        self.pid2row = {c["id"]: i for i, c in enumerate(corpus)}
+        self.contents = [c["contents"] for c in corpus]
+        self.qrow, self.X, self.P, self.bm25 = {}, None, None, None
+        if retriever == "bm25":
+            self.bm25 = BM25Index(corpus, index_dir)
+        else:
+            cn = index_dir.name
+            self.P = torch.from_numpy(np.load(index_dir / (index_stem(cn, corpus, retriever) + ".npy"))).float().to(device)
+
+    def prepare(self, texts: list[str]) -> None:
+        if self.bm25 is None:
+            self.qrow, qemb = encode_queries(texts, self.cache, self.retriever)
+            self.X = torch.from_numpy(qemb).float().to(self.device)
+
+    @torch.no_grad()
+    def top(self, texts: list[str], k: int = 20, exclude: list[list[str]] | None = None) -> np.ndarray:
+        if self.bm25 is not None:
+            out = np.full((len(texts), k), -1, dtype=np.int64)
+            for i in range(0, len(texts), 2000):
+                ex = [set(e) for e in exclude[i:i + 2000]] if exclude else None
+                for j, hits in enumerate(self.bm25.search(texts[i:i + 2000], topk=k, exclude=ex)):
+                    rows = [self.pid2row[h["document"]["id"]] for h in hits]
+                    out[i + j, :len(rows)] = rows
+            return out
+        xi = torch.tensor([self.qrow[t] for t in texts], dtype=torch.long, device=self.device)
+        if not exclude:
+            return topk_rows(self.X[xi], self.P, k).cpu().numpy()
+        out = []
+        for i in range(0, len(xi), 1024):
+            S = self.X[xi[i:i + 1024]] @ self.P.T
+            rr = [j for j, e in enumerate(exclude[i:i + 1024]) for _ in e]
+            cc = [self.pid2row[d] for e in exclude[i:i + 1024] for d in e]
+            if rr:
+                S[torch.tensor(rr, device=self.device), torch.tensor(cc, device=self.device)] = -1e4
+            out.append(torch.topk(S, k, dim=-1).indices)
+        return torch.cat(out).cpu().numpy()
+
+
+def score_top(states: list[dict], top: np.ndarray, pid2row: dict, used: list[int] | None = None) -> dict:
+    """Per-question vectors of the four metrics (questions with at least one state) and per-state arrays."""
     nq = max(s["qi"] for s in states) + 1
     acc = {m: np.zeros(nq) for m in METRICS}
     cnt, cnt_new = np.zeros(nq), np.zeros(nq)
+    ps = {k: np.full(len(states), np.nan, dtype=np.float32) for k in ("ngr3", "r3", "r20", "repeat3")}
     same = 0
-    for s, row in zip(states, top):
+    for i, (s, row) in enumerate(zip(states, top)):
         gold, rem = {pid2row[g] for g in s["gold"]}, {pid2row[g] for g in s["remain"]}
         t3, t20 = set(row[:3].tolist()), set(row.tolist())
-        acc["r3"][s["qi"]] += len(t3 & gold) / len(gold)
-        acc["r20"][s["qi"]] += len(t20 & gold) / len(gold)
+        ps["r3"][i], ps["r20"][i] = len(t3 & gold) / len(gold), len(t20 & gold) / len(gold)
+        ps["repeat3"][i] = len(t3 & {pid2row[d] for d in s["shown"]}) / 3
+        acc["r3"][s["qi"]] += ps["r3"][i]
+        acc["r20"][s["qi"]] += ps["r20"][i]
         cnt[s["qi"]] += 1
         if rem:
-            acc["ngr3"][s["qi"]] += len(t3 & rem) / len(rem)
+            ps["ngr3"][i] = len(t3 & rem) / len(rem)
+            acc["ngr3"][s["qi"]] += ps["ngr3"][i]
             acc["ngh3"][s["qi"]] += float(bool(t3 & rem))
             cnt_new[s["qi"]] += 1
         same += t3 == {pid2row[d] for d in s["logged"] if d in pid2row}
     out = {"r3": acc["r3"][cnt > 0] / cnt[cnt > 0], "r20": acc["r20"][cnt > 0] / cnt[cnt > 0],
            "ngr3": acc["ngr3"][cnt_new > 0] / cnt_new[cnt_new > 0], "ngh3": acc["ngh3"][cnt_new > 0] / cnt_new[cnt_new > 0]}
+    out["_state"] = ps
     out["_meta"] = {"states": len(states), "states_with_remaining_gold": int(cnt_new.sum()), "questions": int((cnt > 0).sum()),
                     "questions_with_remaining_gold": int((cnt_new > 0).sum()), "top3_equals_logged": same / len(states),
-                    "mean_added_tokens": float(np.mean([s["used"][cond] for s in states])),
-                    "share_empty_context": float(np.mean([s["used"][cond] == 0 for s in states]))}
+                    "repeat3": float(np.mean(ps["repeat3"])),
+                    "mean_added_tokens": float(np.mean(used)) if used is not None else 0.0,
+                    "share_empty_context": float(np.mean([u == 0 for u in used])) if used is not None else 1.0}
     return out
 
 
@@ -188,47 +250,59 @@ def bootstrap(a: dict, b: dict | None = None, n_boot: int = 2000, seed: int = 0)
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dataset", required=True, choices=["hotpotqa", "musique"])
-    ap.add_argument("--retriever", default="e5")
+    ap.add_argument("--dataset", required=True)
+    ap.add_argument("--retriever", default="e5", help="retriever used for the replay (states always come from --states-retriever)")
+    ap.add_argument("--states-retriever", default="e5", help="whose logged trajectories and query attention define the states")
     ap.add_argument("--budget", type=int, default=64, help="B: additional history tokens (retriever tokenizer)")
+    ap.add_argument("--tag", default="", help="write to results/ours/xr/e3_<tag>/ instead of results/ours/e3/")
+    ap.add_argument("--demote", action="store_true", help="add the read-passage demotion conditions (dense or BM25)")
+    ap.add_argument("--rerank", default="", help="cross-encoder model id; adds the RR-q / RR-Qq conditions")
+    ap.add_argument("--attn-suffix", default="qattn", help="query-attention file suffix (qattn, or qattn_heads for selected heads)")
     ap.add_argument("--limit", type=int, default=0, help="first n test / dev trajectories (smoke runs)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-boot", type=int, default=2000)
     a = ap.parse_args(argv)
     d, device, t0 = a.dataset, get_device(), time.time()
+    sr = a.states_retriever
     agg, attn = ROOT / "results/aggregated", ROOT / "results/ours/attention"
-    root = ROOT / "results/ours" / ("e3_smoke" if a.limit else "e3")
+    root = ROOT / "results/ours" / (f"xr/e3_{a.tag}" if a.tag else "e3")
+    if a.limit:
+        root = root.with_name(root.name + "_smoke")
     root.mkdir(parents=True, exist_ok=True)
-    test = read_jsonl(agg / f"{d}_test_{a.retriever}_subquery.jsonl.gz")
-    train = read_jsonl(agg / f"{d}_train_{a.retriever}_subquery.jsonl.gz")
+    test = read_jsonl(agg / f"{d}_test_{sr}_subquery.jsonl.gz")
+    train = read_jsonl(agg / f"{d}_train_{sr}_subquery.jsonl.gz")
     dev_ids = dev_qids(r["qid"] for r in train)
     dev = [r for r in train if r["qid"] in dev_ids]
     del train
     if a.limit:
         test, dev = test[:a.limit], dev[:a.limit]
-    qa_test = {r["qid"]: r for r in read_jsonl(attn / f"{d}_test_{a.retriever}.qattn.jsonl")}
-    qa_dev = {r["qid"]: r for r in read_jsonl(attn / f"{d}_dev_{a.retriever}.qattn.jsonl")}
+
+    def attn_file(part: str) -> Path:
+        p = attn / f"{d}_{part}_{sr}.{a.attn_suffix}.jsonl"
+        return p if p.exists() else Path(str(p) + ".gz")
+    qa_test = {r["qid"]: r for r in read_jsonl(attn_file("test"))}
+    qa_dev = {r["qid"]: r for r in read_jsonl(attn_file("dev"))}
     configs = sorted(next(t for r in qa_dev.values() for t in r["turns"])["configs"])
 
-    corpus = load_corpus(DATA / "union" / "corpus.jsonl")
-    emb_path = INDEX / "union" / (index_stem("union", corpus, a.retriever) + ".npy")
-    pid2row = {c["id"]: i for i, c in enumerate(corpus)}
-    del corpus
-    P = torch.from_numpy(np.load(emb_path)).float().to(device)
+    cn = corpus_name(d)
+    S = Searcher(a.retriever, DATA / cn, INDEX / cn, ROOT / "results/ours/e3" / f"qcache_{a.retriever}.npz", device)
     from transformers import AutoTokenizer
     from ..retrieval.encoders import REGISTRY
-    L = Lengths(AutoTokenizer.from_pretrained(REGISTRY[a.retriever].hf_id))
+    L = Lengths(AutoTokenizer.from_pretrained(REGISTRY[a.retriever if a.retriever in REGISTRY else "e5"].hf_id))
+
+    def run(states: list[dict], cond: str, exclude: bool = False) -> dict:
+        texts = [s["x"][cond] for s in states]
+        top = S.top(texts, 20, [s["shown"] for s in states] if exclude else None)
+        return score_top(states, top, S.pid2row, [s["used"][cond] for s in states])
 
     # ---- development: choose the head set / entropy direction by B6's NewGoldRecall@3
     dev_states, dev_skip = build_states(dev, qa_dev, configs, L, a.budget, a.seed)
-    cache = root / f"qcache_{a.retriever}.npz"
-    qrow, qemb = encode_queries([x for s in dev_states for x in s["x"].values()], cache, a.retriever)
-    X = torch.from_numpy(qemb).float().to(device)
-    dev_scores = {c: {m: float(score_states(dev_states, f"{b}|{c}", X, qrow, P, pid2row, device)[m].mean()) for m in ("ngr3", "r3")}
-                  for c in configs for b in ("B6",)}
+    S.prepare([x for s in dev_states for x in s["x"].values()])
+    dev_scores = {c: {m: float(run(dev_states, f"B6|{c}")[m].mean()) for m in ("ngr3", "r3")} for c in configs}
     best = max(configs, key=lambda c: (dev_scores[c]["ngr3"], dev_scores[c]["r3"]))
-    dev_base = {b: float(score_states(dev_states, b, X, qrow, P, pid2row, device)["ngr3"].mean()) for b in ("B0", "B1", "B2", "B3", "B4")}
-    print(f"[e3] {d}: dev B6 NewGoldRecall@3 by config: " + ", ".join(f"{c} {v['ngr3']:.4f}" for c, v in dev_scores.items()) +
+    dev_base = {b: float(run(dev_states, b)["ngr3"].mean()) for b in ("B0", "B1", "B2", "B3", "B4")}
+    print(f"[e3] {d}/{a.retriever} B={a.budget}: dev B6 NewGoldRecall@3 by config: " +
+          ", ".join(f"{c} {v['ngr3']:.4f}" for c, v in dev_scores.items()) +
           f" -> {best}; dev baselines {json.dumps({k: round(v, 4) for k, v in dev_base.items()})}", flush=True)
 
     # ---- test states, fixed configuration
@@ -236,22 +310,41 @@ def main(argv=None):
     for s in states:
         for b in ("B5", "B6", "B5q", "B6q"):
             s["x"][b], s["used"][b] = s["x"].pop(f"{b}|{best}"), s["used"].pop(f"{b}|{best}")
-    qrow, qemb = encode_queries([x for s in states for x in s["x"].values()], cache, a.retriever)
-    X = torch.from_numpy(qemb).float().to(device)
-    pq = {c: score_states(states, c, X, qrow, P, pid2row, device) for c in CONDS}
-    res = {"dataset": d, "retriever": a.retriever, "provenance": provenance(device),
-           "protocol": {"budget": a.budget, "seed": a.seed, "format": "<Q> [SEP] <q> [SEP] <history>", "fraction": 0.6, "words_per_position": 3},
+    S.prepare([x for s in states for x in s["x"].values()])
+    pq = {c: run(states, c) for c in CONDS}
+    if a.demote:
+        pq.update({f"{c}+D": run(states, c, exclude=True) for c in DEMOTED})
+    if a.rerank:
+        from sentence_transformers import CrossEncoder
+        ce = CrossEncoder(a.rerank, device=str(device), max_length=384)
+        t1 = time.time()
+        for X in ("B0", "B1", "B2", "B6"):
+            first = S.top([s["x"][X] for s in states], 20)
+            for name, qtext in (("q", lambda s: s["q"]), ("Qq", lambda s: f"{s['Q']} {s['q']}")):
+                pairs = [(qtext(s), S.contents[r]) for s, row in zip(states, first) for r in row]
+                sc = np.asarray(ce.predict(pairs, batch_size=256, show_progress_bar=False)).reshape(len(states), 20)
+                order = np.argsort(-sc, axis=1)
+                pq[f"RR-{name}({X})"] = score_top(states, np.take_along_axis(first, order, axis=1), S.pid2row, [s["used"][X] for s in states])
+        print(f"[e3] reranked with {a.rerank} in {time.time() - t1:.0f}s", flush=True)
+        del ce
+    res = {"dataset": d, "retriever": a.retriever, "states_retriever": sr, "provenance": provenance(device),
+           "protocol": {"budget": a.budget, "seed": a.seed, "format": "<Q> [SEP] <q> [SEP] <history>", "fraction": 0.6, "words_per_position": 3,
+                        "demote": a.demote, "rerank": a.rerank, "attention_file_suffix": a.attn_suffix},
            "development": {"B6_by_config": dev_scores, "chosen": best, "baselines_ngr3": dev_base, "states": len(dev_states), "skipped": dev_skip},
            "skipped": skip,
-           "conditions": {c: {**bootstrap(pq[c], n_boot=a.n_boot), **pq[c]["_meta"]} for c in CONDS},
-           "contrasts": {f"{cb} - {ca}": bootstrap(pq[ca], pq[cb], a.n_boot) for ca, cb in CONTRASTS}, "secs": None}
+           "conditions": {c: {**bootstrap(v, n_boot=a.n_boot), **v["_meta"]} for c, v in pq.items()},
+           "contrasts": {f"{cb} - {ca}": bootstrap(pq[ca], pq[cb], a.n_boot) for ca, cb in CONTRASTS if ca in pq and cb in pq}, "secs": None}
     rng = random.Random(a.seed)
     res["examples"] = [{"qid": s["qid"], "t": s["t"], "remaining_gold": len(s["remain"]), **{c: s["x"][c] for c in CONDS}}
                        for s in rng.sample(states, min(12, len(states)))]
     res["secs"] = round(time.time() - t0, 1)
-    np.savez_compressed(root / f"per_question_{d}.npz", **{f"{c}::{m}": pq[c][m] for c in CONDS for m in METRICS})
-    (root / f"e3_{d}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
-    (root / f"TABLE1c_{d}.md").write_text(markdown(res), encoding="utf-8")
+    stem = d if a.retriever == "e5" else f"{d}_{a.retriever}"
+    np.savez_compressed(root / f"per_question_{stem}.npz", **{f"{c}::{m}": pq[c][m] for c in pq for m in METRICS})
+    np.savez_compressed(root / f"per_state_{stem}.npz", qid=np.array([s["qid"] for s in states]), t=np.array([s["t"] for s in states]),
+                        n_remaining=np.array([len(s["remain"]) for s in states]),
+                        **{f"{c}::{k}": v for c in pq for k, v in pq[c]["_state"].items()})
+    (root / f"e3_{stem}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+    (root / f"TABLE1c_{stem}.md").write_text(markdown(res), encoding="utf-8")
     print(markdown(res))
     print(f"[e3] done in {res['secs']}s -> {root}", flush=True)
     return res
@@ -264,14 +357,16 @@ def markdown(res: dict) -> str:
              "B5": "B5 + attention keywords", "B6": "B6 + attention sentences", "B2q": "q + current reasoning (no Q)",
              "B3q": "q + recent sentences (no Q)", "B4q": "q + random sentences (no Q)", "B5q": "q + attention keywords (no Q)",
              "B6q": "q + attention sentences (no Q)"}
-    L = [f"### Table 1c — {res['dataset']} ({p['machine']}, {p['device']}, commit {p['commit']})", "",
+    L = [f"### Table 1c — {res['dataset']}, retriever {res['retriever']} ({p['machine']}, {p['device']}, commit {p['commit']})", "",
          f"{c0['questions']} test questions, {c0['states']} states ({c0['states_with_remaining_gold']} with remaining gold, "
          f"{c0['questions_with_remaining_gold']} questions); B0 reproduces the logged top-3 on {c0['top3_equals_logged']:.1%} of states; "
-         f"budget {res['protocol']['budget']} tokens; attention configuration chosen on development: `{res['development']['chosen']}`.", "",
-         "| input | NewGoldRecall@3 | NewGoldHit@3 | Recall@3 | Recall@20 | added tokens | empty context |", "|---|---|---|---|---|---|---|"]
+         f"budget {res['protocol']['budget']} tokens; attention configuration chosen on development: `{res['development']['chosen']}`. "
+         "+D = passages already shown are never returned; RR = top-20 re-ranked to top-3 by a cross-encoder. "
+         "repeat = share of the top-3 that the agent had already been shown.", "",
+         "| input | NewGoldRecall@3 | NewGoldHit@3 | Recall@3 | Recall@20 | repeat | added tokens |", "|---|---|---|---|---|---|---|"]
     for c, v in res["conditions"].items():
-        L.append(f"| {names[c]} | {v['ngr3']['value']:.3f} [{v['ngr3']['ci95'][0]:.3f}, {v['ngr3']['ci95'][1]:.3f}] | {v['ngh3']['value']:.3f} | "
-                 f"{v['r3']['value']:.3f} | {v['r20']['value']:.3f} | {v['mean_added_tokens']:.1f} | {v['share_empty_context']:.1%} |")
+        L.append(f"| {names.get(c, c)} | {v['ngr3']['value']:.3f} [{v['ngr3']['ci95'][0]:.3f}, {v['ngr3']['ci95'][1]:.3f}] | {v['ngh3']['value']:.3f} | "
+                 f"{v['r3']['value']:.3f} | {v['r20']['value']:.3f} | {v['repeat3']:.3f} | {v['mean_added_tokens']:.1f} |")
     L += ["", "| contrast (b − a) | Δ NewGoldRecall@3 | Δ NewGoldHit@3 | Δ Recall@3 | Δ Recall@20 |", "|---|---|---|---|---|"]
     L += [f"| {k} | {f(v['ngr3'])} | {f(v['ngh3'])} | {f(v['r3'])} | {f(v['r20'])} |" for k, v in res["contrasts"].items()]
     return "\n".join(L) + "\n"

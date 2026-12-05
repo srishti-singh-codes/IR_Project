@@ -31,6 +31,7 @@ import itertools
 import json
 import math
 import os
+import random
 import platform
 import socket
 import subprocess
@@ -42,7 +43,7 @@ import torch
 
 from ..device import get_device
 from ..eval.splits import dev_qids
-from ..paths import DATA, INDEX
+from ..paths import DATA, INDEX, corpus_name
 from ..retrieval.index import index_stem, load_corpus
 from .labels import build_steps, fixed_permutation, load_attention, load_trajs, mix, reciprocal_rank, teacher
 from .model import ResidualAdapter
@@ -137,7 +138,11 @@ def uniform_y(pos: torch.Tensor) -> torch.Tensor:
 def mine_negatives(X, P, st: Steps, K: int, M: int, seed: int) -> torch.Tensor:
     """K explicit negatives per step, drawn once from the frozen-E5 top-M of x_it, never a weak positive of the
     step and never a gold passage of the question."""
-    top = topk_rows(X[st.x], P, M)
+    if M <= 0:                                             # ablation: random corpus passages instead of top-M hard negatives
+        g = torch.Generator().manual_seed(seed)
+        top = torch.randint(0, P.shape[0], (st.n, K + 16), generator=g).to(X.device)
+    else:
+        top = topk_rows(X[st.x], P, M)
     bad = isin_rows(top, st.shown) | isin_rows(top, st.gold)
     key = torch.rand(top.shape, generator=torch.Generator().manual_seed(seed)).to(top.device)
     key[bad] = 2.0
@@ -292,7 +297,11 @@ def self_checks(X, P, st: Steps, neg: torch.Tensor, c2m: Inst, att_y: dict, T: f
 def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, P, device, out: Path) -> dict:
     t_start = time.time()
     dev_ids = dev_qids(r["qid"] for r in train_trajs)
-    Tf, Sf = build_steps([r for r in train_trajs if r["qid"] not in dev_ids], attention, mode, a.delta, a.layer, a.eta)
+    fit_trajs = [r for r in train_trajs if r["qid"] not in dev_ids]
+    if a.train_frac < 1.0:                                                        # data-size ablation: a seeded subset of the fit pool
+        idx = sorted(random.Random(0).sample(range(len(fit_trajs)), max(1, int(round(a.train_frac * len(fit_trajs))))))
+        fit_trajs = [fit_trajs[i] for i in idx]
+    Tf, Sf = build_steps(fit_trajs, attention, mode, a.delta, a.layer, a.eta)
     Td, Sd = build_steps([r for r in train_trajs if r["qid"] in dev_ids], attention, mode, a.delta, a.layer, a.eta)
     Tt, St = build_steps(test_trajs, None, mode, a.delta)
     qrow, qemb = encode_queries([s["x"] for s in Sf + Sd + St], ROOT / "results/ours/e2" / f"qcache_{a.retriever}.npz", a.retriever)
@@ -313,6 +322,8 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
           f"cov {ident['cov'].mean():.4f}; identity top-3 == logged on {same:.1%} of test states", flush=True)
 
     # ---- conditions (RQ1 §2.4-2.8)
+    want = set(a.conds) if a.conds else None                                      # --conds: train only these (ablations)
+    need_extra = want is None or bool(want & {"C3", "C4", "C2-matched", "R3-A-mixed", "R3-A-full", "R3-B", "R3-C"})
     tC, tF, tL = st.C[st.traj], st.faithful[st.traj], st.lucky[st.traj]
     U = uniform_y(st.shown)
     c1 = Inst(st, tC, st.shown, U, neg)
@@ -323,30 +334,8 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
     keep[cidx[torch.randperm(len(cidx), generator=g)[:c2.n_traj]]] = True
     c1sm = Inst(st, keep.to(device)[st.traj], st.shown, U, neg)
     g1 = Inst(st, (st.new_gold >= 0).any(1), st.new_gold, uniform_y(st.new_gold), neg)
-    c3 = {al: Inst(st, tC, st.shown, U, neg, torch.where(st.faithful, 1.0, al)) for al in a.alphas}
-    pool = torch.unique(st.shown[tL][st.shown[tL] >= 0])
-    c4, c4_n = {}, {}
-    for mu in a.mus:
-        n4, cnt = lucky_negatives(X, P, st, tF, neg, pool, mu, a.n_lucky)
-        c4[mu], c4_n[mu] = Inst(st, tF, st.shown, U, n4), float(cnt[tF].mean())
-
-    # ---- RQ3 conditions on the C2-matched pool (RQ3 §1.2.1, 1.2.5-1.2.7, 1.3.1)
-    m_att = tF & st.has_att
-    att = pad([s["att"] or [] for s in Sf], st.shown.shape[1], fill=0.0, dtype=torch.float)
-    spreads = [max(s["att"]) - min(s["att"]) for s in Sd if s["att"] is not None and len(s["att"]) >= 2]
-    delta_dev = float(np.median(spreads)) if spreads else 0.0
-    assert delta_dev > 0, "development attention scale is zero: inspect the attention extraction"
-
-    def weights(fn) -> torch.Tensor:
-        return pad([fn(s) if s["att"] is not None else [1 / len(s["shown"])] * len(s["shown"]) for s in Sf],
-                   st.shown.shape[1], fill=0.0, dtype=torch.float).to(device)
-    y_att = {(Ta, b): weights(lambda s, Ta=Ta, b=b: mix(teacher(s["att"], Ta * delta_dev), b))
-             for Ta in a.ta_scales for b in (0.0, 0.5, 1.0)}
-    c2m = Inst(st, m_att, st.shown, U, neg)
     res["n"].update({"C1_steps": c1.n, "C1_trajectories": c1.n_traj, "C2_steps": c2.n, "C2_trajectories": c2.n_traj,
-                     "C1_size_matched_steps": c1sm.n, "G1_steps": g1.n, "G1_trajectories": g1.n_traj,
-                     "lucky_pool_passages": len(pool), "C4_mean_replaced": c4_n, "C2_matched_steps": c2m.n,
-                     "C2_matched_trajectories": c2m.n_traj, "C2_steps_without_attention": c2.n - c2m.n, "delta_dev": delta_dev})
+                     "C1_size_matched_steps": c1sm.n, "G1_steps": g1.n, "G1_trajectories": g1.n_traj})
 
     # ---- shared (T, lr, update budget), chosen once on C1 by development Recall@3 (seed 0)
     per_epoch = math.ceil(c1.n / a.batch_size)
@@ -363,8 +352,6 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
                                   "identity_dev_r3": res["identity"]["dev_r3"], "grid": grid}
     print(f"[e2] shared settings from C1 dev: T={T} lr={lr} updates={budget} ({pick['epochs']} C1 epochs), "
           f"dev R@3 {res['identity']['dev_r3']:.4f} -> {pick['dev_r3']:.4f}", flush=True)
-    res["self_checks"] = self_checks(X, P, st, neg, c2m, {"beta0": y_att[(a.ta_scales[0], 0.0)][m_att],
-                                     **{f"Ta{k[0]}_b{k[1]}": v[m_att] for k, v in y_att.items()}}, T, a.rank)
 
     def fit(inst: Inst, seed: int):
         return train(inst, X, P, seed, T, lr, budget, a.batch_size, a.rank)
@@ -376,20 +363,50 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
         res["selection"][label] = {"chosen": best, "dev_r3": {str(k): v for k, v in scores.items()}}
         return best
 
-    al = choose("C3_alpha", c3)
-    mu = choose("C4_mu", c4)
-    ta = choose("RQ3_Ta_scale", {s: Inst(st, m_att, st.shown, y_att[(s, 0.5)], neg) for s in a.ta_scales})
-    y_mixed, y_full = y_att[(ta, 0.5)], y_att[(ta, 1.0)]
-    y_rank = weights(lambda s: mix(reciprocal_rank(len(s["shown"])), 0.5))
-    y_shuf = weights(lambda s: fixed_permutation(mix(teacher(s["att"], ta * delta_dev), 0.5), s["qid"], s["t"], seed=0))
-    ent = lambda y: float(-(y[m_att].clamp(min=1e-12).log() * y[m_att]).sum(1).mean())  # noqa: E731
-    res["teacher"] = {name: {"entropy": ent(y), "max_weight": float(y[m_att].max(1).values.mean())}
-                      for name, y in (("uniform", U), ("R3-A-mixed", y_mixed), ("R3-A-full", y_full), ("R3-B", y_rank))}
-    conds = {"C1": c1, "C1-size-matched": c1sm, "C2": c2, f"C3(alpha={al})": c3[al], f"C4(mu={mu})": c4[mu], "G1": g1,
-             "C2-matched": c2m, "R3-A-mixed": Inst(st, m_att, st.shown, y_mixed, neg), "R3-A-full": Inst(st, m_att, st.shown, y_full, neg),
-             "R3-B": Inst(st, m_att, st.shown, y_rank, neg), "R3-C": Inst(st, m_att, st.shown, y_shuf, neg)}
+    conds, extra, c3n, c4n = {"C1": c1, "C1-size-matched": c1sm, "C2": c2}, {}, "C3", "C4"
+    if need_extra:
+        c3 = {al: Inst(st, tC, st.shown, U, neg, torch.where(st.faithful, 1.0, al)) for al in a.alphas}
+        pool = torch.unique(st.shown[tL][st.shown[tL] >= 0])
+        c4, c4_n = {}, {}
+        for mu in a.mus:
+            n4, cnt = lucky_negatives(X, P, st, tF, neg, pool, mu, a.n_lucky)
+            c4[mu], c4_n[mu] = Inst(st, tF, st.shown, U, n4), float(cnt[tF].mean())
+        # ---- RQ3 conditions on the C2-matched pool (RQ3 §1.2.1, 1.2.5-1.2.7, 1.3.1)
+        m_att = tF & st.has_att
+        att = pad([s["att"] or [] for s in Sf], st.shown.shape[1], fill=0.0, dtype=torch.float)
+        spreads = [max(s["att"]) - min(s["att"]) for s in Sd if s["att"] is not None and len(s["att"]) >= 2]
+        delta_dev = float(np.median(spreads)) if spreads else 0.0
+        assert delta_dev > 0, "development attention scale is zero: inspect the attention extraction"
+
+        def weights(fn) -> torch.Tensor:
+            return pad([fn(s) if s["att"] is not None else [1 / len(s["shown"])] * len(s["shown"]) for s in Sf],
+                       st.shown.shape[1], fill=0.0, dtype=torch.float).to(device)
+        y_att = {(Ta, b): weights(lambda s, Ta=Ta, b=b: mix(teacher(s["att"], Ta * delta_dev), b))
+                 for Ta in a.ta_scales for b in (0.0, 0.5, 1.0)}
+        c2m = Inst(st, m_att, st.shown, U, neg)
+        res["n"].update({"lucky_pool_passages": len(pool), "C4_mean_replaced": c4_n, "C2_matched_steps": c2m.n,
+                         "C2_matched_trajectories": c2m.n_traj, "C2_steps_without_attention": c2.n - c2m.n, "delta_dev": delta_dev})
+        res["self_checks"] = self_checks(X, P, st, neg, c2m, {"beta0": y_att[(a.ta_scales[0], 0.0)][m_att],
+                                         **{f"Ta{k[0]}_b{k[1]}": v[m_att] for k, v in y_att.items()}}, T, a.rank)
+        al = choose("C3_alpha", c3)
+        mu = choose("C4_mu", c4)
+        ta = choose("RQ3_Ta_scale", {s: Inst(st, m_att, st.shown, y_att[(s, 0.5)], neg) for s in a.ta_scales})
+        y_mixed, y_full = y_att[(ta, 0.5)], y_att[(ta, 1.0)]
+        y_rank = weights(lambda s: mix(reciprocal_rank(len(s["shown"])), 0.5))
+        y_shuf = weights(lambda s: fixed_permutation(mix(teacher(s["att"], ta * delta_dev), 0.5), s["qid"], s["t"], seed=0))
+        ent = lambda y: float(-(y[m_att].clamp(min=1e-12).log() * y[m_att]).sum(1).mean())  # noqa: E731
+        res["teacher"] = {name: {"entropy": ent(y), "max_weight": float(y[m_att].max(1).values.mean())}
+                          for name, y in (("uniform", U), ("R3-A-mixed", y_mixed), ("R3-A-full", y_full), ("R3-B", y_rank))}
+        c3n, c4n = f"C3(alpha={al})", f"C4(mu={mu})"
+        conds.update({c3n: c3[al], c4n: c4[mu]})
+        extra = {"C2-matched": c2m, "R3-A-mixed": Inst(st, m_att, st.shown, y_mixed, neg), "R3-A-full": Inst(st, m_att, st.shown, y_full, neg),
+                 "R3-B": Inst(st, m_att, st.shown, y_rank, neg), "R3-C": Inst(st, m_att, st.shown, y_shuf, neg)}
+    conds["G1"] = g1
+    conds.update(extra)
     if a.smoke:
         conds = {k: conds[k] for k in ("C1", "C2", "C2-matched", "R3-A-mixed")}
+    if want is not None:
+        conds = {k: v for k, v in conds.items() if k.split("(")[0] in want}
 
     # ---- train every condition with the same seeds, evaluate on the held-out states
     pq = {"identity": {k: ident[k] for k in METRICS}}
@@ -398,7 +415,8 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
         for seed in a.seeds:
             ad, (l0, l1) = fit(inst, seed)
             ev = evaluate(test, ad, X, P)
-            torch.save({k: v.cpu() for k, v in ad.state_dict().items()}, out / f"{name}_seed{seed}.pt")
+            if not a.no_save:
+                torch.save({k: v.cpu() for k, v in ad.state_dict().items()}, out / f"{name}_seed{seed}.pt")
             runs.append({"seed": seed, "loss_first": l0, "loss_last": l1, "dev_r3": dev_r3(ad), **{k: float(ev[k].mean()) for k in METRICS}})
             per_seed.append({k: ev[k] for k in METRICS})
         pq[name] = {k: np.mean([p[k] for p in per_seed], axis=0) for k in METRICS}
@@ -411,7 +429,6 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
               f"(Δ {c['vs_identity']['r3']['value']:+.4f} [{c['vs_identity']['r3']['ci95'][0]:+.4f}, {c['vs_identity']['r3']['ci95'][1]:+.4f}]) "
               f"R@10 {c['mean']['r10']:.4f} cov {c['mean']['cov']:.4f}  {c['secs']}s", flush=True)
 
-    c3n, c4n = f"C3(alpha={al})", f"C4(mu={mu})"
     for ca, cb in [("C1", "C2"), ("C1-size-matched", "C2"), ("C1", c3n), ("C2", c3n), ("C2", c4n), ("C1", "G1"), ("C2", "G1"),
                    (c3n, "G1"), (c4n, "G1"), ("C2-matched", "R3-A-mixed"), ("C2-matched", "R3-A-full"), ("C2-matched", "R3-B"),
                    ("C2-matched", "R3-C"), ("R3-B", "R3-A-mixed"), ("R3-C", "R3-A-mixed"), ("C2", "C2-matched")]:
@@ -426,7 +443,7 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
 # ----------------------------------------------------------------------------- main
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dataset", required=True, choices=["hotpotqa", "musique"])
+    ap.add_argument("--dataset", required=True)
     ap.add_argument("--retriever", default="e5")
     ap.add_argument("--inputs", nargs="+", default=["Qq", "q"], help="Qq = Format(Q, q) of the drafts; q = sub-query only (as collected)")
     ap.add_argument("--layer", default="24", help="attention depth selected in E1")
@@ -446,6 +463,11 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2])
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--conds", nargs="*", default=None, help="train only these conditions (name before any parenthesis), e.g. C1 C2 G1")
+    ap.add_argument("--train-frac", type=float, default=1.0, help="share of the fit trajectories to use (seeded subset)")
+    ap.add_argument("--attention", default=None, help="attention jsonl(.gz) to use instead of the E1 file (e.g. head-selected scores)")
+    ap.add_argument("--out-root", default=None, help="output folder (default results/ours/e2)")
+    ap.add_argument("--no-save", action="store_true", help="do not keep the trained adapters (ablation sweeps)")
     a = ap.parse_args(argv)
     d, device = a.dataset, get_device()
     if a.smoke:
@@ -453,12 +475,15 @@ def main(argv=None):
         a.alphas, a.mus, a.ta_scales = a.alphas[:1], a.mus[:1], a.ta_scales[:1]
     agg = ROOT / "results" / "aggregated"
     train_path, test_path = agg / f"{d}_train_{a.retriever}_subquery.jsonl.gz", agg / f"{d}_test_{a.retriever}_subquery.jsonl.gz"
-    attn_path = ROOT / "results/ours/attention" / f"{d}_train_{a.retriever}.attn.jsonl"
+    attn_path = Path(a.attention) if a.attention else ROOT / "results/ours/attention" / f"{d}_train_{a.retriever}.attn.jsonl"
+    if not attn_path.is_absolute():
+        attn_path = ROOT / attn_path
     if not attn_path.exists():
         attn_path = Path(str(attn_path) + ".gz")
-    root = ROOT / "results/ours" / ("e2_smoke" if a.smoke else "e2")
-    corpus = load_corpus(DATA / "union" / "corpus.jsonl")
-    emb_path = INDEX / "union" / (index_stem("union", corpus, a.retriever) + ".npy")
+    root = (ROOT / a.out_root) if a.out_root else ROOT / "results/ours" / ("e2_smoke" if a.smoke else "e2")
+    cn = corpus_name(d)
+    corpus = load_corpus(DATA / cn / "corpus.jsonl")
+    emb_path = INDEX / cn / (index_stem(cn, corpus, a.retriever) + ".npy")
     pid2row = {c["id"]: i for i, c in enumerate(corpus)}
     del corpus
     pemb = np.load(emb_path)
@@ -470,7 +495,7 @@ def main(argv=None):
     result = {"dataset": d, "retriever": a.retriever, "provenance": provenance(device),
               "inputs": {"train": str(train_path.relative_to(ROOT)), "test": str(test_path.relative_to(ROOT)),
                          "attention": str(attn_path.relative_to(ROOT)), "index": emb_path.name},
-              "protocol": {k: v for k, v in vars(a).items() if k not in ("dataset", "smoke")}, "modes": {}}
+              "protocol": {k: v for k, v in vars(a).items() if k not in ("dataset", "smoke")}, "corpus": cn, "modes": {}}
     for mode in a.inputs:
         out = root / d / mode
         out.mkdir(parents=True, exist_ok=True)

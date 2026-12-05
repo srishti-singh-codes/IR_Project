@@ -95,7 +95,7 @@ def _examples(dataset: str, split: str, chunk: str, limit: int) -> tuple[list[di
 @app.command()
 def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5", corpus: str = "union",
             agent: str = "PeterJinGo/SearchR1-nq_hotpotqa_train-qwen2.5-3b-it-em-ppo-v0.3", limit: int = 0,
-            history_mode: str = "subquery", exclude_read: bool = False, topk: int = 3, max_turns: int = 4,
+            history_mode: str = "subquery", exclude_read: bool = False, block_gold: bool = False, topk: int = 3, max_turns: int = 4,
             max_new_tokens: int = 512, temperature: float = 0.0, seed: int = 0, tag: str = "",
             retriever_url: str = "", dtype: str = "auto", adapter: str = "", chunk: str = "",
             engine: str = "transformers", engine_url: str = "", engine_model: str = "", model_path: str = "",
@@ -111,6 +111,9 @@ def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5
     --chunk <name>  runs exactly the questions of downloadable_files/chunks/<name>.json and writes to
                     results/chunks/<name>/<retriever>_<history_mode>[...].jsonl (merge with scripts/aggregate_chunks.py).
     --adapter <path.pt> applies a trained rank-16 residual adapter (adapter/train.py) to the dense query embeddings.
+    --exclude-read  never returns a passage the agent has already been shown (read-passage demotion, hard version).
+    --block-gold    evidence-blocked condition: the question's gold passages are never returned, so a correct answer
+                    cannot come from the annotated evidence (run name gets _blockgold).
     history-mode attention / attention_penalty at live time (attention computed during generation) is E4 work in
     progress; use history/replay.py for the offline (E3) version.
     Every record carries machine / platform / device / engine / commit so merged results stay attributable.
@@ -144,7 +147,7 @@ def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5
     ag = SearchR1Agent(agent, dtype=dtype, max_new_tokens=max_new_tokens, max_turns=max_turns,
                        temperature=temperature, seed=seed, engine=engine, engine_url=engine_url,
                        engine_model=engine_model, model_path=model_path)
-    run = f"{retriever}_{history_mode}{'_norepeat' if exclude_read else ''}{('_' + tag) if tag else ''}"
+    run = f"{retriever}_{history_mode}{'_norepeat' if exclude_read else ''}{'_blockgold' if block_gold else ''}{('_' + tag) if tag else ''}"
     meta = run_meta(engine=engine, device=str(ag.device))
     meta.update(ag.gen.describe())
     meta.update({"agent": agent, "retriever": retriever, "corpus": corpus,
@@ -158,7 +161,7 @@ def rollout(dataset: str = "hotpotqa", split: str = "test", retriever: str = "e5
         out = RESULTS / "baselines" / f"{dataset}_{split}_{run}.jsonl"
     typer.echo(f"{len(exs)} questions → {out}  ({meta['machine']} / {meta['device']} / engine {engine}"
                f"{' x' + str(workers) if workers > 1 else ''} / commit {meta['commit']})")
-    run_dataset(ag, ret, exs, out, history_mode, exclude_read, meta=meta, workers=workers)
+    run_dataset(ag, ret, exs, out, history_mode, exclude_read, meta=meta, workers=workers, block_gold=block_gold)
     typer.echo(f"wrote {out}")
     evaluate(str(out))
 

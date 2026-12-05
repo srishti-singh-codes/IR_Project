@@ -32,6 +32,13 @@ def split_path(dataset: str, split: str) -> Path:
     return DATA / dataset / f"{split}.jsonl"
 
 
+def corpus_name(dataset: str) -> str:
+    """Corpus (and index folder) a dataset is retrieved from: HotpotQA and MuSiQue share the "union" corpus the main
+    results were built on; a dataset added later (e.g. twowiki) has a corpus of its own, so the union corpus, its
+    fingerprint and every index bound to it stay untouched."""
+    return "union" if dataset in ("hotpotqa", "musique") else dataset
+
+
 def open_text(path: Path | str, mode: str = "r"):
     """Open a text file UTF-8; `.gz` paths are read/written through gzip transparently."""
     if str(path).endswith(".gz"):
