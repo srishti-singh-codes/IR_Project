@@ -26,6 +26,7 @@ Baseline `e5_subquery_laptop`: all 2,000 questions from the laptop, like every o
 | e5_subquery_adapter-C1_seed0 | 2000 | 0.203 | +0.008 [-0.007, +0.025] | 0.288 | +0.014 [-0.003, +0.031] | 0.552 | +0.023 [+0.011, +0.035] | 0.271 | +0.017 [+0.001, +0.033] | 0.395 | 2.61 |
 | e5_subquery_adapter-C2_seed0 | 2000 | 0.212 | +0.018 [+0.002, +0.035] | 0.295 | +0.021 [+0.004, +0.038] | 0.546 | +0.017 [+0.005, +0.029] | 0.270 | +0.016 [-0.001, +0.033] | 0.351 | 2.61 |
 | e5_subquery_adapter-G1_seed0 | 2000 | 0.212 | +0.018 [+0.000, +0.035] | 0.292 | +0.018 [+0.000, +0.034] | 0.560 | +0.032 [+0.019, +0.044] | 0.275 | +0.021 [+0.004, +0.039] | 0.394 | 2.63 |
+| e5_Qq_norepeat | 2000 | 0.142 | -0.052 [-0.068, -0.035] | 0.212 | -0.062 [-0.079, -0.045] | 0.454 | -0.074 [-0.087, -0.062] | 0.199 | -0.054 [-0.071, -0.037] | 0.425 | 2.78 |
 
 ## 2. Adapter capacity, data size, negatives, label threshold (replay Recall@3)
 
@@ -48,10 +49,59 @@ One change at a time from the report's setting (rank 16, 16 negatives from the f
 | random negatives | 63.9 | +0.2 [-0.1, +0.4] | **+0.4 [+0.1, +0.7]** | **-0.2 [-0.4, -0.0]** | 31.5 | **+0.9 [+0.5, +1.4]** | **+1.9 [+1.3, +2.4]** | -0.0 [-0.2, +0.1] |
 | faithful = at least 50 % coverage | 63.9 | **-0.5 [-1.0, -0.1]** | +0.1 [-0.4, +0.6] | +0.0 [-0.2, +0.2] | 31.5 | **+2.3 [+1.7, +2.8]** | **+2.6 [+1.9, +3.3]** | -0.1 [-0.3, +0.1] |
 
+## 3. Full fine-tuning of the retriever (Agentic-R recipe), replay Recall@3
+
+The encoder itself is trained (1 positive + 15 negatives + in-batch negatives, T = 0.01, lr 2e-5, 2 epochs). `both` = shared encoder, corpus re-encoded after training (the cited setting); `query` = passage index frozen. e5-large-v2 is the larger encoder.
+
+| dataset | encoder | towers trained | data share | frozen R@3 | C1 (Δ frozen) | C1 size-matched | C2 | G1 | C2 − C1 | C2 − C1 size-matched |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HotpotQA | e5-base-v2 | query | 1 | 63.9 | 64.3 (+0.4 [-0.0, +0.7]) | 64.1 (+0.2 [-0.2, +0.5]) | 64.1 (+0.2 [-0.2, +0.5]) | 64.9 (**+1.0 [+0.5, +1.4]**) | -0.2 [-0.4, +0.1] | +0.0 [-0.2, +0.3] |
+| MuSiQue | e5-base-v2 | query | 1 | 31.5 | 33.4 (**+1.8 [+1.5, +2.2]**) | 33.4 (**+1.9 [+1.5, +2.3]**) | 33.4 (**+1.9 [+1.5, +2.3]**) | 35.7 (**+4.1 [+3.6, +4.7]**) | +0.1 [-0.2, +0.3] | -0.0 [-0.3, +0.2] |
+| HotpotQA | e5-base-v2 | query | 0.1 | 63.9 | 64.2 (+0.3 [-0.0, +0.6]) | 64.2 (+0.2 [-0.1, +0.6]) | 64.1 (+0.1 [-0.2, +0.5]) | 64.7 (**+0.7 [+0.3, +1.1]**) | -0.2 [-0.4, +0.1] | -0.1 [-0.4, +0.2] |
+| MuSiQue | e5-base-v2 | query | 0.1 | 31.5 | 33.5 (**+1.9 [+1.6, +2.3]**) | 33.0 (**+1.5 [+1.2, +1.8]**) | 33.9 (**+2.3 [+2.0, +2.7]**) | 36.4 (**+4.8 [+4.3, +5.5]**) | **+0.4 [+0.1, +0.6]** | **+0.8 [+0.6, +1.1]** |
+| HotpotQA | e5-base-v2 | query | 0.25 | 63.9 | 64.1 (+0.1 [-0.3, +0.5]) | 64.1 (+0.2 [-0.1, +0.5]) | 64.1 (+0.1 [-0.2, +0.4]) | 64.5 (**+0.5 [+0.1, +1.0]**) | +0.0 [-0.2, +0.2] | -0.1 [-0.3, +0.1] |
+| MuSiQue | e5-base-v2 | query | 0.25 | 31.5 | 33.2 (**+1.7 [+1.4, +2.1]**) | 33.7 (**+2.1 [+1.8, +2.5]**) | 33.8 (**+2.3 [+1.9, +2.7]**) | 36.1 (**+4.6 [+4.0, +5.1]**) | **+0.6 [+0.4, +0.8]** | +0.2 [-0.1, +0.4] |
+| HotpotQA | e5-base-v2 | query | 0.5 | 63.9 | 64.1 (+0.1 [-0.2, +0.5]) | 64.3 (+0.3 [-0.0, +0.7]) | 64.0 (+0.1 [-0.2, +0.4]) | 64.9 (**+1.0 [+0.5, +1.5]**) | -0.1 [-0.3, +0.2] | **-0.2 [-0.5, -0.0]** |
+| MuSiQue | e5-base-v2 | query | 0.5 | 31.5 | 33.1 (**+1.6 [+1.2, +2.0]**) | 33.3 (**+1.8 [+1.4, +2.1]**) | 33.1 (**+1.6 [+1.2, +2.0]**) | 36.2 (**+4.6 [+4.1, +5.2]**) | +0.0 [-0.2, +0.3] | -0.2 [-0.4, +0.1] |
+
+## 4. Retrieval-input ablations (replay)
+
+The same logged search states as Table 1c. Demotion raises NewGoldRecall mechanically (freed slots), so read it with Recall@3 and the live runs.
+
+**Read-passage demotion** (+D: a passage already shown is never returned). NewGoldRecall@3 / Recall@3 / share of the top-3 already shown, in %.
+
+| input | HotpotQA NGR | R@3 | repeat | MuSiQue NGR | R@3 | repeat |
+|---|---|---|---|---|---|---|
+| B0 | 69.7 | 64.2 | 22.1 | 32.2 | 32.2 | 23.6 |
+| B0+D | 71.4 | 50.4 | 0.0 | 34.0 | 25.0 | 0.0 |
+| B1 | 74.5 | 78.5 | 31.0 | 25.2 | 33.8 | 31.3 |
+| B1+D | 77.7 | 56.0 | 0.0 | 27.6 | 21.1 | 0.0 |
+| B2 | 73.3 | 77.2 | 30.4 | 26.8 | 35.5 | 31.7 |
+| B2+D | 76.6 | 54.9 | 0.0 | 30.3 | 22.7 | 0.0 |
+| B6 | 73.1 | 76.7 | 30.2 | 27.1 | 35.0 | 30.5 |
+| B6+D | 76.2 | 54.7 | 0.0 | 30.4 | 22.8 | 0.0 |
+
+| contrast (NewGoldRecall@3) | HotpotQA | MuSiQue |
+|---|---|---|
+| B0+D - B0 | **+1.7 [+1.3, +2.1]** | **+1.7 [+1.4, +2.1]** |
+| B1+D - B1 | **+3.2 [+2.7, +3.8]** | **+2.4 [+2.0, +2.9]** |
+| B1+D - B0+D | **+6.4 [+5.5, +7.3]** | **-6.4 [-7.3, -5.5]** |
+| B1+D - B0 | **+8.1 [+7.1, +9.0]** | **-4.6 [-5.6, -3.7]** |
+| B6+D - B2+D | -0.4 [-0.8, +0.1] | +0.1 [-0.4, +0.6] |
+
+**History budget.** B6 − B2 on NewGoldRecall@3, and B6 itself, per budget.
+
+| budget (tokens) | HotpotQA B2 | B6 | B6 − B2 | MuSiQue B2 | B6 | B6 − B2 |
+|---|---|---|---|---|---|---|
+| 32 | 73.8 | 73.6 | -0.2 [-0.8, +0.3] | 25.1 | 27.4 | **+2.3 [+1.7, +2.9]** |
+| 64 | 73.3 | 73.1 | -0.2 [-0.7, +0.3] | 26.8 | 27.1 | +0.3 [-0.2, +0.8] |
+| 128 | 72.9 | 72.9 | -0.0 [-0.6, +0.5] | 27.1 | 26.9 | -0.3 [-0.7, +0.3] |
+| 256 | 72.9 | 72.2 | **-0.7 [-1.3, -0.2]** | 27.1 | 26.8 | -0.4 [-0.9, +0.2] |
+
+
 ## Not finished yet
 
-- 3. Full fine-tuning of the retriever (Agentic-R recipe), replay Recall@3
-- 4. Retrieval-input ablations (replay)
+- 3b. Small data: is C2 ahead of C1 when trajectories are scarce?
 - 5. Evidence-blocked rollouts
 - 6. Third dataset: 2WikiMultiHopQA
 - 7. Larger agent (Search-R1 7B, 4-bit)
