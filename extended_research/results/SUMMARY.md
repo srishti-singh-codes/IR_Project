@@ -228,4 +228,6 @@ Replay Recall@3 against uniform weights on the same steps (sub-query input). Fir
 
 - 7. Larger agent (Search-R1 7B, 4-bit)
 - 10. Attention-weighted adapter on 2Wiki, live
+- 11. Which labels carry the training signal
+- 12. Closed-book rollouts
 

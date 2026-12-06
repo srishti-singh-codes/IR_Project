@@ -465,6 +465,134 @@ section("10. Attention-weighted adapter on 2Wiki, live",
         "2,000 test questions, the frozen agent searching through an adapter trained with uniform weights (`C2-matched`) or with attention "
         "weights only (`R3-A-full`), same steps and seed, attention variant chosen on the 2Wiki development questions.")
 
+# ------------------------------------------------------------------ 11. which labels carry the training signal (job 30b)
+INPUT = {"q": "sub-query", "Qq": "question + sub-query"}
+
+
+def _seed_diff(m: dict, b: str, a: str, metric: str = "r3") -> str:
+    """b - a in points with a Student-t interval over the training seeds (each seed of b against the same seed of a)"""
+    cb, ca = find(m["conditions"], b), find(m["conditions"], a)
+    if not cb or not ca:
+        return "—"
+    ra = {r["seed"]: r[metric] for r in ca["runs"] if metric in r}
+    df = np.array([100 * (r[metric] - ra[r["seed"]]) for r in cb["runs"] if r["seed"] in ra and metric in r])
+    if len(df) < 2:
+        return "—"
+    half = T95.get(len(df), 1.96) * df.std(ddof=1) / np.sqrt(len(df))
+    s_ = f"{df.mean():+.2f} [{df.mean() - half:+.2f}, {df.mean() + half:+.2f}]"
+    return f"**{s_}**" if abs(df.mean()) > half else s_
+
+
+def labels(sub: str = "labels10") -> list[str] | None:
+    noise, traj, cells, ab, hit, share, levels, seeds = [], [], [], [], [], [], None, set()
+
+    def lv(m, k, metric="r3"):
+        c = find(m["conditions"], k)
+        return pts(c["mean"][metric]) if c and metric in c["mean"] else "—"
+
+    for x in ("hotpotqa", "musique", "twowiki"):
+        r = J(XR / sub / f"e2_{x}.json")
+        if not r:
+            continue
+        for mode, m in r["modes"].items():
+            la = m["n"].get("label_ablations")
+            if not la:
+                continue
+            who = f"| {NAME[x]} | {INPUT.get(mode, mode)} |"
+            seeds.add(len(find(m["conditions"], "G1")["runs"]))
+            levels = levels or sorted({int(k.split("near")[1]) for k in m["conditions"] if k.startswith("G1-near")})
+            for src, lab in (("near", "ranks 11 to 50"), ("random", "whole corpus")):
+                noise.append(f"{who} {lab} | {pts(m['identity']['r3']['value'])} | {lv(m, 'G1')} | " + " | ".join(_seed_diff(m, f"G1-{src}{q}", "G1") for q in levels) + " |")
+            sm = ("W-size-matched", "C1") if find(m["conditions"], "W-size-matched") else ("W", "C1-at-W-size")
+            tw = la["trajectories_with_steps"]
+            traj.append(f"{who} {tw['correct']} / {tw['wrong']} | {lv(m, 'C1')} | {_seed_diff(m, 'C2', 'C1')} | {_seed_diff(m, 'W', 'C1')} | {_seed_diff(m, *sm)} | "
+                        f"{_seed_diff(m, 'ALL', 'C1')} | {_seed_diff(m, 'E', 'C1')} | {_seed_diff(m, 'G1', 'C1')} |")
+            if find(m["conditions"], "cell-faithful"):
+                cells.append(f"{who} {tw['cell_size']} | {lv(m, 'cell-faithful')} | {_seed_diff(m, 'cell-lucky', 'cell-faithful')} | "
+                             f"{_seed_diff(m, 'cell-wrong-evidence', 'cell-faithful')} | {_seed_diff(m, 'cell-wrong-no-evidence', 'cell-faithful')} |")
+            a1 = la["A1"]
+            ab.append(f"{who} {a1['steps']} | {100 * a1['gold_share_of_positives']:.0f} % | {lv(m, 'G1')} | {_seed_diff(m, 'A1', 'G1')} | {_seed_diff(m, 'A1', 'C1')} | "
+                      f"{_seed_diff(m, 'A1-not-gold', 'A1')} |")
+            idh = m["identity"].get("ans3")
+            hit.append(f"{who} {pts(idh['value']) if idh else '—'} | {lv(m, 'C1', 'ans3')} | {_seed_diff(m, 'C2', 'C1', 'ans3')} | {_seed_diff(m, *sm, 'ans3')} | "
+                       f"{_seed_diff(m, 'G1', 'C1', 'ans3')} | {_seed_diff(m, 'A1', 'C1', 'ans3')} | {_seed_diff(m, 'A1', 'G1', 'ans3')} |")
+            if mode == next(iter(r["modes"])):                     # which passages are shown does not depend on the adapter's input
+                g = la["gold_share_of_positives"]
+                share.append(f"| {NAME[x]} | " + " | ".join(f"{100 * g[k]:.1f} %" if k in g else "—" for k in
+                             ("C1", "C2", "W", "ALL", "E", "cell-lucky", "cell-wrong-evidence", "cell-wrong-no-evidence")) + f" | {100 * a1['G1_positives_that_are_answer_bearing']:.0f} % |")
+    if not noise:
+        return None
+    return [f"Seeds per condition: {', '.join(map(str, sorted(seeds)))}. Intervals are Student t over seeds (each seed against the same seed of the reference), bold when they exclude 0.", "",
+            "**1. Label noise.** G1 with a share of its positives replaced by a passage that is not gold. Cells: change of Recall@3 against G1.", "",
+            "| dataset | input | wrong passage from | frozen E5 | G1 | " + " | ".join(f"{q} % replaced" for q in levels) + " |", "|---|---|---|---|---|" + "---|" * len(levels)] + noise + [
+            "", "**2. Which trajectories.** Weak positives (the passages shown), trained on different trajectories. Cells: change of Recall@3 against C1 "
+            "(correct answers). `equal size`: the larger of the two groups is cut down to the smaller.", "",
+            "| dataset | input | correct / wrong trajectories | C1 | C2 − C1 | wrong − C1 | wrong − C1, equal size | no filter − C1 | evidence complete, any answer − C1 | G1 − C1 |",
+            "|---|---|---|---|---|---|---|---|---|---|"] + traj + [
+            "", "The four cells answer × evidence, each cut down to the size of the smallest. Cells: change against the faithful cell.", "",
+            "| dataset | input | trajectories per cell | faithful | lucky − faithful | wrong, evidence complete − faithful | wrong, evidence incomplete − faithful |",
+            "|---|---|---|---|---|---|---|"] + cells + [
+            "", "Share of the positive slots that are annotated evidence (counted from the training trajectories, no training involved); last column: share of G1's positives that contain the answer string.", "",
+            "| dataset | C1 | C2 | wrong | no filter | evidence complete | lucky cell | wrong, evidence complete | wrong, evidence incomplete | G1 positives with the answer string |",
+            "|---|---|---|---|---|---|---|---|---|---|"] + share + [
+            "", "**3. Answer-bearing labels.** A1: positives are the newly shown passages that contain a gold answer string (whole words), annotated or not.", "",
+            "| dataset | input | A1 steps | A1 positives that are annotated evidence | G1 | A1 − G1 | A1 − C1 | A1, not annotated only − A1 |", "|---|---|---|---|---|---|---|---|"] + ab + [
+            "", "**Answer-hit@3** (a top-3 passage contains the answer string; questions with a yes/no answer left out), the same contrasts.", "",
+            "| dataset | input | frozen E5 | C1 | C2 − C1 | wrong − C1, equal size | G1 − C1 | A1 − C1 | A1 − G1 |", "|---|---|---|---|---|---|---|---|---|"] + hit
+
+
+section("11. Which labels carry the training signal", labels(),
+        "Job 30b: replay Recall@3 on the held-out search states, rank-16 adapter, every condition with the settings, negatives and seeds of C1 / C2 / G1 in the same run.")
+
+
+# ------------------------------------------------------------------ 12. closed-book rollouts (job 30c)
+def closed_book() -> list[str] | None:
+    rows, kinds, mem, leaks, missing = [], [], [], [], []
+    pct = lambda a: f"{100 * a.mean():.1f}" if len(a) else "—"  # noqa: E731
+    for x in ("hotpotqa", "musique", "twowiki"):
+        files = {"empty": AGG / f"{x}_test_e5_subquery_emptysearch.jsonl.gz", "blocked": AGG / f"{x}_test_e5_subquery_blockgold.jsonl.gz",
+                 "normal": next((AGG / f"{f}.jsonl.gz" for f in (f"{x}_test_e5_subquery_laptop", f"{x}_test_e5_subquery") if (AGG / f"{f}.jsonl.gz").exists()), None)}
+        if not files["empty"].exists() or files["normal"] is None:
+            missing.append(NAME[x]); continue
+        rec = {}
+        for name, f in files.items():
+            if f is not None and f.exists():
+                with gzip.open(f, "rt", encoding="utf-8") as fh:
+                    rec[name] = {r["qid"]: r for r in map(json.loads, (l for l in fh if l.strip()))}
+        q = sorted(set(rec["empty"]) & set(rec["normal"]))
+        lab = {name: {i: label_trajectory(rec[name][i]) for i in q if i in rec[name]} for name in rec}
+        eme, emn = np.array([lab["empty"][i]["em"] for i in q]), np.array([lab["normal"][i]["em"] for i in q])
+        emb = np.array([lab["blocked"][i]["em"] for i in q]) if "blocked" in rec and all(i in rec["blocked"] for i in q) else None
+        kind = np.array([lab["normal"][i]["label"] for i in q])
+        answered = np.array([rec["empty"][i]["stopped"] == "eos" for i in q])
+        leaks.append(f"{NAME[x]} {sum(bool(t['retrieved_ids']) for i in q for t in rec['empty'][i]['turns'])}")
+        d = paired_bootstrap(list(emn), list(eme))                 # second minus first: closed-book minus normal
+        rows.append(f"| {NAME[x]} | {len(q)} | {pct(emn)} | {pct(emb) if emb is not None else '—'} | {pct(eme)} | {100 * (eme - emn).mean():+.1f} [{100 * d['ci95'][0]:+.1f}, {100 * d['ci95'][1]:+.1f}] | "
+                    f"{100 * answered.mean():.1f} % | {np.mean([lab['empty'][i]['n_search'] for i in q]):.2f} |")
+        ans = {i: [a for a in map(normalize_answer, rec["empty"][i]["answers"]) if a] for i in q}
+        yn = np.array([any(a in ("yes", "no") for a in ans[i]) for i in q])
+        inq = np.array([any(a in normalize_answer(rec["empty"][i]["question"]) for a in ans[i]) for i in q]) & ~yn
+        rest = ~yn & ~inq
+        cell = lambda m: f"{pct(emn[m])} → {pct(emb[m]) if emb is not None else '—'} → {pct(eme[m])} (n = {int(m.sum())})"  # noqa: E731
+        kinds.append(f"| {NAME[x]} | {cell(yn)} | {cell(inq)} | {cell(rest)} | {int(eme[yn | inq].sum())} of {int(eme.sum())} |")
+        lk, fa = (kind == "lucky") & rest, (kind == "faithful") & rest
+        mem.append(f"| {NAME[x]} | {int(lk.sum())} | {int(eme[lk].sum())} ({pct(eme[lk])} %) | {int(fa.sum())} | {int(eme[fa].sum())} ({pct(eme[fa])} %) | "
+                   f"{int(eme[rest].sum())} of {int(rest.sum())} | {int((eme[rest] * emn[rest]).sum())} |")
+    if not rows:
+        return None
+    return ["| dataset | questions | EM normal | EM gold passages blocked | EM every search empty | change against normal | wrote an answer | searches |", "|---|---|---|---|---|---|---|---|"] + rows + [
+            "", f"Check: closed-book trajectories in which a passage was returned after all: {', '.join(leaks)}." + (f" Not run yet: {', '.join(missing)}." if missing else ""), "",
+            "**By kind of question.** Cells are EM normal → gold passages blocked → every search empty.", "",
+            "| dataset | yes/no answer | answer named in the question | all other questions | closed-book correct answers of the first two kinds |", "|---|---|---|---|---|"] + kinds + [
+            "", "**Can the agent recall the answers it got in the normal run?** Questions of the third kind only (no yes/no answer, answer not named in the question).", "",
+            "| dataset | lucky in the normal run | of those, correct closed-book | faithful in the normal run | of those, correct closed-book | correct closed-book, all | of those, also correct in the normal run |",
+            "|---|---|---|---|---|---|---|"] + mem
+
+
+section("12. Closed-book rollouts", closed_book(),
+        "Job 30c: every search returns nothing, the loop is otherwise unchanged. A correct answer can only come from the agent's own weights or from a guess. "
+        "Paired with the laptop baseline and with the evidence-blocked run of the same questions.")
+
 if pending:
     L += ["## Not finished yet", ""] + [f"- {p}" for p in pending] + [""]
 OUT.mkdir(parents=True, exist_ok=True)
