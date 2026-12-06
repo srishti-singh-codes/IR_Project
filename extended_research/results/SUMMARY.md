@@ -136,42 +136,60 @@ The same logged search states as Table 1c. Demotion raises NewGoldRecall mechani
 
 Heads are chosen on the 200 development questions with the published scores of QRHead (attention mass on gold passages) and CoRe (gold against non-gold, contrastive), then fixed; the AUC rows are on the other training questions.
 
-| within-step AUC | HotpotQA |
-|---|---|
-| layer-24 average (report) | 0.753 [0.743, 0.762] |
-| selected heads | 0.902 [0.895, 0.907] |
-| retriever rank | 0.874 [0.867, 0.881] |
-| rank + selected heads | 0.907 [0.901, 0.913] |
-| selected heads − layer-24 average | 0.149 [0.141, 0.157] |
-| rank + selected heads − rank | 0.033 [0.027, 0.039] |
-| chosen on development | core(t=0.01), 8 heads, eta 1.0; layers 27 (×4), 28 (×1), 29 (×2), 31 (×1) |
+| within-step AUC | HotpotQA | MuSiQue |
+|---|---|---|
+| layer-24 average (report) | 0.753 [0.743, 0.762] | 0.716 [0.706, 0.725] |
+| selected heads | 0.902 [0.895, 0.907] | 0.852 [0.844, 0.859] |
+| retriever rank | 0.874 [0.867, 0.881] | 0.835 [0.827, 0.842] |
+| rank + selected heads | 0.907 [0.901, 0.913] | 0.859 [0.851, 0.866] |
+| selected heads − layer-24 average | 0.149 [0.141, 0.157] | 0.136 [0.128, 0.144] |
+| rank + selected heads − rank | 0.033 [0.027, 0.039] | 0.024 [0.019, 0.029] |
+| chosen on development | core(t=0.01), 8 heads, eta 1.0; layers 27 (×4), 28 (×1), 29 (×2), 31 (×1) | core(t=0.01), 4 heads, eta 1.0; layers 27 (×3), 31 (×1) |
 
 **RQ3 with the selected heads as the weights** (replay Recall@3 against uniform weights, sub-query input, three seeds; in brackets the same comparison with the layer-24 average of the report):
 
-| weights on a step's positives | HotpotQA |
-|---|---|
-| shuffled attention (control) | +0.0 [-0.2, +0.2] (report: -0.1 [-0.2, +0.1]) |
-| retriever-rank weights | **-0.2 [-0.3, -0.0]** (report: **-0.2 [-0.3, -0.0]**) |
-| half attention, half uniform | **-0.2 [-0.4, -0.1]** (report: -0.0 [-0.2, +0.2]) |
-| attention only | -0.2 [-0.4, +0.0] (report: +0.1 [-0.2, +0.3]) |
+| weights on a step's positives | HotpotQA | MuSiQue |
+|---|---|---|
+| shuffled attention (control) | +0.0 [-0.2, +0.2] (report: -0.1 [-0.2, +0.1]) | **-0.3 [-0.5, -0.1]** (report: -0.0 [-0.2, +0.1]) |
+| retriever-rank weights | **-0.2 [-0.3, -0.0]** (report: **-0.2 [-0.3, -0.0]**) | **+0.2 [+0.1, +0.3]** (report: **+0.2 [+0.1, +0.3]**) |
+| half attention, half uniform | **-0.2 [-0.4, -0.1]** (report: -0.0 [-0.2, +0.2]) | +0.1 [-0.1, +0.3] (report: -0.1 [-0.2, +0.1]) |
+| attention only | -0.2 [-0.4, +0.0] (report: +0.1 [-0.2, +0.3]) | -0.2 [-0.5, +0.1] (report: **-0.2 [-0.5, -0.0]**) |
 
 **RQ2 with history chosen by the selected heads** (NewGoldRecall@3, 64-token budget; in brackets the report's layer average):
 
-| | HotpotQA |
-|---|---|
-| B5 attention keywords | 74.1 (report: 74.2) |
-| B6 attention sentences | 73.5 (report: 73.1) |
-| B6 − B2 | +0.3 [-0.3, +0.8] (report: -0.2 [-0.7, +0.3]) |
-| B6 − B1 | **-1.0 [-1.7, -0.2]** (report: **-1.4 [-2.2, -0.7]**) |
-| B6 − B5 | -0.6 [-1.4, +0.2] (report: **-1.1 [-1.8, -0.3]**) |
-| head set chosen on development | qr8/low |
+| | HotpotQA | MuSiQue |
+|---|---|---|
+| B5 attention keywords | 74.1 (report: 74.2) | 24.9 (report: 25.7) |
+| B6 attention sentences | 73.5 (report: 73.1) | 23.7 (report: 27.1) |
+| B6 − B2 | +0.3 [-0.3, +0.8] (report: -0.2 [-0.7, +0.3]) | **-3.1 [-3.8, -2.5]** (report: +0.3 [-0.2, +0.8]) |
+| B6 − B1 | **-1.0 [-1.7, -0.2]** (report: **-1.4 [-2.2, -0.7]**) | **-1.4 [-2.2, -0.6]** (report: **+2.0 [+1.2, +2.7]**) |
+| B6 − B5 | -0.6 [-1.4, +0.2] (report: **-1.1 [-1.8, -0.3]**) | **-1.2 [-2.0, -0.4]** (report: **+1.5 [+0.7, +2.2]**) |
+| head set chosen on development | qr8/low | core8/low |
 
-Still running (job 20): MuSiQue.
+## 9. RQ3 with ten seeds and both attention variants
+
+Replay Recall@3 against uniform weights on the same steps (sub-query input). First interval: Student t over the ten training seeds (each seed's condition against the same seed's uniform run), bold when it excludes 0. `questions:` is the paired bootstrap over test questions of the seed-averaged difference, the interval every other table uses. Section 3b showed the second kind can exclude zero by chance.
+
+| dataset | attention variant | uniform R@3 | shuffled attention (control) | retriever-rank weights | half attention, half uniform | attention only |
+|---|---|---|---|---|---|---|
+| 2Wiki | all layers, no length normalisation | 56.6 | +0.03 [-0.07, +0.13]; 6 of 10 seeds up; questions: +0.0 [-0.0, +0.1] | **+0.19 [+0.09, +0.28]**; 10 of 10 seeds up; questions: **+0.2 [+0.1, +0.3]** | **+0.40 [+0.24, +0.56]**; 10 of 10 seeds up; questions: **+0.4 [+0.3, +0.5]** | **+0.65 [+0.45, +0.84]**; 10 of 10 seeds up; questions: **+0.6 [+0.5, +0.8]** |
+| 2Wiki | layer 24, length-normalised | 56.6 | +0.00 [-0.14, +0.15]; 4 of 10 seeds up; questions: +0.0 [-0.1, +0.1] | **+0.19 [+0.09, +0.28]**; 10 of 10 seeds up; questions: **+0.2 [+0.1, +0.3]** | **-0.21 [-0.30, -0.12]**; 1 of 10 seeds up; questions: **-0.2 [-0.3, -0.1]** | **-0.44 [-0.55, -0.33]**; 0 of 10 seeds up; questions: **-0.4 [-0.5, -0.3]** |
+| HotpotQA | all layers, no length normalisation | 63.5 | -0.01 [-0.09, +0.06]; 4 of 10 seeds up; questions: -0.0 [-0.1, +0.1] | -0.08 [-0.17, +0.00]; 2 of 10 seeds up; questions: **-0.1 [-0.2, -0.0]** | +0.01 [-0.09, +0.10]; 6 of 10 seeds up; questions: +0.0 [-0.1, +0.1] | -0.03 [-0.15, +0.09]; 4 of 10 seeds up; questions: -0.0 [-0.1, +0.1] |
+| HotpotQA | layer 24, length-normalised | 63.5 | -0.03 [-0.17, +0.10]; 5 of 10 seeds up; questions: -0.0 [-0.1, +0.1] | -0.08 [-0.17, +0.00]; 2 of 10 seeds up; questions: **-0.1 [-0.2, -0.0]** | +0.06 [-0.07, +0.18]; 6 of 10 seeds up; questions: +0.1 [-0.1, +0.2] | **+0.24 [+0.08, +0.40]**; 8 of 10 seeds up; questions: **+0.2 [+0.1, +0.4]** |
+| MuSiQue | all layers, no length normalisation | 33.6 | -0.04 [-0.13, +0.05]; 4 of 10 seeds up; questions: -0.0 [-0.1, +0.0] | **+0.17 [+0.04, +0.29]**; 8 of 10 seeds up; questions: **+0.2 [+0.1, +0.2]** | +0.01 [-0.06, +0.08]; 6 of 10 seeds up; questions: +0.0 [-0.1, +0.1] | +0.02 [-0.11, +0.15]; 7 of 10 seeds up; questions: +0.0 [-0.1, +0.1] |
+| MuSiQue | layer 24, length-normalised | 33.6 | -0.05 [-0.20, +0.10]; 4 of 10 seeds up; questions: -0.0 [-0.1, +0.0] | **+0.17 [+0.04, +0.29]**; 8 of 10 seeds up; questions: **+0.2 [+0.1, +0.2]** | -0.01 [-0.14, +0.12]; 5 of 10 seeds up; questions: -0.0 [-0.1, +0.1] | **-0.17 [-0.29, -0.06]**; 1 of 10 seeds up; questions: -0.2 [-0.3, +0.0] |
+
+**RQ1 in the same runs, ten seeds** (interval over seeds):
+
+| dataset | C2 − C1 | C2 − size-matched C1 | G1 − C1 |
+|---|---|---|---|
+| 2Wiki | **-0.29 [-0.56, -0.03]**; 1 of 10 seeds up | -0.23 [-0.57, +0.10]; 3 of 10 seeds up | +0.01 [-0.27, +0.30]; 6 of 10 seeds up |
+| HotpotQA | +0.09 [-0.10, +0.27]; 7 of 10 seeds up | **+0.29 [+0.04, +0.54]**; 8 of 10 seeds up | **+0.59 [+0.41, +0.78]**; 10 of 10 seeds up |
+| MuSiQue | -0.00 [-0.36, +0.35]; 6 of 10 seeds up | -0.09 [-0.32, +0.14]; 3 of 10 seeds up | **+0.43 [+0.01, +0.85]**; 8 of 10 seeds up |
 
 ## Not finished yet
 
 - 5. Evidence-blocked rollouts
 - 7. Larger agent (Search-R1 7B, 4-bit)
-- 9. RQ3 with ten seeds and both attention variants
 - 10. Attention-weighted adapter on 2Wiki, live
 

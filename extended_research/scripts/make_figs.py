@@ -192,3 +192,45 @@ if bd:
     np.atleast_1d(axes)[0].set_ylabel("question + sub-query\nminus sub-query (points)")
     np.atleast_1d(axes)[0].legend(frameon=False, fontsize=11, loc="lower left")
     save(fig, "turns")
+
+# ---------------------------------------------------------------- 6. RQ3 with ten seeds: each dataset with the attention variant its development questions chose
+T95 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262}
+OWN = (("twowiki", "e2_seeds10_all0"), ("hotpotqa", "e2_seeds10_L24"), ("musique", "e2_seeds10_L24"))
+R3 = (("R3-C", "shuffled attention", GREY), ("R3-B", "rank weights", SAND), ("R3-A-mixed", "half attention", TEAL), ("R3-A-full", "attention only", NAVY))
+s10 = [(d, J(XR / sub / f"e2_{d}.json")) for d, sub in OWN]
+s10 = [(d, r["modes"]["q"]["conditions"]) for d, r in s10 if r]
+if s10:
+    fig, axes = plt.subplots(1, len(s10), figsize=(9.6, 3.0), sharey=True, sharex=True)
+    for ax, (d, c) in zip(np.atleast_1d(axes), s10):
+        b0 = {r["seed"]: r["r3"] for r in c["C2-matched"]["runs"]}
+        for y, (k, lab, col) in enumerate(R3[::-1]):
+            df = np.array([100 * (r["r3"] - b0[r["seed"]]) for r in c[k]["runs"] if r["seed"] in b0])
+            half = T95.get(len(df), 1.96) * df.std(ddof=1) / np.sqrt(len(df))
+            ax.plot(df, np.full(len(df), y) + np.linspace(-0.16, 0.16, len(df)), "o", color=col, ms=4.2, alpha=0.45, mew=0, zorder=2)
+            ax.plot([df.mean() - half, df.mean() + half], [y, y], color=col, lw=2.8, solid_capstyle="round", zorder=3)
+            ax.plot([df.mean()], [y], "D", color=col, ms=8, mec="white", mew=1.2, zorder=4)
+        ax.axvline(0, color=GREY, lw=1.2, zorder=1)
+        ax.set_title(NAME[d], fontsize=13.5, color=NAVY)
+        ax.set_yticks(range(len(R3))); ax.set_yticklabels([lab for _, lab, _ in R3[::-1]]); ax.set_ylim(-0.6, len(R3) - 0.4)
+    fig.supxlabel("Recall@3 against uniform weights (points); dots = seeds, bar = 95 % over seeds", fontsize=12.5, y=-0.08)
+    save(fig, "seeds10")
+
+# ---------------------------------------------------------------- 7. selected heads: a sharper signal than the layer average and than retriever rank
+hs = [(d, J(ROOT / f"results/ours/attention/e1_heads_{d}_e5.json")) for d in ("hotpotqa", "musique")]
+hs = [(d, r["eval"]) for d, r in hs if r]
+if hs:
+    fig, ax = plt.subplots(figsize=(6.4, 3.5))
+    series = (("layer24", "layer-24 average (report)", GREY), ("rank", "retriever rank", SAND), ("heads", "selected heads", TEAL), ("rank+heads", "rank + selected heads", NAVY))
+    w = 0.2
+    for j, (k, lab, col) in enumerate(series):
+        xs = np.arange(len(hs)) + (j - 1.5) * w
+        vs = [e[k]["value"] for _, e in hs]
+        ax.bar(xs, vs, w * 0.92, color=col, label=lab)
+        for x, (_, e) in zip(xs, hs):
+            ax.plot([x, x], e[k]["ci95"], color="white" if col == NAVY else NAVY, lw=1.4)
+            ax.text(x, e[k]["ci95"][1] + 0.008, f"{e[k]['value']:.2f}", ha="center", fontsize=10.5, color=NAVY)
+    ax.axhline(0.5, color=GREY, lw=1, ls=":")
+    ax.set_xticks(range(len(hs))); ax.set_xticklabels([NAME[d] for d, _ in hs], fontsize=13.5)
+    ax.set_ylabel("gold above non-gold\nwithin a step (AUC)"); ax.set_ylim(0.45, 1.0)
+    ax.legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, 1.3), fontsize=11)
+    save(fig, "heads")

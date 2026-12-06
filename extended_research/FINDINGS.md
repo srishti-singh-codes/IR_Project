@@ -257,7 +257,7 @@ in every row).
 ## 6 Dec, 13:05 — job 20, HotpotQA half (the MuSiQue half is still running)
 
 **16. Selected heads read the evidence far better than a layer average, and on HotpotQA nothing downstream changes**
-(job 20; heads chosen on the 200 development questions with the published QRHead and CoRe scores, then fixed;
+(job 20, first half; MuSiQue is point 17; heads chosen on the 200 development questions with the published QRHead and CoRe scores, then fixed;
 `results/SUMMARY.md` section 8).
 
 | HotpotQA, within-step AUC on the other 4,628 training questions | |
@@ -289,6 +289,70 @@ in every row).
 - **What it does to point 14.** On 2Wiki a better attention variant (0.587 → 0.725) turned −0.2 into +0.6. On HotpotQA
   a much larger improvement (0.753 → 0.902) did nothing. "A good enough signal helps" is therefore not what the three
   datasets show so far; the 2Wiki gain may be about 2Wiki. Job 10c runs next and answers the seed question.
+
+## 6 Dec, 15:15 — job 20 complete, job 10c
+
+**17. Selected heads on MuSiQue: the same sharper signal, no gain as weights, and a clear loss as a history selector**
+(job 20, second half; completes point 16; `results/SUMMARY.md` section 8, `figs/heads`).
+
+| | HotpotQA | MuSiQue |
+|---|---|---|
+| AUC, layer-24 average | 0.753 | 0.716 |
+| AUC, retriever rank | 0.874 | 0.835 |
+| AUC, selected heads | **0.902** | **0.852** [0.844, 0.859] |
+| RQ3: half attention − uniform | −0.2 [−0.4, −0.1] | +0.1 [−0.1, +0.3] |
+| RQ3: attention only − uniform | −0.2 [−0.4, +0.0] | −0.2 [−0.5, +0.1] |
+| RQ2: attention history − latest reasoning | +0.3 [−0.3, +0.8] | **−3.1 [−3.8, −2.5]** |
+
+- **Signal.** Four heads (three in layer 27, one in layer 31; three of them are among HotpotQA's eight) reach 0.852
+  on MuSiQue against 0.716 for the layer average, ahead of retriever rank (0.835), and add +0.024 [+0.019, +0.029]
+  to rank. So on both datasets the report undersold attention as a *signal*.
+- **RQ3.** On the dataset where the adapter has room (C1 is +2.1 over the frozen retriever), head-selected weights
+  give +0.1 for the mixture and −0.2 for attention only, both intervals including zero. The shuffled control is
+  −0.3 [−0.5, −0.1] here, in all three seeds: these weights are more peaked than the layer average, and a peaked
+  weight on a random passage costs something. Against its own shuffled control the mixture is +0.4 [+0.2, +0.6],
+  against uniform it is a tie. A better signal does not make better training weights.
+- **RQ2: worse, not better.** History sentences chosen by selected heads reach 23.7 NewGoldRecall@3, against 27.1 for
+  the layer average of the report and 26.8 for the latest reasoning. The development questions already showed it
+  (best head configuration 29.9, layer average 35.1, latest reasoning 33.6); the protocol only chooses among head
+  configurations, so it could not fall back. My reading, not tested: the heads were selected for attention mass on
+  gold passages the agent has *already read*, so the sentences they pick describe evidence that is already found and
+  pull the retriever back to it, which costs most where there are three or four hops. Plain Recall@3 drops by 0.9
+  points, NewGoldRecall@3 by 3.4. On HotpotQA, where the second hop is named in the first gold passage, the same
+  selection is +0.4 over the layer average.
+- **Answer to the question this job asked** (did the report undersell attention by averaging over heads?): as a
+  signal yes, by about 0.14 AUC on both datasets; for the two uses the project proposed, no.
+
+**18. The RQ3 gain on 2Wiki survives ten seeds, at two thirds to three quarters of its first size, and it does not generalise**
+(job 10c; closes the seed question of point 14; `results/SUMMARY.md` section 9, `figs/seeds10`). Replay Recall@3
+against uniform weights on the same steps, mean over ten seeds with a 95 % interval over seeds, each dataset with the
+attention variant its own development questions chose.
+
+| | 2Wiki | HotpotQA | MuSiQue |
+|---|---|---|---|
+| shuffled attention (control) | +0.03 [−0.07, +0.13] | −0.03 [−0.17, +0.10] | −0.05 [−0.20, +0.10] |
+| retriever-rank weights | **+0.19 [+0.09, +0.28]** | −0.08 [−0.17, +0.00] | **+0.17 [+0.04, +0.29]** |
+| half attention, half uniform | **+0.40 [+0.24, +0.56]**, 10 of 10 seeds | +0.06 [−0.07, +0.18] | −0.01 [−0.14, +0.12] |
+| attention only | **+0.65 [+0.45, +0.84]**, 10 of 10 seeds | **+0.24 [+0.08, +0.40]**, 8 of 10 | **−0.17 [−0.29, −0.06]**, 1 of 10 |
+
+- **2Wiki: replicated.** Every one of the ten seeds is positive for both attention rows (mixture +0.21 to +0.97,
+  attention only +0.37 to +1.32). The three seeds of job 10b gave +0.60 and +0.85; seed 0 is the largest value in
+  both rows, so the first estimate was a third to a half too high. The dose pattern holds (control 0, rank +0.2, mixture
+  +0.4, attention only +0.65). The attention-only adapter is +0.7 [+0.3, +1.2] over the frozen retriever.
+- **The variant decides the sign on 2Wiki**, now with ten seeds: with the layer-24 variant the same rows are
+  −0.21 [−0.30, −0.12] and −0.44 [−0.55, −0.33] (1 and 0 of 10 seeds up).
+- **It is not a general effect.** With their own variants HotpotQA gains a little with attention only (+0.24) and
+  MuSiQue loses a little (−0.17); with the other variant both are at zero. Three datasets, three answers, all under
+  0.7 points. All six shuffled controls are within ±0.05 of zero, so the pipeline itself is not producing the signs.
+- **What I now believe about RQ3:** attention-weighted positives can help in replay when the attention variant fits
+  the dataset, the effect is small, and we cannot say in advance where. Whether the 2Wiki gain reaches the answers
+  is job 32c (live, 2,000 questions).
+- **RQ1 as a by-product, ten seeds** (same runs): C2 − C1 is −0.29 [−0.56, −0.03] on 2Wiki, +0.09 [−0.10, +0.27] on
+  HotpotQA and −0.00 [−0.36, +0.35] on MuSiQue; against size-matched C1 −0.23, **+0.29 [+0.04, +0.54]** and −0.09.
+  Two of six intervals exclude zero, in opposite directions, none beyond 0.3 points: the tie stands, and on 2Wiki
+  evidence filtering is if anything slightly worse.
+- **A check on point 11.** With three seeds the 2Wiki mixture had a per-question interval of [+0.46, +0.75]; the
+  ten-seed mean (+0.40) lies below it. The per-question interval was again too narrow for a training comparison.
 
 ## What went wrong on 5 Dec (and what it cost)
 

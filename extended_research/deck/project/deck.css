@@ -51,3 +51,5 @@ table { font-size: 28px; color: #14213D; margin-top: 40px; width: 100%; }
 .fig-dem { width: 1040px; height: 384px; object-fit: contain; background: #FFFFFF; border-radius: 12px; }
 .fig-in { width: 1000px; height: 516px; object-fit: contain; background: #FFFFFF; border-radius: 12px; }
 .fig-turn { width: 1100px; height: 468px; object-fit: contain; background: #FFFFFF; border-radius: 12px; }
+.fig-seed { width: 1300px; height: 460px; margin-top: 28px; align-self: flex-start; object-fit: contain; background: #FFFFFF; border-radius: 12px; }
+.fig-heads { width: 800px; height: 517px; object-fit: contain; background: #FFFFFF; border-radius: 12px; }

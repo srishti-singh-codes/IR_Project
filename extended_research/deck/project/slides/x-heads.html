@@ -1,16 +1,9 @@
 <section id="x-heads" data-transition="fade">
-<p class="eyebrow">SELECTED ATTENTION HEADS · HOTPOTQA · MUSIQUE STILL RUNNING</p>
-<h2>Sharper attention, same ties on HotpotQA</h2>
-<table>
-<tr><th style="width:52%"></th><th style="text-align:right">Eight selected heads</th><th style="text-align:right">Layer average (report)</th></tr>
-<tr><td>Gold above non-gold within a step (AUC)</td><td style="text-align:right">0.902 [0.895, 0.907]</td><td style="text-align:right">0.753</td></tr>
-<tr><td>Retriever rank, same steps (AUC)</td><td style="text-align:right">0.874 [0.867, 0.881]</td><td style="text-align:right">—</td></tr>
-<tr><td>RQ3: half attention − uniform weights</td><td style="text-align:right">−0.2 [−0.4, −0.1] *</td><td style="text-align:right">−0.0</td></tr>
-<tr><td>RQ3: attention only − uniform weights</td><td style="text-align:right">−0.2 [−0.4, +0.0]</td><td style="text-align:right">+0.1</td></tr>
-<tr><td>RQ2: attention history − latest reasoning</td><td style="text-align:right">+0.3 [−0.3, +0.8]</td><td style="text-align:right">−0.2</td></tr>
-<tr><td>RQ2: attention history − question + sub-query</td><td style="text-align:right">−1.0 [−1.7, −0.2] *</td><td style="text-align:right">−1.4</td></tr>
-</table>
-<p class="verdict">The signal got much better. What we do with it did not.</p>
-<p class="verdict-sub">* interval excludes zero. Heads chosen on 200 development questions with the published QRHead and CoRe scores, then fixed. RQ3: Recall@3, three seeds. RQ2: NewGoldRecall@3. HotpotQA leaves the adapter almost no room (gold labels: +0.4), so MuSiQue is the half that counts for RQ3.</p>
-<aside>The report read attention as an average over one layer. A few heads carry most of the signal: eight of them, all in layers 27 to 31, rank gold passages above non-gold ones with an AUC of 0.90, against 0.75 for the layer average. That is the first attention signal we have that beats the retriever's own rank. It still does not help: as training weights it is 0.2 points below uniform in all three seeds, and as a history selector it ties the latest reasoning. Two cautions. HotpotQA is where no adapter can move much. And it complicates the 2Wiki lead on the previous slide: there a better attention variant turned a loss into a gain, here a much bigger improvement did nothing.</aside>
+<p class="eyebrow">SELECTED ATTENTION HEADS · HOTPOTQA AND MUSIQUE</p>
+<h2>A sharper attention signal, and no use for it yet</h2>
+<div class="cols">
+<img class="fig-heads" src="/_blob/988e4c468faa76567672a0c39946e3c8" alt="How well each signal ranks gold above non-gold passages within a search step, AUC. HotpotQA: layer-24 average 0.75, retriever rank 0.87, selected heads 0.90, rank plus selected heads 0.91. MuSiQue: 0.72, 0.83, 0.85, 0.86.">
+<div class="card"><p class="tag">WHAT IT CHANGES DOWNSTREAM</p><p class="body">As training weights (RQ3): −0.2 on HotpotQA and +0.1 on MuSiQue against uniform weights. No gain.</p><p class="body">As a history selector (RQ2): +0.3 against the latest reasoning on HotpotQA, −3.1 on MuSiQue.</p><p class="body">Four to eight heads in layers 27 to 31, chosen on 200 development questions with the published QRHead and CoRe scores.</p></div>
+</div>
+<aside>The report read attention as an average over one layer. A few heads carry most of the signal: with eight heads on HotpotQA and four on MuSiQue the AUC goes from 0.75 to 0.90 and from 0.72 to 0.85. That is the first attention signal we have that beats the retriever's own rank, so the report undersold attention as a signal. It still does not help. As training weights it ties uniform weights on MuSiQue, where the adapter has room, and is slightly below on HotpotQA. As a history selector it is three points worse on MuSiQue. Our reading of that loss, which we did not test: these heads look at gold passages the agent has already read, so the sentences they pick describe evidence that is already found and pull the next search back to it.</aside>
 </section>

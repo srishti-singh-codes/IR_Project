@@ -122,7 +122,7 @@ MuSiQue & \textbf{+2.3} & +0.3 & \textminus 0.3 & \textminus 0.4 \\
 
 \end{minipage}\hfill\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
 % ---------------- column 3
-\begin{card}{A third dataset \,\textperiodcentered\, 2WikiMultiHopQA}{The ties replicate, with one lead for attention weights}
+\begin{card}{A third dataset \,\textperiodcentered\, 2WikiMultiHopQA}{The ties replicate, with one small gain for attention weights}
 {\fontsize{23}{32}\selectfont\setlength{\tabcolsep}{16pt}
 \begin{tabular}{@{}p{0.5\linewidth}rrr@{}}
 \toprule
@@ -135,29 +135,29 @@ Retriever-rank AUC & 0.880 & 0.841 & 0.918 \\
 \midrule
 RQ1 adapter, C2 \textminus{} C1 & +0.2 & \textminus 0.2 & \textminus 0.0 \\
 RQ1 fine-tuning, C2 \textminus{} C1 & \textminus 0.2 & +0.1 & +0.2 \\
-RQ3 attention \textminus{} uniform weights & \textminus 0.0 & \textminus 0.1 & \textbf{+0.6} \\
+RQ3 attention \textminus{} uniform weights & +0.1 & \textminus 0.0 & \textbf{+0.4} \\
 RQ2 attention \textminus{} latest reasoning & \textminus 0.2 & +0.3 & \textbf{\textminus 1.0} \\
 Question + sub-query \textminus{} sub-query & \textbf{+4.8} & \textbf{\textminus 7.1} & \textbf{\textminus 2.5} \\
 \bottomrule
 \end{tabular}}
 \vspace{8pt}
 
-{\fine Paired differences in points; bold = 95\% interval excludes zero. RQ1: Recall@3. RQ2 and input: NewGoldRecall@3.\par}
+{\fine Paired differences in points; bold = 95\% interval excludes zero. RQ1: Recall@3. RQ3: ten seeds, interval over seeds. RQ2 and input: NewGoldRecall@3.\par}
 \begin{center}\includegraphics[width=0.72\linewidth]{inputs}\end{center}
 \begin{verdict}
 \textbf{The sub-query alone is the best input on two of three datasets.} On 2Wiki, 47\% of correct answers to bridge-comparison questions (answer = one of two named entities) are lucky; 1 to 2\% for the other types.
 \end{verdict}
 \begin{pending}
-\textbf{First positive sign for RQ3.} With the attention variant chosen on 2Wiki's own development questions, attention-weighted positives beat uniform weights by 0.6 points (attention only: 0.85) and the shuffled control by 0.6; three of three seeds agree. With the other datasets' variant they lose 0.2. Ten seeds and a live run are queued: a lead, not yet a result.
+\textbf{One gain for RQ3, on one dataset.} With the attention variant chosen on 2Wiki's own development questions, attention-weighted positives beat uniform weights in ten of ten training seeds: +0.40 points, +0.65 with attention only, shuffled control at 0. The same test gives +0.24 on HotpotQA and \textminus 0.17 on MuSiQue (attention only). Small, real in replay, not general; the live run is pending.
 \end{pending}
 \end{card}
 
 \begin{darkcard}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries WHAT THIS ADDS\par}\vspace{8pt}
-{\color{white}\fontsize{29}{38}\selectfont The report's conclusions keep their direction with broader support: evidence filtering ties answer filtering at every adapter rank, under full fine-tuning, with a larger encoder and on a third dataset. New: demotion buys evidence and not answers; comparisons between training sets are noisier than their intervals say; attention weights show a first gain on 2Wiki.\par}
+{\color{white}\fontsize{29}{38}\selectfont The report's conclusions keep their direction with broader support: evidence filtering ties answer filtering at every adapter rank, under full fine-tuning, with a larger encoder and on a third dataset. New: demotion buys evidence and not answers; comparisons between training sets are noisier than their intervals say; attention weights gain 0.4 points on 2Wiki in ten of ten seeds; a few selected attention heads identify evidence better than retriever rank (AUC 0.90 and 0.85 against 0.75 and 0.72 for the layer average) and help neither use.\par}
 \vspace{12pt}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries STILL RUNNING\par}\vspace{6pt}
-{\color{white}\fontsize{24}{31}\selectfont Replication of the 2Wiki attention gain; selected attention heads on MuSiQue (on HotpotQA eight heads reach AUC 0.90 against 0.75 for the layer average, ahead of retriever rank, with no gain as weights or as history); rollouts with gold passages blocked; adapter seeds live; BM25, Agentic-R and Critic-Embed on the same states; a 7B agent (4-bit); fine-tuning with the corpus re-encoded.\par}
+{\color{white}\fontsize{24}{31}\selectfont The two 2Wiki adapters live; rollouts with gold passages blocked; adapter seeds live; BM25, Agentic-R and Critic-Embed on the same states; a 7B agent (4-bit); fine-tuning with the corpus re-encoded.\par}
 \vspace{12pt}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries LIMITS\par}\vspace{6pt}
 {\color{white}\fontsize{24}{31}\selectfont Passage side frozen in every fine-tuning run so far. Larger-encoder runs use trajectories logged with the smaller one. The reading of the demotion result is from per-question counts, not a controlled test.\par}

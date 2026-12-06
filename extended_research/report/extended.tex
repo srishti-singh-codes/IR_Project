@@ -25,7 +25,7 @@
 \affiliation{\institution{University of Massachusetts Amherst}\city{Amherst}\state{MA}\country{USA}}
 
 \begin{abstract}
-The final report found that three signals a frozen search agent gives away (evidence coverage, attention over its history, attention over the passages it read) do not improve a retriever trained on its trajectories, with a 25K-parameter query adapter on two datasets. This supplement asks whether that conclusion is an artefact of the small adapter, the two datasets, the fixed training choices or the single encoder, and adds one intervention the report left out. So far: the tie between evidence-filtered and answer-filtered training data holds for adapters of every rank, for full fine-tuning of the encoder, for a three times larger encoder and on a third dataset (2WikiMultiHopQA); an apparent advantage of filtering with little data disappeared when the experiment was repeated on other random subsets; and never returning a passage the agent has already read raises evidence coverage in every setting but does not raise exact match, and lowers it on HotpotQA. One signal points the other way and is being replicated: on 2Wiki, attention-weighted training positives beat uniform ones by 0.6 Recall@3 points in replay when the attention variant is the one selected on that dataset. Attention read from eight selected heads separates evidence much better than the layer average (AUC 0.90 against 0.75 on HotpotQA) and still gives no gain there, as training weights or as history; the second dataset is running. Seven experiments are still running or queued and are marked as pending. Nothing here changes a number of the submitted report.
+The final report found that three signals a frozen search agent gives away (evidence coverage, attention over its history, attention over the passages it read) do not improve a retriever trained on its trajectories, with a 25K-parameter query adapter on two datasets. This supplement asks whether that conclusion is an artefact of the small adapter, the two datasets, the fixed training choices or the single encoder, and adds one intervention the report left out. So far: the tie between evidence-filtered and answer-filtered training data holds for adapters of every rank, for full fine-tuning of the encoder, for a three times larger encoder and on a third dataset (2WikiMultiHopQA); an apparent advantage of filtering with little data disappeared when the experiment was repeated on other random subsets; and never returning a passage the agent has already read raises evidence coverage in every setting but does not raise exact match, and lowers it on HotpotQA. One signal points the other way: on 2Wiki, attention-weighted training positives beat uniform ones in replay in ten of ten training seeds ($+0.40$ Recall@3 points, $+0.65$ with attention weights alone) when the attention variant is the one selected on that dataset; on the other two datasets the same test gives $+0.24$ and $-0.17$, so the effect is small and not general. Attention read from a few selected heads separates evidence much better than the layer average (AUC 0.90 against 0.75 on HotpotQA, 0.85 against 0.72 on MuSiQue) and still gives no gain as training weights, and a loss of three points as a history selector on MuSiQue. Seven experiments are still running or queued and are marked as pending. Nothing here changes a number of the submitted report.
 \end{abstract}
 
 \begin{document}
@@ -49,8 +49,9 @@ Does a larger encoder change RQ1? & e5-large-v2 & done \\
 Do the results hold on a third dataset? & 2WikiMultiHopQA & done \\
 Are repeated passages the cause of the input effect? & read-passage demotion & done \\
 Is the 64-token history budget special? & budgets 32 to 256 & done \\
-Is layer-averaged attention too coarse? & selected attention heads & half done \\
-Is the RQ3 gain on 2Wiki real? & ten seeds, three datasets; live & \pend \\
+Is layer-averaged attention too coarse? & selected attention heads & done \\
+Is the RQ3 gain on 2Wiki real? & ten seeds, three datasets & done \\
+Does that gain reach the answers? & the two adapters live on 2Wiki & \pend \\
 How much EM needs no evidence at all? & gold passages blocked & \pend \\
 Is the live adapter gain stable across seeds? & seeds 1 and 2, live & \pend \\
 Does the input effect depend on the retriever? & BM25, Agentic-R, Critic-Embed & \pend \\
@@ -160,39 +161,44 @@ Retriever rank, within-step AUC & 0.880 & 0.841 & 0.918 \\
 \midrule
 RQ1 adapter, C2$-$C1 & $+0.2$ \ci{$-0.0$}{$+0.5$} & $-0.2$ \ci{$-0.5$}{$-0.0$} & $-0.0$ \ci{$-0.2$}{$+0.2$} \\
 RQ1 fine-tuning, C2$-$C1 & $-0.2$ \ci{$-0.4$}{$+0.1$} & $+0.1$ \ci{$-0.2$}{$+0.3$} & $+0.2$ \ci{$-0.0$}{$+0.4$} \\
-RQ3 attention $-$ uniform weights & $-0.0$ \ci{$-0.2$}{$+0.2$} & $-0.1$ \ci{$-0.2$}{$+0.1$} & $+0.6$ \ci{$+0.5$}{$+0.7$}$^{\dagger}$ \\
+RQ3 attention $-$ uniform weights$^{\dagger}$ & $+0.1$ \ci{$-0.1$}{$+0.2$} & $-0.0$ \ci{$-0.1$}{$+0.1$} & $+0.4$ \ci{$+0.2$}{$+0.6$} \\
 RQ2 attention history $-$ latest reasoning & $-0.2$ \ci{$-0.7$}{$+0.4$} & $+0.3$ \ci{$-0.2$}{$+0.8$} & $-1.0$ \ci{$-1.5$}{$-0.5$} \\
 Question + sub-query $-$ sub-query & $+4.8$ \ci{$+3.9$}{$+5.7$} & $-7.1$ \ci{$-8.0$}{$-6.2$} & $-2.5$ \ci{$-3.4$}{$-1.5$} \\
 \bottomrule
 \end{tabular}
 
-\smallskip{\footnotesize $^{\dagger}$With the attention variant chosen on 2Wiki's development questions; $-0.2$ \ci{$-0.3$}{$-0.1$} with the variant of the other two datasets. Three seeds, replay; see the text.}
+\smallskip{\footnotesize $^{\dagger}$Half attention, half uniform; ten training seeds with a 95\% interval over seeds; each dataset with the attention variant its development questions chose (Table~\ref{tab:rq3}).}
 \end{table*}
 
 \paragraph{Premises.} Lucky answers exist on 2Wiki too, and they sit in one question type: bridge-comparison questions (four gold passages, the answer is one of two named entities) have a lucky share of 47\%, comparison and compositional questions 1 to 2\%. Attention separates gold from non-gold passages (AUC 0.725), but with a different variant than on the other datasets: the development questions chose the average over all layers without length normalisation, and the layer-24 density chosen on HotpotQA and MuSiQue reaches only 0.587 here. The layer choice does not transfer.
 
-\paragraph{The three questions.} RQ1 is a tie again, in the adapter and in full fine-tuning. For RQ2 the attention-selected history is one point \emph{below} the latest reasoning, and the sub-query alone is the best input, as on MuSiQue. For RQ3, 2Wiki gives the first positive sign of the project (Table~\ref{tab:rq3}). With the attention variant its own development questions chose, attention-weighted positives beat uniform weights by 0.6 points and attention-only weights by 0.85; the shuffled control is at zero, rank weights are in between, and every attention seed is above every uniform seed in the attention-only row. With the layer-24 variant, which is weak on 2Wiki, the same conditions lose 0.2 and 0.5 points. We do not count this as a result yet: it rests on three seeds (paired by seed, an interval over three seeds includes zero), on one dataset (the other two gave ties with their own, stronger, attention variants) and on replay. A run with ten seeds on all three datasets with both variants, and a live run on 2Wiki, are queued.
+\paragraph{The three questions.} RQ1 is a tie again, in the adapter and in full fine-tuning. For RQ2 the attention-selected history is one point \emph{below} the latest reasoning, and the sub-query alone is the best input, as on MuSiQue. For RQ3, 2Wiki gives the one positive result of the project (Table~\ref{tab:rq3}, Figure~\ref{fig:seeds}). With the attention variant its own development questions chose, attention-weighted positives beat uniform weights in ten of ten training seeds, by 0.40 points for the half-and-half mixture and 0.65 points for attention weights alone; the shuffled control is at zero and rank weights are in between. A first run with three seeds had given $+0.60$ and $+0.85$: its first seed turned out to be the largest of the ten, so the early estimate was a third to a half too high, and its interval over test questions (\ci{$+0.46$}{$+0.75$}) does not contain the ten-seed mean. With the layer-24 variant, which is weak on 2Wiki (AUC 0.587), the same conditions lose 0.21 and 0.44 points. The effect is not general. With their own variants, HotpotQA gains 0.24 points with attention weights alone and MuSiQue loses 0.17; the mixture is at zero on both. All six shuffled controls are within 0.05 points of zero. We conclude that attention-weighted positives can help in replay when the attention variant fits the dataset, that the effect is under one point, and that we cannot say in advance where it appears. Whether the 2Wiki gain changes the agent's answers is tested by a live run that is still queued. The same ten-seed runs also contain the RQ1 conditions: C2$-$C1 is $-0.29$ \ci{$-0.56$}{$-0.03$} on 2Wiki, $+0.09$ \ci{$-0.10$}{$+0.27$} on HotpotQA and $-0.00$ \ci{$-0.36$}{$+0.35$} on MuSiQue, so the tie stands with ten seeds.
 
-\begin{table}[h]
-\caption{RQ3 on 2Wiki with the attention variant chosen on 2Wiki: rank-16 adapter, identical training steps, three seeds; Recall@3 and the paired difference to uniform weights.}
+\begin{table*}[t]
+\caption{RQ3 with ten training seeds: Recall@3 against uniform weights on the same training steps, mean and 95\% interval over seeds, each dataset with the attention variant chosen on its development questions. Last rows: 2Wiki with the other variant.}
 \label{tab:rq3}
 \small
-\begin{tabular}{@{}lrl@{}}
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Weights on a step's positives & R@3 & against uniform \\
+Weights on a step's positives & 2Wiki & HotpotQA & MuSiQue \\
 \midrule
-uniform & 56.46 & \\
-shuffled attention & 56.46 & $-0.00$ \ci{$-0.11$}{$+0.11$} \\
-retriever-rank weights & 56.68 & $+0.21$ \ci{$+0.11$}{$+0.32$} \\
-half attention, half uniform & 57.07 & $+0.60$ \ci{$+0.46$}{$+0.75$} \\
-attention only & 57.32 & $+0.85$ \ci{$+0.65$}{$+1.07$} \\
+shuffled attention (control) & $+0.03$ \ci{$-0.07$}{$+0.13$} & $-0.03$ \ci{$-0.17$}{$+0.10$} & $-0.05$ \ci{$-0.20$}{$+0.10$} \\
+retriever-rank weights & $+0.19$ \ci{$+0.09$}{$+0.28$} & $-0.08$ \ci{$-0.17$}{$+0.00$} & $+0.17$ \ci{$+0.04$}{$+0.29$} \\
+half attention, half uniform & $+0.40$ \ci{$+0.24$}{$+0.56$} & $+0.06$ \ci{$-0.07$}{$+0.18$} & $-0.01$ \ci{$-0.14$}{$+0.12$} \\
+attention only & $+0.65$ \ci{$+0.45$}{$+0.84$} & $+0.24$ \ci{$+0.08$}{$+0.40$} & $-0.17$ \ci{$-0.29$}{$-0.06$} \\
 \midrule
-\multicolumn{3}{@{}l}{\emph{with the layer-24 variant (AUC 0.587 on 2Wiki)}} \\
-half attention, half uniform & 56.24 & $-0.23$ \ci{$-0.34$}{$-0.11$} \\
-attention only & 55.98 & $-0.49$ \ci{$-0.64$}{$-0.34$} \\
+\multicolumn{4}{@{}l}{\emph{2Wiki with the layer-24 variant}} \\
+half attention, half uniform & $-0.21$ \ci{$-0.30$}{$-0.12$} & & \\
+attention only & $-0.44$ \ci{$-0.55$}{$-0.33$} & & \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
+
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{seeds10}
+\caption{RQ3 with ten seeds. Each dot is one training seed against the same seed with uniform weights; diamonds and bars are the mean and its 95\% interval over seeds.}
+\label{fig:seeds}
+\end{figure}
 
 \paragraph{When the question helps.} Figure~\ref{fig:turns} splits the input effect by search turn. The original question helps the first search on HotpotQA and 2Wiki ($+8.8$, $+6.4$) and costs about 11 points at later searches on MuSiQue and 2Wiki. On 2Wiki most of that later cost is repeats and disappears with demotion; on MuSiQue it does not ($-11.1 \to -9.0$ at the second search), and the question already costs 2.5 points at the first search, where nothing can repeat.
 
@@ -226,32 +232,37 @@ MuSiQue & $+2.3$ \ci{$+1.7$}{$+2.9$} & $+0.3$ & $-0.3$ & $-0.4$ \\
 \end{table}
 
 \section{Attention from selected heads}
-The report read attention as an average over the heads of one layer. Work on retrieval heads shows that a few heads carry most of the signal~\cite{zhang2025qrhead}. We scored every head on the 200 development questions with the QRHead score (attention mass on gold passages) and with its contrastive variant (gold against non-gold), kept the best configuration, and evaluated on the remaining training questions. The MuSiQue half of this experiment is still running; Table~\ref{tab:heads} gives HotpotQA.
+The report read attention as an average over the heads of one layer. Work on retrieval heads shows that a few heads carry most of the signal~\cite{zhang2025qrhead}. We scored every head on the 200 development questions with the QRHead score (attention mass on gold passages) and with its contrastive variant (gold against non-gold), kept the best configuration, and evaluated on the remaining training questions (Table~\ref{tab:heads}, Figure~\ref{fig:heads}).
 
 \begin{table}[h]
-\caption{Selected heads on HotpotQA. Top: how well each signal ranks gold above non-gold passages within a search step (AUC, 4,628 held-out training questions). Bottom: the two downstream uses, as paired differences in points, with the layer-average result of the report in the last column. History = sentences selected by attention.}
+\caption{Selected heads. Top: how well each signal ranks gold above non-gold passages within a search step (AUC, held-out training questions). Bottom: the two downstream uses as paired differences in points (three seeds for RQ3).}
 \label{tab:heads}
 \small
-\begin{tabular}{@{}p{0.55\linewidth}@{}l@{\hspace{6pt}}r@{}}
+\begin{tabular}{@{}p{0.42\linewidth}@{}r@{\hspace{8pt}}r@{}}
 \toprule
- & selected heads & layer avg. \\
+ & HotpotQA & MuSiQue \\
 \midrule
-AUC, attention & 0.902 \ci{0.895}{0.907} & 0.753 \\
-AUC, retriever rank & 0.874 \ci{0.867}{0.881} & \\
-AUC, rank + attention & 0.907 \ci{0.901}{0.913} & \\
+AUC, layer-24 average & 0.753 & 0.716 \\
+AUC, retriever rank & 0.874 & 0.835 \\
+AUC, selected heads & 0.902 & 0.852 \\
+AUC, rank + selected heads & 0.907 & 0.859 \\
 \midrule
-RQ3: half attention $-$ uniform & $-0.2$ \ci{$-0.4$}{$-0.1$} & $-0.0$ \\
-RQ3: attention only $-$ uniform & $-0.2$ \ci{$-0.4$}{$+0.0$} & $+0.1$ \\
-RQ3: shuffled $-$ uniform & $+0.0$ \ci{$-0.2$}{$+0.2$} & $-0.1$ \\
-RQ2: history $-$ latest reasoning & $+0.3$ \ci{$-0.3$}{$+0.8$} & $-0.2$ \\
-RQ2: history $-$ question + sub-query & $-1.0$ \ci{$-1.7$}{$-0.2$} & $-1.4$ \\
+RQ3: half attention $-$ uniform & $-0.2$ \ci{$-0.4$}{$-0.1$} & $+0.1$ \ci{$-0.1$}{$+0.3$} \\
+RQ3: attention only $-$ uniform & $-0.2$ \ci{$-0.4$}{$+0.0$} & $-0.2$ \ci{$-0.5$}{$+0.1$} \\
+RQ2: history $-$ latest reasoning & $+0.3$ \ci{$-0.3$}{$+0.8$} & $-3.1$ \ci{$-3.8$}{$-2.5$} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Eight heads, all in layers 27 to 31, rank gold passages above non-gold ones with an AUC of 0.902, against 0.753 for the layer-24 average. This is the first attention signal in the project that is ahead of the retriever's own rank (0.874), and it adds to rank ($+0.033$ \ci{$+0.027$}{$+0.039$}). The report's statement that attention carries nothing beyond rank therefore holds for layer averages and not for selected heads. The twelve configurations we tried on development lie between 0.904 and 0.910, so the gain comes from selecting heads at all.
+\begin{figure}[h]
+\includegraphics[width=0.9\linewidth]{heads}
+\caption{A few selected heads separate gold from non-gold passages better than the layer average and better than the retriever's own rank.}
+\label{fig:heads}
+\end{figure}
 
-The better signal does not carry over. As weights on the training positives it is 0.2 points \emph{below} uniform weights in all three seeds, and as a selector of history it ties the latest reasoning and stays one point below sending the question and the sub-query alone. One caution applies to the RQ3 rows: HotpotQA is the dataset where the adapter has the least room (gold labels move it by at most $+0.4$ points), so no weighting could show much there, and MuSiQue is the more informative half. The result also bears on Section~4: on 2Wiki a better attention variant turned a loss into a gain, while here a much larger improvement of the signal changed nothing, so ``a good enough signal helps'' is not what the three datasets show so far.
+\paragraph{The signal.} Eight heads on HotpotQA and four on MuSiQue, all in layers 27 to 31 and three of them shared, rank gold passages above non-gold ones with AUCs of 0.902 and 0.852, against 0.753 and 0.716 for the layer-24 average. This is the first attention signal in the project that is ahead of the retriever's own rank, and it adds to rank ($+0.033$ \ci{$+0.027$}{$+0.039$} and $+0.024$ \ci{$+0.019$}{$+0.029$}). The report's statement that attention carries nothing beyond rank therefore holds for layer averages and not for selected heads.
+
+\paragraph{The two uses.} The better signal does not carry over. As weights on the training positives it ties uniform weights on MuSiQue, the dataset where the adapter has room to move, and is 0.2 points below them on HotpotQA. With the layer average the half-and-half mixture was at $-0.0$ and $-0.1$. As a selector of history (sentences chosen by attention) it ties the latest reasoning on HotpotQA and is three points \emph{worse} on MuSiQue (23.7 against 26.8 NewGoldRecall@3, and 27.1 for the layer average). The development questions already showed this loss, but the protocol only chose among head configurations. A possible reason, which we did not test: the heads are selected for attention on gold passages the agent has already read, so the sentences they pick describe evidence that is already found and pull the next search back to it; plain Recall@3 falls by 0.9 points and NewGoldRecall@3 by 3.4. Averaging over heads undersold attention as a signal, by about 0.14 AUC, and not as a tool for the two uses we proposed.
 
 \section{Limitations of this supplement}
 \begin{itemize}
@@ -260,12 +271,12 @@ The better signal does not carry over. As weights on the training positives it i
 \item The interval over subsets in the small-data check rests on five subsets.
 \item The mechanism we give for the demotion result is an interpretation of per-question counts, not a controlled test.
 \item One agent, one model size; a 7B agent can only be run quantised on our hardware and is pending.
-\item The RQ3 gain on 2Wiki rests on three seeds, one dataset and replay; its replication is queued.
-\item The selected-heads result covers HotpotQA only so far, the dataset with the least room for the adapter.
+\item The RQ3 gain on 2Wiki is a replay result on one dataset; the live run is queued. Twenty-four cells were compared in the ten-seed run, so single cells such as the HotpotQA gain of 0.24 points should be read with that in mind.
+\item The reason we give for the loss of head-selected history on MuSiQue is an interpretation.
 \end{itemize}
 
 \section{Where this leaves the report}
-The direction of every conclusion is unchanged and its support is broader. Evidence filtering ties answer filtering in the adapter at five ranks, in full fine-tuning, with a larger encoder, on three datasets and at four data sizes. Attention-selected history ties the latest reasoning on two datasets, loses slightly on the third, and wins only at a 32-token budget on one. Attention-weighted positives tie uniform ones on two datasets and gain 0.6 points on the third, a lead that still has to survive more seeds and a live run. Reading attention from selected heads gives a far sharper signal and, on HotpotQA, the same ties. The input format remains the largest effect, and its direction depends on the dataset and on the search turn. One sentence of the report should be read differently: ``the adapter's ceiling, not the label noise, limits these numbers'' is true for gold labels, which gain more under full fine-tuning, but lifting the ceiling does not make evidence filtering useful. Three findings are new: demotion buys evidence coverage and not answers; intervals over test questions understate the noise of comparisons between training sets; and lucky answers concentrate in questions whose answer is one of two named options.
+The direction of every conclusion is unchanged and its support is broader. Evidence filtering ties answer filtering in the adapter at five ranks, in full fine-tuning, with a larger encoder, on three datasets and at four data sizes. Attention-selected history ties the latest reasoning on two datasets, loses slightly on the third, and wins only at a 32-token budget on one. Attention-weighted positives gain 0.4 to 0.65 points on 2Wiki in ten of ten seeds and are within a quarter of a point of uniform weights, in either direction, on the other two datasets; the live test of the 2Wiki gain is pending. Reading attention from selected heads gives a far sharper signal, the same ties as training weights, and a worse history selector on MuSiQue. The input format remains the largest effect, and its direction depends on the dataset and on the search turn. One sentence of the report should be read differently: ``the adapter's ceiling, not the label noise, limits these numbers'' is true for gold labels, which gain more under full fine-tuning, but lifting the ceiling does not make evidence filtering useful. Three findings are new: demotion buys evidence coverage and not answers; intervals over test questions understate the noise of comparisons between training sets; and lucky answers concentrate in questions whose answer is one of two named options.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}

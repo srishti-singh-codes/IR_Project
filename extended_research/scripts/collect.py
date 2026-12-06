@@ -383,7 +383,30 @@ def seeds10() -> list[str] | None:
             rows.append(f"| {NAME[x]} | {lab} | {pts(base['mean']['r3'])} | " + " | ".join(cells) + " |")
     if not rows:
         return None
-    return ["| dataset | attention variant | uniform R@3 | " + " | ".join(lab for _, lab in R3) + " |", "|---|---|---|" + "---|" * len(R3)] + rows
+    body = ["| dataset | attention variant | uniform R@3 | " + " | ".join(lab for _, lab in R3) + " |", "|---|---|---|" + "---|" * len(R3)] + rows
+    # the same runs also hold the RQ1 conditions with ten seeds (they do not depend on the attention variant)
+    rq1 = []
+    for x in ("twowiki",) + DS:
+        r = J(XR / "e2_seeds10_all0" / f"e2_{x}.json") or J(XR / "e2_seeds10_L24" / f"e2_{x}.json")
+        if not r:
+            continue
+        m = r["modes"]["q"]
+        runs = lambda k: {q["seed"]: q["r3"] for q in find(m["conditions"], k)["runs"]} if find(m["conditions"], k) else {}  # noqa: E731
+        cells = []
+        for b_, a_ in (("C2", "C1"), ("C2", "C1-size-matched"), ("G1", "C1")):
+            rb, ra = runs(b_), runs(a_)
+            df = np.array([100 * (rb[k] - ra[k]) for k in rb if k in ra])
+            if len(df) < 2:
+                cells.append("—")
+                continue
+            half = T95.get(len(df), 1.96) * df.std(ddof=1) / np.sqrt(len(df))
+            s_ = f"{df.mean():+.2f} [{df.mean() - half:+.2f}, {df.mean() + half:+.2f}]"
+            cells.append((f"**{s_}**" if abs(df.mean()) > half else s_) + f"; {int((df > 0).sum())} of {len(df)} seeds up")
+        rq1.append(f"| {NAME[x]} | " + " | ".join(cells) + " |")
+    if rq1:
+        body += ["", "**RQ1 in the same runs, ten seeds** (interval over seeds):", "",
+                 "| dataset | C2 − C1 | C2 − size-matched C1 | G1 − C1 |", "|---|---|---|---|"] + rq1
+    return body
 
 
 section("9. RQ3 with ten seeds and both attention variants", seeds10(),
