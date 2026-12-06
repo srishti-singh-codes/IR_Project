@@ -74,6 +74,11 @@ replay; the live run is job 05)
   nothing can repeat.
 - The attention-selected history still ties the latest-reasoning history under demotion (−0.4 [−0.8, +0.1],
   +0.1 [−0.4, +0.6]).
+- *Live, first of four cells (5 Dec, 23:45; MuSiQue, question + sub-query, 2,000 questions).* Demotion against the
+  same input without it: EM +0.4 [−1.0, +1.7], trajectory recall +5.8 [+5.0, +6.7], all gold passages found +5.3
+  [+4.1, +6.6], lucky share of correct answers 48 % → 43 %. Against the sub-query baseline the input stays 5.2 EM
+  points behind [−6.8, −3.5] (5.6 without demotion). The agent finds clearly more evidence and answers no better, so
+  the replay reading holds live: repeats are not why this input loses on MuSiQue.
 
 **8. One place where attention-selected history wins: a very tight budget on MuSiQue.** B6 − B2 on NewGoldRecall@3 per
 history budget:
