@@ -2,11 +2,11 @@
 <p class="eyebrow">WHERE THIS LEAVES US</p>
 <h2>Same answers, wider support, one small gain</h2>
 <div class="cols">
-<div class="card"><p class="tag">WHAT CHANGES IN THE REPORT</p><p class="body">The adapter’s ceiling limited gold labels, not the filtering result: full fine-tuning gains more from gold, and filtering still ties.</p><p class="body">New: demotion buys evidence, not answers. Intervals over questions understate training noise. Attention weights gain 0.4 points on 2Wiki only. Selected heads are a sharper signal with no gain.</p></div>
-<div class="card"><p class="tag">STILL RUNNING</p><p class="body">Evidence-blocked rollouts, more live seeds, other retrievers with reranking.</p><p class="body">Then a 7B agent in 4-bit, the two 2Wiki adapters live, and both-tower fine-tuning.</p></div>
+<div class="card"><p class="tag">WHAT CHANGES IN THE REPORT</p><p class="body">The adapter’s ceiling limited gold labels, not the filtering result: full fine-tuning gains more from gold, and filtering still ties.</p><p class="body">New: demotion buys evidence, not answers. Intervals over questions understate training noise. Attention weights gain 0.4 points on 2Wiki only. Selected heads are a sharper signal with no gain. Lucky answers are read, not recalled.</p></div>
+<div class="card"><p class="tag">STILL RUNNING</p><p class="body">More live seeds, other retrievers with reranking, blocked-evidence runs on 2Wiki and with a 7B agent.</p><p class="body">Then a 7B agent in 4-bit, the two 2Wiki adapters live, and both-tower fine-tuning.</p></div>
 <div class="card"><p class="tag">LIMITS</p><p class="body">The passage index is frozen in every finished fine-tuning run.</p><p class="body">The larger encoder reuses runs logged with the smaller one.</p><p class="body">One agent and one model size so far.</p></div>
 </div>
 <div class="spacer"></div>
 <p class="note">Numbers, scripts and the queue log: branch extended-research, folder extended_research/ (FINDINGS.md, results/SUMMARY.md).</p>
-<aside>If there is one sentence to take from the extended runs: the report’s negative results were not an artefact of a small adapter, two datasets or a repeating retriever. The open item is whether the RQ3 gain on 2Wiki reaches the agent's answers. Everything listed under still running is queued on the same laptop and will be added to the findings file as it finishes.</aside>
+<aside>If there is one sentence to take from the extended runs: the report’s negative results were not an artefact of a small adapter, two datasets or a repeating retriever. The open item is whether the RQ3 gain on 2Wiki reaches the agent's answers. The blocked-evidence run adds a reason for the RQ1 tie: lucky answers are mostly supported by passages the annotation does not list. Everything listed under still running is queued on the same laptop and will be added to the findings file as it finishes.</aside>
 </section>

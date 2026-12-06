@@ -354,6 +354,51 @@ attention variant its own development questions chose.
 - **A check on point 11.** With three seeds the 2Wiki mixture had a per-question interval of [+0.46, +0.75]; the
   ten-seed mean (+0.40) lies below it. The per-question interval was again too narrow for a training comparison.
 
+## 6 Dec, 17:30 — job 21: rollouts with the gold passages blocked
+
+19. **Without the gold passages the agent keeps a quarter to a third of its exact-match score, and what it keeps is a
+    choice between two options or an answer read from another passage, not recall.** (job 21; the 2,000 test questions
+    of each dataset, same agent, retriever and machine as the single-machine baseline; the only change is that a
+    question's gold passages can never be returned. Check: no blocked run retrieved one. Numbers: SUMMARY section 5.)
+    - **EM 46.0 → 14.7 on HotpotQA** (−31.3 [−33.5, −29.2]) and **19.4 → 4.7 on MuSiQue** (−14.8 [−16.7, −13.1]). The
+      agent searches more: 2.00 → 2.68 and 2.62 → 2.83 searches per question.
+    - **By what the same question was in the normal run:** faithful questions keep 26.1 % EM on HotpotQA and 8.1 % on
+      MuSiQue; lucky questions keep 31.7 % and 26.6 %; wrong questions become right in 4.4 % and 2.0 %. Lucky questions
+      lose less than faithful ones, clearly so on MuSiQue.
+    - **Questions that can be answered by choosing.** HotpotQA has 128 questions with a yes/no answer (blocked EM 57.8,
+      normal 72.7) and 202 whose answer is named in the question, "which of A and B …" (blocked 44.1, normal 74.8).
+      Together they are 163 of the 294 blocked-correct answers, 55 %. MuSiQue has no yes/no questions and 48 with the
+      answer in the question (3 of its 93 blocked-correct answers).
+    - **All other questions** (1,670 and 1,952): EM 40.5 → 7.8 and 19.5 → 4.6. Is a gold answer string in any passage
+      the agent was shown? When it never is, EM is **0.7 %** (HotpotQA, n = 1,312) and **0.5 %** (MuSiQue, n = 1,634)
+      in the blocked run, and 2.4 % and 0.6 % in the normal run. When it is, EM is 34.1 % and 25.8 %. Of the
+      blocked-correct answers, 93 % (122 of 131) and 91 % (82 of 90) have the string in a passage that is not annotated
+      as evidence.
+    - **The lucky answers themselves** (normal run): of 126 on HotpotQA, 15 are of the two-option kinds and 111 are not;
+      104 of those 111 (94 %) had the answer string in a passage the agent read. On MuSiQue 142 of 148 (96 %).
+    - **Reading (mine).** This agent answers by reading; it almost never answers from memory. So a "lucky" answer, as
+      the project defines it (correct, annotated evidence incomplete), is mostly an answer supported by text the
+      annotation does not list, or a choice between two options (point 12 for 2Wiki), not a recalled fact. That would
+      explain the RQ1 tie: the passages retrieved in lucky trajectories were useful to the agent, so filtering those
+      trajectories out removes usable training signal and little noise. This link is not tested.
+    - **Limits.** The string test is a normalised substring match: it can match by accident and does not show that the
+      passage supports the answer. There is no closed-book condition (the agent decides by itself when to search), so
+      "EM when the string is never shown" is the nearest thing we have to one. LiveBrowseComp reports the opposite for
+      large agents (blocked below closed-book, that is, heavy use of memory); that comparison rests on a summary of the
+      paper, not on the paper.
+    - **A correction made the same evening.** My first breakdown counted only yes/no questions apart and reported that
+      79 % of HotpotQA's surviving answers had the string in a passage read. That figure included the 202 questions
+      that name their answer, for which the string test is close to automatic. Planning the 2Wiki run (where such
+      questions are common) exposed it. With them counted apart the claim about reading is stronger (0.7 % instead of
+      3.3 % when the string is never shown), and the share of HotpotQA's blocked score that is two-option choice is
+      larger than I had said (55 % instead of 25 %). Nothing had been committed with the first version.
+    - **For the project's title.** "Lucky" was the wrong word for most of these answers on this agent. The label still
+      measures something real (annotated evidence was not retrieved), but not what the proposal assumed.
+    - **Queued after this** (the user's decision, 6 Dec): the same blocked run on 2Wiki (job `32d_twowiki_blockgold`,
+      2,000 questions) and with the 7B agent in 4-bit (a fourth run inside job `32b_bigger_agent`, 500 questions per
+      dataset, paired with that agent's own baseline). 2Wiki asks how much is two-option choice where such questions
+      are common; the 7B run asks whether a larger agent recalls more.
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about

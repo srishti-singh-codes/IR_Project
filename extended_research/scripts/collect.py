@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -18,7 +19,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from earned_retrieval.eval.metrics import label_trajectory  # noqa: E402
+from earned_retrieval.eval.metrics import label_trajectory, normalize_answer, paired_bootstrap  # noqa: E402
 
 XR, AGG, OUT = ROOT / "results/ours/xr", ROOT / "results/aggregated", ROOT / "extended_research/results"
 DS = ("hotpotqa", "musique")
@@ -225,32 +226,75 @@ section("4. Retrieval-input ablations (replay)", e3_block(),
         "The same logged search states as Table 1c. Demotion raises NewGoldRecall mechanically (freed slots), so read it with Recall@3 and the live runs.")
 
 # ------------------------------------------------------------------ 5. evidence-blocked rollouts
+def _shown(rec: dict) -> bool:
+    """Is one of the gold answer strings in a passage the agent was shown? (normalised substring test on the logged prompt)"""
+    text = normalize_answer(" ".join(re.findall(r"<information>(.*?)</information>", rec["raw"], flags=re.S)))
+    return any(a in text for a in map(normalize_answer, rec["answers"]) if a)
+
+
+# (dataset, agent, blocked run, normal run it is paired with -- the first that exists)
+BLOCKED_CELLS = [(x, "3B", f"{x}_test_e5_subquery_blockgold", (f"{x}_test_e5_subquery_laptop", f"{x}_test_e5_subquery")) for x in ("hotpotqa", "musique", "twowiki")] + \
+                [(x, "7B, 4-bit", f"{x}_test_e5_subquery_blockgold_agent7B4bit", (f"{x}_test_e5_subquery_agent7B4bit",)) for x in ("hotpotqa", "musique")]
+
+
 def blocked() -> list[str] | None:
-    rows = []
-    for x in DS:
-        fb, fn = AGG / f"{x}_test_e5_subquery_blockgold.jsonl.gz", AGG / f"{x}_test_e5_subquery_laptop.jsonl.gz"
-        if not fb.exists():
-            return None
-        if not fn.exists():
-            fn = AGG / f"{x}_test_e5_subquery.jsonl.gz"
-        lab = {}
+    rows, kinds, src, lucky, leaks, missing = [], [], [], [], [], []
+    pct = lambda a: f"{100 * a.mean():.1f}" if len(a) else "—"  # noqa: E731
+    for x, agent, fb, fns in BLOCKED_CELLS:
+        fb = AGG / f"{fb}.jsonl.gz"; fn = next((AGG / f"{f}.jsonl.gz" for f in fns if (AGG / f"{f}.jsonl.gz").exists()), None)
+        if not fb.exists() or fn is None:
+            missing.append(f"{NAME[x]} ({agent})"); continue
+        rec = {}
         for name, f in (("blocked", fb), ("normal", fn)):
             with gzip.open(f, "rt", encoding="utf-8") as fh:
-                lab[name] = {r["qid"]: label_trajectory(r) for r in map(json.loads, (l for l in fh if l.strip()))}
-        q = sorted(set(lab["blocked"]) & set(lab["normal"]))
+                rec[name] = {r["qid"]: r for r in map(json.loads, (l for l in fh if l.strip()))}
+        q = sorted(set(rec["blocked"]) & set(rec["normal"]))
+        lab = {name: {i: label_trajectory(rec[name][i]) for i in q} for name in rec}
         emb = np.array([lab["blocked"][i]["em"] for i in q]); emn = np.array([lab["normal"][i]["em"] for i in q])
         kind = np.array([lab["normal"][i]["label"] for i in q])
         turns = np.mean([lab["blocked"][i]["n_search"] for i in q])
+        leaks.append(f"{NAME[x]} ({agent}) {sum(any(p in set(rec['blocked'][i]['gold_ids']) for t in rec['blocked'][i]['turns'] for p in t['retrieved_ids']) for i in q)}")
+        d = paired_bootstrap(list(emn), list(emb))                # second minus first: blocked minus normal
         g = lambda k: f"{100 * emb[kind == k].mean():.1f} (n = {int((kind == k).sum())})" if (kind == k).any() else "—"  # noqa: E731
-        rows.append(f"| {NAME[x]} | {len(q)} | {100 * emn.mean():.1f} | {100 * emb.mean():.1f} | {100 * emb.mean() / max(1e-9, emn.mean()):.0f} % | "
-                    f"{g('faithful')} | {g('lucky')} | {g('wrong')} | {turns:.2f} |")
-    return ["| dataset | questions | EM normal | EM evidence-blocked | share of normal EM kept | blocked EM where normal run was faithful | … lucky | … wrong | searches (blocked) |",
-            "|---|---|---|---|---|---|---|---|---|"] + rows
+        rows.append(f"| {NAME[x]} | {agent} | {len(q)} | {100 * emn.mean():.1f} | {100 * emb.mean():.1f} | {100 * (emb - emn).mean():+.1f} [{100 * d['ci95'][0]:+.1f}, {100 * d['ci95'][1]:+.1f}] | "
+                    f"{100 * emb.mean() / max(1e-9, emn.mean()):.0f} % | {g('faithful')} | {g('lucky')} | {g('wrong')} | {turns:.2f} |")
+        # three kinds of question: a yes/no answer and an answer that is named in the question can be chosen without evidence, and for the
+        # second the string test below is close to automatic; only the rest says something about reading against recalling
+        ans = {i: [a for a in map(normalize_answer, rec["blocked"][i]["answers"]) if a] for i in q}
+        yn = np.array([any(a in ("yes", "no") for a in ans[i]) for i in q])
+        inq = np.array([any(a in normalize_answer(rec["blocked"][i]["question"]) for a in ans[i]) for i in q]) & ~yn
+        rest = ~yn & ~inq
+        cell = lambda m: f"{pct(emn[m])} → {pct(emb[m])} (n = {int(m.sum())})"  # noqa: E731
+        kinds.append(f"| {NAME[x]} | {agent} | {cell(yn)} | {cell(inq)} | {cell(rest)} | {int(emb[yn | inq].sum())} of {int(emb.sum())} ({100 * emb[yn | inq].sum() / max(1, emb.sum()):.0f} %) |")
+        sh = {"normal": np.array([_shown(rec["normal"][i]) for i in q]), "evidence-blocked": np.array([_shown(rec["blocked"][i]) for i in q])}
+        for name, e in (("normal", emn), ("evidence-blocked", emb)):
+            s = sh[name]; ok = (e == 1) & rest
+            src.append(f"| {NAME[x]} | {agent} | {name} | {100 * s[rest].mean():.1f} % | {pct(e[rest & s])} (n = {int((rest & s).sum())}) | {pct(e[rest & ~s])} (n = {int((rest & ~s).sum())}) | "
+                       f"{int((ok & s).sum())} of {int(ok.sum())} ({100 * (ok & s).sum() / max(1, ok.sum()):.0f} %) |")
+        lk = kind == "lucky"
+        lucky.append(f"| {NAME[x]} | {agent} | {int(lk.sum())} | {int((lk & yn).sum())} | {int((lk & inq).sum())} | {int((lk & rest).sum())} | "
+                     f"{int((lk & rest & sh['normal']).sum())} ({100 * (lk & rest & sh['normal']).sum() / max(1, (lk & rest).sum()):.0f} %) | {pct(emb[lk & rest])} |")
+    if not rows:
+        return None
+    return ["| dataset | agent | questions | EM normal | EM evidence-blocked | change | share of normal EM kept | blocked EM where normal run was faithful | … lucky | … wrong | searches (blocked) |",
+            "|---|---|---|---|---|---|---|---|---|---|---|"] + rows + [
+            "", f"Check: blocked runs in which a gold passage was retrieved after all: {', '.join(leaks)}." + (f" Not run yet: {', '.join(missing)}." if missing else ""), "",
+            "**Three kinds of question.** A yes/no answer can be guessed. So can an answer that is named in the question (\"which of A and B …\"), and for those the string "
+            "test below is close to automatic. Both are counted apart. Cells are EM normal → EM evidence-blocked.", "",
+            "| dataset | agent | yes/no answer | answer named in the question | all other questions | blocked-correct answers of the first two kinds |",
+            "|---|---|---|---|---|---|"] + kinds + [
+            "", "**The other questions: read or recalled?** Does a gold answer string occur in any passage the agent was shown? This is a normalised substring test on the "
+            "logged prompt: it can match by accident, and it does not show that the passage supports the answer.", "",
+            "| dataset | agent | run | answer string shown | EM when shown | EM when never shown | correct answers with the string shown |",
+            "|---|---|---|---|---|---|---|"] + src + [
+            "", "**Lucky answers of the normal run** (correct, annotated evidence incomplete), by the same kinds.", "",
+            "| dataset | agent | lucky answers | yes/no | named in the question | other | other, with the answer string in a passage read | blocked EM of those other questions |",
+            "|---|---|---|---|---|---|---|---|"] + lucky
 
 
 section("5. Evidence-blocked rollouts", blocked(),
         "The gold passages of each question can never be retrieved (the protocol of LiveBrowseComp, on our corpus). EM that survives cannot come "
-        "from the annotated evidence: it is memory or other passages. The last columns split the blocked EM by what the same question was in the normal run.")
+        "from the annotated evidence: it is memory, a guess or other passages. The last columns split the blocked EM by what the same question was in the normal run.")
 
 # ------------------------------------------------------------------ 6. third dataset
 def twowiki() -> list[str] | None:

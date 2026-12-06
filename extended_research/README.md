@@ -38,8 +38,9 @@ Work done after the course submission, on the branch `extended-research`. The su
 | `30_live_seeds` | Adapter seeds 1 and 2 live on MuSiQue for C1 and C2: does the "+2 EM" survive reseeding? | agent server | 3.7 h |
 | `31_retrievers_rerank` | The same search states with BM25, Agentic-R, Critic-Embed; reranking the top 20 after adding history. | internet, GPU | 3 h |
 | `32_adapter_depth20` | Repairs one cell of job 02: negatives from the top 20 (8 of them; 16 cannot be drawn). | GPU | 5 min |
-| `32b_bigger_agent` | Search-R1 7B as the agent, 4-bit (it does not fit 8 GB otherwise): E5, question + sub-query, C2 adapter on 500 questions. An attempt; fails cleanly if the server does not start or the 30.5 GB checkpoint has not finished downloading. Was job 12. | internet, agent server | 2 h |
+| `32b_bigger_agent` | Search-R1 7B as the agent, 4-bit (it does not fit 8 GB otherwise): E5, question + sub-query, C2 adapter, and E5 with the gold passages blocked, on 500 questions. An attempt; fails cleanly if the server does not start or the 30.5 GB checkpoint has not finished downloading. Was job 12. | internet, agent server | 2.7 h |
 | `32c_twowiki_attention_live` | The same finding live: 2,000 2Wiki test questions with the uniform-weight adapter and with the attention-weight adapter. | agent server | 1.9 h |
+| `32d_twowiki_blockgold` | Evidence-blocked rollouts on 2Wiki, where lucky answers sit in two-option questions: how much of the blocked score is a choice between two options? | agent server | 1.3 h |
 | `33_finetune_both` | Fine-tuning in the cited paper's own setting: the passage side learns too and the corpus is re-encoded after every run. Batch of 8 queries (16 do not fit 8 GB), seed 0. | GPU | 5.5 h |
 | `34_bigger_encoder_both` | An attempt: the same with e5-large-v2 on MuSiQue, C1 against C2, batch of 4. | GPU | 2.5 h |
 | `35_finetune_both_seed1` | Second seed of job 33. | GPU | 5 h |

@@ -1,0 +1,17 @@
+<section id="x-blocked" data-transition="fade">
+<p class="eyebrow">GOLD PASSAGES BLOCKED · LIVE · 2,000 QUESTIONS PER DATASET</p>
+<h2>Lucky answers are read, not recalled</h2>
+<table>
+<tr><th style="width:58%"></th><th style="text-align:right">HotpotQA</th><th style="text-align:right">MuSiQue</th></tr>
+<tr><td>Exact match, normal run (%)</td><td style="text-align:right">46.0</td><td style="text-align:right">19.4</td></tr>
+<tr><td>Exact match, gold passages can never be retrieved (%)</td><td style="text-align:right">14.7</td><td style="text-align:right">4.7</td></tr>
+<tr><td>Blocked: yes/no, or the answer is named in the question</td><td style="text-align:right">49.4</td><td style="text-align:right">6.2</td></tr>
+<tr><td>Blocked: all other questions</td><td style="text-align:right">7.8</td><td style="text-align:right">4.6</td></tr>
+<tr><td>… answer string in a passage the agent read</td><td style="text-align:right">34.1</td><td style="text-align:right">25.8</td></tr>
+<tr><td>… answer string in no passage it read</td><td style="text-align:right">0.7</td><td style="text-align:right">0.5</td></tr>
+<tr><td>Lucky answers (normal run) with the string in a passage read</td><td style="text-align:right">94%</td><td style="text-align:right">96%</td></tr>
+</table>
+<p class="verdict">What survives is a choice between two options or an answer read from another passage.</p>
+<p class="verdict-sub">On HotpotQA 55% of the surviving answers are of the two-option kind (330 questions); MuSiQue has 48. The string test is a normalised substring match and can match by accident.</p>
+<aside>This is the evidence-blocked protocol of LiveBrowseComp on our corpus: the gold passages of a question can never be returned, everything else is unchanged, and no blocked run retrieved one. Exact match falls by 31.3 points on HotpotQA and 14.8 on MuSiQue. Two kinds of question can be answered by choosing: a yes/no answer, and an answer that is named in the question. They are counted apart, and they are more than half of what survives on HotpotQA. For every other question, when the answer string never appears in a passage the agent read, exact match is 0.7% and 0.5%; of the surviving answers, 93% and 91% have the string in a passage the annotation does not list. So a lucky answer, as we defined it, is mostly an answer supported by a passage that is not annotated as evidence, or a choice between two options. Our reading, not tested directly: this is why filtering lucky trajectories out of the retriever's training data changed nothing. The same run on 2Wiki and with a 7B agent is queued. We ran no closed-book condition, because the agent decides by itself when to search.</aside>
+</section>

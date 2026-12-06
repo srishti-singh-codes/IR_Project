@@ -18,6 +18,7 @@ Baseline `e5_subquery_laptop`: all 2,000 questions from the laptop, like every o
 | e5_subquery_adapter-G1_seed0 | 2000 | 0.458 | -0.002 [-0.019, +0.016] | 0.576 | -0.002 [-0.018, +0.015] | 0.836 | -0.005 [-0.014, +0.004] | 0.710 | -0.005 [-0.022, +0.011] | 0.139 | 1.99 |
 | e5_Qq_norepeat | 2000 | 0.432 | -0.028 [-0.046, -0.009] | 0.545 | -0.033 [-0.050, -0.014] | 0.886 | +0.045 [+0.036, +0.056] | 0.792 | +0.077 [+0.059, +0.095] | 0.090 | 2.11 |
 | e5_subquery_norepeat | 2000 | 0.447 | -0.013 [-0.029, +0.004] | 0.559 | -0.018 [-0.034, -0.002] | 0.863 | +0.022 [+0.015, +0.030] | 0.750 | +0.035 [+0.021, +0.048] | 0.120 | 2.13 |
+| e5_subquery_blockgold | 2000 | 0.147 | -0.313 [-0.335, -0.291] | 0.200 | -0.378 [-0.400, -0.357] | 0.000 | -0.841 [-0.853, -0.830] | 0.000 | -0.716 [-0.736, -0.696] | 1.000 | 2.68 |
 ### musique (test) — live runs against `e5_subquery_laptop`
 | run | n (paired) | EM | Δ EM | F1 | Δ F1 | Rec. | Δ Rec. | Full | Δ Full | lucky/correct | turns |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -30,6 +31,8 @@ Baseline `e5_subquery_laptop`: all 2,000 questions from the laptop, like every o
 | e5_subquery_adapter-G1_seed0 | 2000 | 0.212 | +0.018 [+0.000, +0.035] | 0.292 | +0.018 [+0.000, +0.034] | 0.560 | +0.032 [+0.019, +0.044] | 0.275 | +0.021 [+0.004, +0.039] | 0.394 | 2.63 |
 | e5_Qq_norepeat | 2000 | 0.142 | -0.052 [-0.068, -0.035] | 0.212 | -0.062 [-0.079, -0.045] | 0.454 | -0.074 [-0.087, -0.062] | 0.199 | -0.054 [-0.071, -0.037] | 0.425 | 2.78 |
 | e5_subquery_norepeat | 2000 | 0.184 | -0.010 [-0.025, +0.005] | 0.264 | -0.011 [-0.026, +0.005] | 0.553 | +0.025 [+0.014, +0.034] | 0.284 | +0.030 [+0.017, +0.045] | 0.344 | 2.72 |
+| e5_subquery_blockgold | 2000 | 0.046 | -0.148 [-0.166, -0.132] | 0.099 | -0.176 [-0.194, -0.158] | 0.000 | -0.529 [-0.544, -0.514] | 0.000 | -0.254 [-0.274, -0.234] | 1.000 | 2.83 |
+| e5_subquery_adapter-C1_seed1 | 1172 | 0.207 | +0.009 [-0.012, +0.031] | 0.284 | +0.009 [-0.012, +0.031] | 0.563 | +0.025 [+0.009, +0.041] | 0.271 | +0.010 [-0.011, +0.032] | 0.453 | 2.61 |
 
 ## 2. Adapter capacity, data size, negatives, label threshold (replay Recall@3)
 
@@ -120,6 +123,40 @@ The same logged search states as Table 1c. Demotion raises NewGoldRecall mechani
 | 256 | 72.9 | 72.2 | **-0.7 [-1.3, -0.2]** | 27.1 | 26.8 | -0.4 [-0.9, +0.2] |
 
 
+## 5. Evidence-blocked rollouts
+
+The gold passages of each question can never be retrieved (the protocol of LiveBrowseComp, on our corpus). EM that survives cannot come from the annotated evidence: it is memory, a guess or other passages. The last columns split the blocked EM by what the same question was in the normal run.
+
+| dataset | agent | questions | EM normal | EM evidence-blocked | change | share of normal EM kept | blocked EM where normal run was faithful | … lucky | … wrong | searches (blocked) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| HotpotQA | 3B | 2000 | 46.0 | 14.7 | -31.3 [-33.5, -29.2] | 32 % | 26.1 (n = 794) | 31.7 (n = 126) | 4.4 (n = 1080) | 2.68 |
+| MuSiQue | 3B | 2000 | 19.4 | 4.7 | -14.8 [-16.7, -13.1] | 24 % | 8.1 (n = 235) | 26.6 (n = 154) | 2.0 (n = 1611) | 2.83 |
+
+Check: blocked runs in which a gold passage was retrieved after all: HotpotQA (3B) 0, MuSiQue (3B) 0. Not run yet: 2Wiki (3B), HotpotQA (7B, 4-bit), MuSiQue (7B, 4-bit).
+
+**Three kinds of question.** A yes/no answer can be guessed. So can an answer that is named in the question ("which of A and B …"), and for those the string test below is close to automatic. Both are counted apart. Cells are EM normal → EM evidence-blocked.
+
+| dataset | agent | yes/no answer | answer named in the question | all other questions | blocked-correct answers of the first two kinds |
+|---|---|---|---|---|---|
+| HotpotQA | 3B | 72.7 → 57.8 (n = 128) | 74.8 → 44.1 (n = 202) | 40.5 → 7.8 (n = 1670) | 163 of 294 (55 %) |
+| MuSiQue | 3B | — → — (n = 0) | 16.7 → 6.2 (n = 48) | 19.5 → 4.6 (n = 1952) | 3 of 93 (3 %) |
+
+**The other questions: read or recalled?** Does a gold answer string occur in any passage the agent was shown? This is a normalised substring test on the logged prompt: it can match by accident, and it does not show that the passage supports the answer.
+
+| dataset | agent | run | answer string shown | EM when shown | EM when never shown | correct answers with the string shown |
+|---|---|---|---|---|---|---|
+| HotpotQA | 3B | normal | 82.6 % | 48.5 (n = 1379) | 2.4 (n = 291) | 669 of 676 (99 %) |
+| HotpotQA | 3B | evidence-blocked | 21.4 % | 34.1 (n = 358) | 0.7 (n = 1312) | 122 of 131 (93 %) |
+| MuSiQue | 3B | normal | 50.4 % | 38.1 (n = 983) | 0.6 (n = 969) | 375 of 381 (98 %) |
+| MuSiQue | 3B | evidence-blocked | 16.3 % | 25.8 (n = 318) | 0.5 (n = 1634) | 82 of 90 (91 %) |
+
+**Lucky answers of the normal run** (correct, annotated evidence incomplete), by the same kinds.
+
+| dataset | agent | lucky answers | yes/no | named in the question | other | other, with the answer string in a passage read | blocked EM of those other questions |
+|---|---|---|---|---|---|---|---|
+| HotpotQA | 3B | 126 | 1 | 14 | 111 | 104 (94 %) | 28.8 |
+| MuSiQue | 3B | 154 | 0 | 6 | 148 | 142 (96 %) | 27.0 |
+
 ## 6. Third dataset: 2WikiMultiHopQA
 
 5,000 train / 2,000 test questions, its own corpus and E5 index; the same pipeline end to end.
@@ -189,7 +226,6 @@ Replay Recall@3 against uniform weights on the same steps (sub-query input). Fir
 
 ## Not finished yet
 
-- 5. Evidence-blocked rollouts
 - 7. Larger agent (Search-R1 7B, 4-bit)
 - 10. Attention-weighted adapter on 2Wiki, live
 

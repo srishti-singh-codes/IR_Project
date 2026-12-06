@@ -25,7 +25,7 @@
 \affiliation{\institution{University of Massachusetts Amherst}\city{Amherst}\state{MA}\country{USA}}
 
 \begin{abstract}
-The final report found that three signals a frozen search agent gives away (evidence coverage, attention over its history, attention over the passages it read) do not improve a retriever trained on its trajectories, with a 25K-parameter query adapter on two datasets. This supplement asks whether that conclusion is an artefact of the small adapter, the two datasets, the fixed training choices or the single encoder, and adds one intervention the report left out. So far: the tie between evidence-filtered and answer-filtered training data holds for adapters of every rank, for full fine-tuning of the encoder, for a three times larger encoder and on a third dataset (2WikiMultiHopQA); an apparent advantage of filtering with little data disappeared when the experiment was repeated on other random subsets; and never returning a passage the agent has already read raises evidence coverage in every setting but does not raise exact match, and lowers it on HotpotQA. One signal points the other way: on 2Wiki, attention-weighted training positives beat uniform ones in replay in ten of ten training seeds ($+0.40$ Recall@3 points, $+0.65$ with attention weights alone) when the attention variant is the one selected on that dataset; on the other two datasets the same test gives $+0.24$ and $-0.17$, so the effect is small and not general. Attention read from a few selected heads separates evidence much better than the layer average (AUC 0.90 against 0.75 on HotpotQA, 0.85 against 0.72 on MuSiQue) and still gives no gain as training weights, and a loss of three points as a history selector on MuSiQue. Seven experiments are still running or queued and are marked as pending. Nothing here changes a number of the submitted report.
+The final report found that three signals a frozen search agent gives away (evidence coverage, attention over its history, attention over the passages it read) do not improve a retriever trained on its trajectories, with a 25K-parameter query adapter on two datasets. This supplement asks whether that conclusion is an artefact of the small adapter, the two datasets, the fixed training choices or the single encoder, and adds one intervention the report left out. So far: the tie between evidence-filtered and answer-filtered training data holds for adapters of every rank, for full fine-tuning of the encoder, for a three times larger encoder and on a third dataset (2WikiMultiHopQA); an apparent advantage of filtering with little data disappeared when the experiment was repeated on other random subsets; and never returning a passage the agent has already read raises evidence coverage in every setting but does not raise exact match, and lowers it on HotpotQA. One signal points the other way: on 2Wiki, attention-weighted training positives beat uniform ones in replay in ten of ten training seeds ($+0.40$ Recall@3 points, $+0.65$ with attention weights alone) when the attention variant is the one selected on that dataset; on the other two datasets the same test gives $+0.24$ and $-0.17$, so the effect is small and not general. Attention read from a few selected heads separates evidence much better than the layer average (AUC 0.90 against 0.75 on HotpotQA, 0.85 against 0.72 on MuSiQue) and still gives no gain as training weights, and a loss of three points as a history selector on MuSiQue. When the gold passages can never be retrieved the agent keeps 32\% of its exact-match score on HotpotQA and 24\% on MuSiQue, and what it keeps is a choice between two options (55\% of the surviving answers on HotpotQA) or an answer that occurs in another passage it read, not recall: on the remaining questions, exact match is 0.7\% and 0.5\% when the answer string is in no passage shown. Experiments that are still running or queued are marked as pending. Nothing here changes a number of the submitted report.
 \end{abstract}
 
 \begin{document}
@@ -51,8 +51,9 @@ Are repeated passages the cause of the input effect? & read-passage demotion & d
 Is the 64-token history budget special? & budgets 32 to 256 & done \\
 Is layer-averaged attention too coarse? & selected attention heads & done \\
 Is the RQ3 gain on 2Wiki real? & ten seeds, three datasets & done \\
+How much EM needs no annotated evidence? & gold passages blocked & done \\
+Does that hold on 2Wiki and for a larger agent? & blocked runs, 2Wiki and 7B & \pend \\
 Does that gain reach the answers? & the two adapters live on 2Wiki & \pend \\
-How much EM needs no evidence at all? & gold passages blocked & \pend \\
 Is the live adapter gain stable across seeds? & seeds 1 and 2, live & \pend \\
 Does the input effect depend on the retriever? & BM25, Agentic-R, Critic-Embed & \pend \\
 Does a larger agent behave the same? & Search-R1 7B, 4-bit & \pend \\
@@ -264,6 +265,40 @@ RQ2: history $-$ latest reasoning & $+0.3$ \ci{$-0.3$}{$+0.8$} & $-3.1$ \ci{$-3.
 
 \paragraph{The two uses.} The better signal does not carry over. As weights on the training positives it ties uniform weights on MuSiQue, the dataset where the adapter has room to move, and is 0.2 points below them on HotpotQA. With the layer average the half-and-half mixture was at $-0.0$ and $-0.1$. As a selector of history (sentences chosen by attention) it ties the latest reasoning on HotpotQA and is three points \emph{worse} on MuSiQue (23.7 against 26.8 NewGoldRecall@3, and 27.1 for the layer average). The development questions already showed this loss, but the protocol only chose among head configurations. A possible reason, which we did not test: the heads are selected for attention on gold passages the agent has already read, so the sentences they pick describe evidence that is already found and pull the next search back to it; plain Recall@3 falls by 0.9 points and NewGoldRecall@3 by 3.4. Averaging over heads undersold attention as a signal, by about 0.14 AUC, and not as a tool for the two uses we proposed.
 
+\section{Rollouts with the gold passages blocked}
+\label{sec:blocked}
+``Lucky'' in the report means a correct answer without the full annotated evidence. That label does not say where the answer came from. Following the evidence-blocked protocol of LiveBrowseComp (arXiv:2605.28721), we ran the 2,000 test questions of each dataset again with one change: the gold passages of a question can never be returned. No blocked run retrieved one.
+
+\begin{table}[h]
+\caption{Exact match with the gold passages blocked, paired with the single-machine baseline (intervals of the change: \ci{$-33.5$}{$-29.2$} and \ci{$-16.7$}{$-13.1$}). Lower part: by kind of question; the string rows cover the other questions (1,670 and 1,952) and ask whether a gold answer string occurs in a passage the agent was shown.}
+\label{tab:blocked}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+ & HotpotQA & MuSiQue \\
+\midrule
+EM, normal run & 46.0 & 19.4 \\
+EM, gold passages blocked & 14.7 & 4.7 \\
+\quad change & $-31.3$ & $-14.8$ \\
+Blocked EM, questions faithful before & 26.1 & 8.1 \\
+Blocked EM, questions lucky before & 31.7 & 26.6 \\
+Blocked EM, questions wrong before & 4.4 & 2.0 \\
+\midrule
+Blocked EM, yes/no or answer in the question & 49.4 & 6.2 \\
+Blocked EM, all other questions & 7.8 & 4.6 \\
+\quad answer string shown & 34.1 & 25.8 \\
+\quad answer string never shown & 0.7 & 0.5 \\
+\quad never shown, normal run & 2.4 & 0.6 \\
+\quad blocked-correct with the string shown & 93\% & 91\% \\
+Lucky answers with the string shown & 94\% & 96\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{What survives.} Table~\ref{tab:blocked}: exact match falls by two thirds on HotpotQA and by three quarters on MuSiQue, and the agent searches more (2.68 against 2.00 searches per question, 2.83 against 2.62). Questions that were lucky in the normal run keep more of their accuracy than questions that were faithful, clearly so on MuSiQue (26.6\% against 8.1\%).
+
+\paragraph{Where it comes from.} Not from memory. Two kinds of question can be answered by choosing. On HotpotQA 128 questions have a yes/no answer and 202 name their answer in the question (``which of A and B''); the blocked agent gets 57.8\% and 44.1\% of them, and they are 55\% of its correct answers (3\% on MuSiQue, which has 48 such questions). For every other question we tested whether a gold answer string occurs in any passage the agent was shown. When it never does, exact match is 0.7\% and 0.5\% (2.4\% and 0.6\% in the normal run); 93\% and 91\% of the blocked-correct answers have the string in a passage that is not annotated as evidence. The lucky answers of the normal run look the same: of those that are not a two-option choice, 94\% and 96\% had the answer string in a passage the agent read. This agent answers by reading. Its lucky answers are, for the most part, answers supported by text the annotation does not list, and choices between two options (Section~4), not recalled facts. That is a plausible reason for the RQ1 tie, which we did not test directly: the passages retrieved in lucky trajectories were useful to the agent, so removing those trajectories removes usable training signal and little noise. The same run on 2Wiki and with a 7B agent is queued.
+
 \section{Limitations of this supplement}
 \begin{itemize}
 \item The passage side of the encoder was frozen in every fine-tuning run reported here. The cited setting, in which the corpus is re-encoded, needs a batch of 8 on our 8~GB card and is still running.
@@ -273,10 +308,11 @@ RQ2: history $-$ latest reasoning & $+0.3$ \ci{$-0.3$}{$+0.8$} & $-3.1$ \ci{$-3.
 \item One agent, one model size; a 7B agent can only be run quantised on our hardware and is pending.
 \item The RQ3 gain on 2Wiki is a replay result on one dataset; the live run is queued. Twenty-four cells were compared in the ten-seed run, so single cells such as the HotpotQA gain of 0.24 points should be read with that in mind.
 \item The reason we give for the loss of head-selected history on MuSiQue is an interpretation.
+\item ``Answer string shown'' is a substring test on normalised text. It can match by accident, and it does not show that the passage supports the answer. We ran no closed-book condition, because the agent decides by itself when to search.
 \end{itemize}
 
 \section{Where this leaves the report}
-The direction of every conclusion is unchanged and its support is broader. Evidence filtering ties answer filtering in the adapter at five ranks, in full fine-tuning, with a larger encoder, on three datasets and at four data sizes. Attention-selected history ties the latest reasoning on two datasets, loses slightly on the third, and wins only at a 32-token budget on one. Attention-weighted positives gain 0.4 to 0.65 points on 2Wiki in ten of ten seeds and are within a quarter of a point of uniform weights, in either direction, on the other two datasets; the live test of the 2Wiki gain is pending. Reading attention from selected heads gives a far sharper signal, the same ties as training weights, and a worse history selector on MuSiQue. The input format remains the largest effect, and its direction depends on the dataset and on the search turn. One sentence of the report should be read differently: ``the adapter's ceiling, not the label noise, limits these numbers'' is true for gold labels, which gain more under full fine-tuning, but lifting the ceiling does not make evidence filtering useful. Three findings are new: demotion buys evidence coverage and not answers; intervals over test questions understate the noise of comparisons between training sets; and lucky answers concentrate in questions whose answer is one of two named options.
+The direction of every conclusion is unchanged and its support is broader. Evidence filtering ties answer filtering in the adapter at five ranks, in full fine-tuning, with a larger encoder, on three datasets and at four data sizes. Attention-selected history ties the latest reasoning on two datasets, loses slightly on the third, and wins only at a 32-token budget on one. Attention-weighted positives gain 0.4 to 0.65 points on 2Wiki in ten of ten seeds and are within a quarter of a point of uniform weights, in either direction, on the other two datasets; the live test of the 2Wiki gain is pending. Reading attention from selected heads gives a far sharper signal, the same ties as training weights, and a worse history selector on MuSiQue. The input format remains the largest effect, and its direction depends on the dataset and on the search turn. One sentence of the report should be read differently: ``the adapter's ceiling, not the label noise, limits these numbers'' is true for gold labels, which gain more under full fine-tuning, but lifting the ceiling does not make evidence filtering useful. Four findings are new: demotion buys evidence coverage and not answers; intervals over test questions understate the noise of comparisons between training sets; lucky answers concentrate in questions whose answer is one of two named options; and with the gold passages blocked the agent keeps a quarter to a third of its exact-match score, from two-option choices and from other passages it read, not from recall.
 
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{refs}
