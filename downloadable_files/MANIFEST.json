@@ -1,14 +1,16 @@
 {
-  "written": "2026-10-30T02:59:56+00:00",
+  "written": "2026-12-06T16:22:40+00:00",
   "by": {
-    "machine": "Srishtis-MacBook-Pro.local",
+    "machine": "srishti.local",
     "platform": "Darwin-arm64",
-    "commit": "635b76d"
+    "commit": "5aa88b7"
   },
   "items": [
     "data__hotpotqa",
     "data__musique",
+    "data__twowiki",
     "data__union",
+    "indexes__twowiki__twowiki-n34988-836be23f__e5-base-v2__v1",
     "indexes__union__union-n122003-724357a3__agentic-r-e5__v1",
     "indexes__union__union-n122003-724357a3__bm25s-k0.9-b0.4__v1",
     "indexes__union__union-n122003-724357a3__critic-embed-stella400m__v1",
@@ -75,10 +77,50 @@
       "sha256": "61ab15b47d883cd9ead57f0d34ecb2cb75f6dd24b72125b41079d780d1f51902",
       "mtime": 1793314254
     },
+    "data/twowiki/corpus.jsonl": {
+      "bytes": 32414942,
+      "sha256": "03d61d36b9c9eb3b5a63102a52e398137968c03d65f78c3739becf4f6746157f",
+      "mtime": 1796499243
+    },
+    "data/twowiki/stats.json": {
+      "bytes": 144,
+      "sha256": "84f80fe99e9f8437d75ede5251dcedb6e3c13ebb1155023ea3ed324cfa332b0a",
+      "mtime": 1796499243
+    },
+    "data/twowiki/test.jsonl": {
+      "bytes": 1047535,
+      "sha256": "3021dc0e93b988e2d303586ab3fa6e8607b3b7f789cbb9edad6439039934326b",
+      "mtime": 1796499243
+    },
+    "data/twowiki/test.parquet": {
+      "bytes": 316283,
+      "sha256": "49ab1e0b697de959b0189af2a5a23f9bb64cba86aff8c93d8ef995915552772c",
+      "mtime": 1796499243
+    },
+    "data/twowiki/train.jsonl": {
+      "bytes": 2589870,
+      "sha256": "3e20f4ddd4fb3e07d2282151611ca78c5c89ac3ccaea28d904a471e7b5f65f2d",
+      "mtime": 1796499242
+    },
+    "data/twowiki/train.parquet": {
+      "bytes": 729463,
+      "sha256": "6ec2295315c1516870606b30db3583360c7def3ae22166305c49e119ab94d625",
+      "mtime": 1796499242
+    },
     "data/union/corpus.jsonl": {
       "bytes": 135295376,
       "sha256": "9c28d05d3a17b41052ecc49f98db4bd31477a472f1c0ea89b8950d00edc8be7a",
       "mtime": 1793314257
+    },
+    "indexes/twowiki/twowiki-n34988-836be23f__e5-base-v2__v1.faiss": {
+      "bytes": 107483181,
+      "sha256": "287f437890840dba667c56efadb7e3717a75d04ef554619410cb4313e256e462",
+      "mtime": 1796543451
+    },
+    "indexes/twowiki/twowiki-n34988-836be23f__e5-base-v2__v1.npy": {
+      "bytes": 107483264,
+      "sha256": "ab85279ba2415271d3d05018f4524368ff1b52c39b2125513f2c0287a94009a1",
+      "mtime": 1796543451
     },
     "indexes/union/union-n122003-724357a3__agentic-r-e5__v1.faiss": {
       "bytes": 374793261,
