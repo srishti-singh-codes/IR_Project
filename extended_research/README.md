@@ -20,6 +20,7 @@ Work done after the course submission, on the branch `extended-research`. The su
 | `04_replay_ablations` | Read-passage demotion in replay; history budget 32 / 128 / 256. Also writes the per-state scores the breakdown needs. | GPU | 30 min |
 | `05_demotion_live` | Read-passage demotion live, with question + sub-query and with the sub-query, both datasets. | agent server | 3.7 h |
 | `10_twowiki` | Third dataset, 2WikiMultiHopQA: data, index, 7,000 rollouts, E1, E2, E3, fine-tuning. | internet, both | 5 h |
+| `10b_twowiki_attention_variant` | Repairs the attention part of job 10: the rank combination and the RQ3 conditions on 2Wiki, with the attention variant its own development questions chose (all layers, no length normalisation) instead of the layer-24 default. | GPU | 5 min |
 | `11_bigger_encoder` | e5-large-v2 fine-tuned with the same recipe (index frozen). | internet, GPU | 40 min |
 | `11b_bigger_encoder_musique` | Repairs job 11: its MuSiQue half went over the memory cap (HotpotQA peaked at 6.25 of the 6.4 GB allowed). Same recipe, cap raised to 92 %. | GPU | 20 min |
 | `20_heads` | Attention from heads selected with the QRHead / CoRe scores instead of layer averages, for RQ3 (signal quality, adapter conditions) and RQ2 (history selection). | GPU | 3 h |

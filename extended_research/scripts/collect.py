@@ -153,15 +153,17 @@ def subsets() -> list[str] | None:
                     continue
 
                 def cell(v):
-                    vals = [100 * c["value"] for c in v]
+                    vals = np.array([100 * c["value"] for c in v])
                     out_ = sum(1 for c in v if c["ci95"][0] > 0 or c["ci95"][1] < 0)
                     pos = sum(1 for c in v if c["ci95"][0] > 0)
-                    return (" ".join(f"{a:+.1f}" for a in vals) + f" | {sum(vals) / len(vals):+.2f} | "
-                            f"{out_} of {len(v)} ({pos} positive)")
+                    # interval over the subsets themselves (Student t), the variation the per-question intervals leave out
+                    half = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776}.get(len(vals), 1.96) * vals.std(ddof=1) / np.sqrt(len(vals))
+                    return (" ".join(f"{a:+.1f}" for a in vals) + f" | {vals.mean():+.2f} [{vals.mean() - half:+.2f}, {vals.mean() + half:+.2f}] | "
+                            f"{out_} of {len(v)} ({pos} positive, {out_ - pos} negative)")
                 rows.append(f"| {NAME[x]} | {float(f):.0%} | {method} | {cell(per['C1'])} | {cell(per['C1-size-matched'])} |")
     if not rows or n_sub < 2:
         return None
-    return ["| dataset | data share | training | C2 − C1 per subset | mean | intervals excluding 0 | C2 − size-matched C1 per subset | mean | intervals excluding 0 |",
+    return ["| dataset | data share | training | C2 − C1 per subset | mean [95 % over subsets] | per-question intervals excluding 0 | C2 − size-matched C1 per subset | mean [95 % over subsets] | per-question intervals excluding 0 |",
             "|---|---|---|---|---|---|---|---|---|"] + rows
 
 
@@ -261,12 +263,34 @@ def twowiki() -> list[str] | None:
         body += [f"- **Premises:** train EM {100 * e1['EM']:.1f} %; lucky share of correct answers {100 * e1['lucky_share_of_correct']:.1f} %; "
                  f"post-read attention within-step AUC {ch['within_step_auc']:.3f} (dev chose `{e1['dev']['chosen_variant']}`); "
                  f"retriever rank {e1['eval']['baselines']['within_step_auc_position']:.3f}."]
+        tf = ROOT / "results/aggregated/twowiki_test_e5_subquery.jsonl.gz"
+        if tf.exists():                                           # the test rollouts have no metrics file of their own
+            from earned_retrieval.eval.metrics import label_trajectory
+            with gzip.open(tf, "rt", encoding="utf-8") as fh:
+                labs = [label_trajectory(json.loads(l), 1.0) for l in fh if l.strip()]
+            em = sum(l["em"] for l in labs)
+            body += [f"- **Test rollouts ({len(labs)} questions):** EM {100 * em / len(labs) + 1e-9:.1f} %; all gold passages retrieved "
+                     f"{100 * sum(l['recall_traj'] >= 1.0 for l in labs) / len(labs):.1f} %; lucky share of correct answers "
+                     f"{100 * sum(l['label'] == 'lucky' for l in labs) / max(1, em):.1f} %."]
+        rc = J(ROOT / "results/ours/attention/rank_combo_twowiki_e5.json")
+        if rc:
+            w = rc["within_step_auc"]
+            body += [f"- **Rank + attention (variant `{rc.get('variant', 'L24/eta1')}`):** rank {w['rank']['value']:.3f}, attention {w['attention']['value']:.3f}, "
+                     f"both {w['rank+attention']['value']:.3f}; gain over rank {rc['rank+attention_minus_rank']['value']:+.4f} "
+                     f"[{rc['rank+attention_minus_rank']['ci95'][0]:+.4f}, {rc['rank+attention_minus_rank']['ci95'][1]:+.4f}]."]
     if e2r:
         m = e2r["modes"]["q"]
         body += [f"- **RQ1 (replay, sub-query input):** frozen R@3 {pts(m['identity']['r3']['value'])}; C2 − C1 {d(contrast(m['contrasts'], 'C2', 'C1'))}; "
                  f"C2 − size-matched C1 {d(contrast(m['contrasts'], 'C2', 'C1-size-matched'))}; G1 − C1 {d(contrast(m['contrasts'], 'G1', 'C1'))}.",
-                 f"- **RQ3:** attention weights − uniform {d(contrast(m['contrasts'], 'R3-A-mixed', 'C2-matched'))}; "
-                 f"attention − shuffled {d(contrast(m['contrasts'], 'R3-A-mixed', 'R3-C'))}."]
+                 f"- **RQ3, attention from layer 24 with length normalisation (the other datasets' choice; AUC 0.587 here):** attention weights − uniform "
+                 f"{d(contrast(m['contrasts'], 'R3-A-mixed', 'C2-matched'))}; attention − shuffled {d(contrast(m['contrasts'], 'R3-A-mixed', 'R3-C'))}."]
+        e2v = J(XR / "twowiki_e2_all0" / "e2_twowiki.json")
+        if e2v:
+            mv = e2v["modes"]["q"]
+            body += [f"- **RQ3, attention from all layers without length normalisation (the 2Wiki development choice; AUC 0.725):** attention weights − uniform "
+                     f"{d(contrast(mv['contrasts'], 'R3-A-mixed', 'C2-matched'))}; attention − shuffled {d(contrast(mv['contrasts'], 'R3-A-mixed', 'R3-C'))}."]
+        else:
+            body += ["- RQ3 with the attention variant the 2Wiki development questions chose: pending (job 10b)."]
     if e3r:
         c = e3r["conditions"]
         body += ["- **RQ2 (NewGoldRecall@3):** " + ", ".join(f"{k} {pts(c[k]['ngr3']['value'])}" for k in ("B0", "B1", "B2", "B3", "B4", "B5", "B6")) +

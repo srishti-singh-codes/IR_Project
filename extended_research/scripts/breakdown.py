@@ -72,6 +72,8 @@ for d in DS:
 
     # ---- adapter conditions, replay (Recall@3)
     p = ROOT / f"results/ours/e2/{d}/q/per_question.npz"
+    if not p.exists():                                    # datasets added later keep their results under xr/
+        p = ROOT / f"results/ours/xr/{d}_e2/{d}/q/per_question.npz"
     if p.exists():
         z = np.load(p, allow_pickle=False)
         qids = [str(q) for q in z["qids"]]
@@ -117,6 +119,8 @@ for d in DS:
 
     # ---- retrieval inputs per search state: by stratum and by turn
     p = ROOT / f"results/ours/xr/e3_demote/per_state_{d}.npz"
+    if not p.exists():
+        p = ROOT / f"results/ours/xr/e3_{d}/per_state_{d}.npz"
     if p.exists():
         z = np.load(p, allow_pickle=False)
         qid, t = np.array([str(q) for q in z["qid"]]), z["t"]
