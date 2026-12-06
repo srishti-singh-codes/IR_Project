@@ -8,7 +8,10 @@ Work done after the course submission, on the branch `extended-research`. The su
 - `jobs/`: one script per experiment, run on the laptop by `queue_runner.sh`, in name order.
 - `scripts/collect.py`: builds `results/SUMMARY.md` from whatever has finished. `scripts/breakdown.py`: per-hop and
   per-turn breakdown (`results/breakdown.md`).
-- `results/`: the generated summaries.
+- `results/`: the generated summaries. The job outputs they are built from (`results/ours/xr/`) are not in git:
+  the queue force-syncs this branch between jobs and would revert a tracked output that a later job rewrites.
+  They are on the laptop, on the Mac after `bash todo/pull_results.sh`, and on Drive as
+  `xr_extended_metrics__<machine>.zip` (metric files only; the per-question arrays stay on the two machines).
 - `FINDINGS.md`: what each finished job showed, in the order it finished, and what went wrong on the way.
 - `scripts/make_figs.py`: draws the charts in `figs/` from the result files.
 - `report/extended.pdf`: a supplement to the final report with the results so far (source `extended.tex`).

@@ -31,3 +31,8 @@ docs/hub/stage/
 # submission/: the code snapshot and the zip duplicate the repository (rebuilt by scripts/make_submission.sh)
 submission/code/
 submission.zip
+
+# extended-research job outputs: never tracked. The laptop queue force-syncs this branch between jobs
+# (extended_research/queue_runner.sh), which would revert a tracked file that a later job rewrites.
+# They travel through to_export/results/xr_extended_metrics__<machine>.zip instead.
+results/ours/xr/
