@@ -17,6 +17,14 @@ Conditions (labels.py): C1 all correct trajectories, C1-size-matched, C2 faithfu
 passages), G1 newly acquired gold.  Evaluation = the E2 replay (Recall@3 / @10 on held-out search states, averaged
 within a question; paired bootstrap over questions).  Trained weights are not kept (440 MB per run).
 
+GPU memory: on Windows / WSL the NVIDIA driver lets a process overflow into shared system memory instead of failing,
+and training then runs many times slower with no error (seen on the 8 GB laptop: 8.7 s per update instead of about 1).
+So on CUDA the process is capped at ER_GPU_MEM_FRAC of the card (default 0.8) and the cache left by evaluation is
+released before every run; the log prints seconds per update and the peak memory of each run.
+
+Both files are rewritten after every condition, and a rerun with the same recipe keeps the conditions that are already
+there (--no-resume recomputes everything).
+
   uv run python -m earned_retrieval.adapter.finetune --dataset musique --tower both --conds C1 C2 --seeds 0 1
 Output: results/ours/xr/ft/<tag>/ft_<dataset>.json (+ per_question_<dataset>.npz)
 """
@@ -24,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import time
 from pathlib import Path
@@ -41,6 +50,23 @@ from .train import METRICS, States, Steps, bootstrap, evaluate, mine_negatives, 
 
 ROOT = Path(__file__).resolve().parents[3]
 CONTRASTS = [("C1", "C2"), ("C1-size-matched", "C2"), ("C1", "G1"), ("C2", "G1")]
+
+
+def cap_gpu_memory(device) -> float | None:
+    """CUDA only: cap this process at ER_GPU_MEM_FRAC of the card, so that PyTorch frees its cache (or raises) instead of
+    spilling into shared system memory.  Returns the fraction applied."""
+    if device.type != "cuda":
+        return None
+    frac = float(os.environ.get("ER_GPU_MEM_FRAC", "0.8"))
+    if 0 < frac < 1:
+        torch.cuda.set_per_process_memory_fraction(frac)
+        return frac
+    return None
+
+
+def release_gpu(device) -> None:
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
 
 
 class Encoder:
@@ -102,7 +128,10 @@ def train_run(enc: Encoder, a, tower: str, steps: torch.Tensor, pos: torch.Tenso
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: max(0.0, 1.0 - s / total))
     scaler = torch.amp.GradScaler("cuda", enabled=enc.amp)
     steps_cpu, pos_cpu, neg_cpu = steps.cpu(), pos.cpu(), neg.cpu()
-    losses = []
+    losses, t0 = [], time.time()
+    release_gpu(enc.device)
+    if enc.amp:
+        torch.cuda.reset_peak_memory_stats()
     for _ in range(a.epochs):
         perm = steps_cpu[torch.randperm(len(steps_cpu), generator=gen)]
         for b in range(0, len(perm), batch):
@@ -126,7 +155,19 @@ def train_run(enc: Encoder, a, tower: str, steps: torch.Tensor, pos: torch.Tenso
             scaler.update()
             sched.step()
             losses.append(float(loss.detach()))
-    return {"loss_first": float(np.mean(losses[:10])), "loss_last": float(np.mean(losses[-10:])), "updates": len(losses)}
+            if tower == "both" and (len(losses) in (10, 50) or len(losses) % 200 == 0):
+                rate = (time.time() - t0) / len(losses)
+                print(f"[ft]   update {len(losses)}/{total}  loss {np.mean(losses[-10:]):.3f}  {rate:.2f} s/update", flush=True)
+                if a.abort_slower_than and len(losses) >= 50 and rate > a.abort_slower_than:
+                    raise RuntimeError(f"{rate:.1f} s per update, above --abort-slower-than {a.abort_slower_than}: the GPU is very likely "
+                                       f"overflowing into system memory; lower --batch or ER_GPU_MEM_FRAC")
+    info = {"loss_first": float(np.mean(losses[:10])), "loss_last": float(np.mean(losses[-10:])), "updates": len(losses),
+            "secs_per_update": round((time.time() - t0) / max(1, len(losses)), 3)}
+    if enc.amp:
+        info["peak_gpu_gb"] = round(torch.cuda.max_memory_allocated() / 2 ** 30, 2)
+    del opt, scaler
+    release_gpu(enc.device)
+    return info
 
 
 def main(argv=None):
@@ -149,8 +190,11 @@ def main(argv=None):
     ap.add_argument("--n-boot", type=int, default=2000)
     ap.add_argument("--limit", type=int, default=0, help="smoke: first n fit trajectories and n test trajectories")
     ap.add_argument("--tag", default=None)
+    ap.add_argument("--abort-slower-than", type=float, default=0.0, help="stop if training runs slower than this many seconds per update (0 = never)")
+    ap.add_argument("--no-resume", action="store_true", help="recompute conditions that an earlier run with the same recipe already wrote")
     a = ap.parse_args(argv)
     d, device, t_start = a.dataset, get_device(), time.time()
+    mem_frac = cap_gpu_memory(device)
     slug = a.model.split("/")[-1]
     tag = a.tag or f"{slug}_{a.tower}_{a.input}" + (f"_frac{a.train_frac:g}" if a.train_frac < 1 else "") + ("_smoke" if a.limit else "")
     out = ROOT / "results/ours/xr/ft" / tag
@@ -172,7 +216,7 @@ def main(argv=None):
     pid2row = {c["id"]: i for i, c in enumerate(corpus)}
     contents = [c["contents"] for c in corpus]
     enc = Encoder(a.model, device, a.max_len)
-    init_state = {k: v.detach().clone() for k, v in enc.model.state_dict().items()}
+    init_state = {k: v.detach().cpu().clone() for k, v in enc.model.state_dict().items()}     # kept off the GPU
 
     # ---- frozen index of the base model (the released index for e5-base-v2; built once and cached for any other model)
     if a.model == "intfloat/e5-base-v2":
@@ -214,7 +258,26 @@ def main(argv=None):
           f"R@10 {ident['r10'].mean():.4f}; frozen top-3 == logged on {same:.1%} of test states", flush=True)
 
     pq = {"identity": ident}
+    jf, nf = out / f"ft_{d}.json", out / f"per_question_{d}.npz"
+    kept = {}
+    if not a.no_resume and jf.exists() and nf.exists():                          # conditions an identical earlier run finished
+        old, z = json.loads(jf.read_text(encoding="utf-8")), np.load(nf)
+        if all(old.get(k) == res[k] for k in ("dataset", "model", "tower", "input", "recipe", "n")):
+            kept = {c: v for c, v in old.get("conditions", {}).items() if all(f"{c}::{k}" in z.files for k in METRICS)}
+            for c in kept:
+                pq[c] = {k: z[f"{c}::{k}"] for k in METRICS}
+
+    def save():
+        np.savez_compressed(nf, **{f"{n}::{k}": v for n, p in pq.items() for k, v in p.items()})
+        jf.write_text(json.dumps(res, indent=2), encoding="utf-8")
+
+    if mem_frac:
+        print(f"[ft] GPU memory capped at {mem_frac:.0%} of the card", flush=True)
     for cond in a.conds:
+        if cond in kept:
+            res["conditions"][cond] = kept[cond]
+            print(f"[ft] {d} {cond:16s} kept from the earlier run (R@3 {kept[cond]['mean']['r3']:.4f})", flush=True)
+            continue
         steps, pos = condition_steps(cond, st, len(Tf))
         runs, per_seed, t0 = [], [], time.time()
         for seed in a.seeds:
@@ -232,6 +295,8 @@ def main(argv=None):
                         raise
             P = enc.encode(contents, "passage: ") if a.tower == "both" else P0
             ev, _ = evaluate_now(P)
+            del P
+            release_gpu(device)
             runs.append({"seed": seed, "batch": batch, **info, **{k: float(ev[k].mean()) for k in METRICS}})
             per_seed.append(ev)
         pq[cond] = {k: np.mean([p[k] for p in per_seed], axis=0) for k in METRICS}
@@ -241,14 +306,14 @@ def main(argv=None):
         res["conditions"][cond] = c
         v = c["vs_identity"]["r3"]
         print(f"[ft] {d} {cond:16s} steps {len(steps):5d}  R@3 {c['mean']['r3']:.4f} (Δ {v['value']:+.4f} [{v['ci95'][0]:+.4f}, {v['ci95'][1]:+.4f}]) "
-              f"R@10 {c['mean']['r10']:.4f} cov {c['mean']['cov']:.4f}  {c['secs']}s", flush=True)
-        (out / f"ft_{d}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+              f"R@10 {c['mean']['r10']:.4f} cov {c['mean']['cov']:.4f}  {c['secs']}s"
+              + (f"  {runs[-1]['secs_per_update']} s/update, peak {runs[-1].get('peak_gpu_gb', '-')} GB, batch {runs[-1]['batch']}" if a.tower == "both" else ""), flush=True)
+        save()
     for ca, cb in CONTRASTS:
         if ca in pq and cb in pq:
             res["contrasts"][f"{cb} - {ca}"] = bootstrap(pq[ca], pq[cb], a.n_boot)
     res["secs_total"] = round(time.time() - t_start, 1)
-    np.savez_compressed(out / f"per_question_{d}.npz", **{f"{n}::{k}": v for n, p in pq.items() for k, v in p.items()})
-    (out / f"ft_{d}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    save()
     print(json.dumps({k: {m: round(v[m]["value"], 4) for m in ("r3", "r10")} for k, v in res["contrasts"].items()}, indent=1))
     print(f"[ft] done in {res['secs_total']}s -> {out}", flush=True)
     return res
