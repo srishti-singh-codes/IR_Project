@@ -305,17 +305,98 @@ section("7. Larger agent (Search-R1 7B, 4-bit)", live_table("e5_subquery_agent7B
         "500 test questions per dataset. The 7B checkpoint only fits the 8 GB GPU in 4-bit, so this agent is quantised, unlike every other row.")
 
 # ------------------------------------------------------------------ 8. selected attention heads
-hs = {x: J(ROOT / f"results/ours/attention/e1_heads_{x}_e5.json") for x in DS}
-if all(hs.values()):
-    body = ["| | " + " | ".join(NAME[x] for x in DS) + " |", "|---|---|---|"]
-    for k, lab in (("layer24", "layer-24 average (report)"), ("heads", "selected heads"), ("rank", "retriever rank"), ("rank+heads", "rank + selected heads")):
-        body.append(f"| within-step AUC, {lab} | " + " | ".join(f"{hs[x]['eval'][k]['value']:.3f} [{hs[x]['eval'][k]['ci95'][0]:.3f}, {hs[x]['eval'][k]['ci95'][1]:.3f}]"
-                                                            if k in hs[x]["eval"] else "—" for x in DS) + " |")
-    body.append("| chosen on development | " + " | ".join(f"{hs[x]['chosen']['method']}, {hs[x]['chosen']['k']} heads, eta {hs[x]['chosen']['eta']}" for x in DS) + " |")
-    section("8. Attention from selected heads", body, "Heads are chosen on the 200 development questions with the published scores of QRHead "
-            "(attention mass on gold passages) and CoRe (gold against non-gold, contrastive), then fixed.")
-else:
-    pending.append("8. Attention from selected heads")
+T95 = {2: 12.706, 3: 4.303, 4: 3.182, 5: 2.776, 6: 2.571, 7: 2.447, 8: 2.365, 9: 2.306, 10: 2.262}   # Student t, 97.5 %, by number of values
+R3 = (("R3-C", "shuffled attention (control)"), ("R3-B", "retriever-rank weights"), ("R3-A-mixed", "half attention, half uniform"),
+      ("R3-A-full", "attention only"))
+
+
+def heads() -> list[str] | None:
+    hs = {x: J(ROOT / f"results/ours/attention/e1_heads_{x}_e5.json") for x in DS}
+    have = [x for x in DS if hs[x]]
+    if not have:
+        return None
+    f3 = lambda v: f"{v['value']:.3f} [{v['ci95'][0]:.3f}, {v['ci95'][1]:.3f}]"  # noqa: E731
+    body = ["| within-step AUC | " + " | ".join(NAME[x] for x in have) + " |", "|---|" + "---|" * len(have)]
+    for k, lab in (("layer24", "layer-24 average (report)"), ("heads", "selected heads"), ("rank", "retriever rank"), ("rank+heads", "rank + selected heads"),
+                   ("heads_minus_layer24", "selected heads − layer-24 average"), ("rank+heads_minus_rank", "rank + selected heads − rank")):
+        body.append(f"| {lab} | " + " | ".join(f3(hs[x]["eval"][k]) if k in hs[x]["eval"] else "—" for x in have) + " |")
+    body.append("| chosen on development | " + " | ".join(f"{hs[x]['chosen']['method']}, {hs[x]['chosen']['k']} heads, eta {hs[x]['chosen']['eta']}; layers "
+                                                         + ", ".join(f"{l} (×{n})" for l, n in sorted(hs[x].get("layer_histogram_of_chosen_heads", {}).items(), key=lambda t: int(t[0])))
+                                                         for x in have) + " |")
+    e2h, e2o = {x: J(XR / "e2_heads" / f"e2_{x}.json") for x in have}, {x: J(ROOT / f"results/ours/e2/e2_{x}.json") for x in have}
+    if any(e2h.values()):
+        body += ["", "**RQ3 with the selected heads as the weights** (replay Recall@3 against uniform weights, sub-query input, three seeds; "
+                 "in brackets the same comparison with the layer-24 average of the report):", "",
+                 "| weights on a step's positives | " + " | ".join(NAME[x] for x in have) + " |", "|---|" + "---|" * len(have)]
+        for b_, lab in R3:
+            cells = []
+            for x in have:
+                new_ = contrast(e2h[x]["modes"]["q"]["contrasts"], b_, "C2-matched") if e2h[x] else None
+                old_ = contrast(e2o[x]["modes"]["q"]["contrasts"], b_, "C2-matched") if e2o[x] and "q" in e2o[x]["modes"] else None
+                cells.append(d(new_) + (f" (report: {d(old_)})" if old_ else ""))
+            body.append(f"| {lab} | " + " | ".join(cells) + " |")
+    e3h, e3o = {x: J(XR / "e3_heads" / f"e3_{x}.json") for x in have}, {x: J(ROOT / f"results/ours/e3/e3_{x}.json") for x in have}
+    if any(e3h.values()):
+        body += ["", "**RQ2 with history chosen by the selected heads** (NewGoldRecall@3, 64-token budget; in brackets the report's layer average):", "",
+                 "| | " + " | ".join(NAME[x] for x in have) + " |", "|---|" + "---|" * len(have)]
+        for k, lab in (("B5", "B5 attention keywords"), ("B6", "B6 attention sentences")):
+            body.append(f"| {lab} | " + " | ".join((pts(e3h[x]["conditions"][k]["ngr3"]["value"]) if e3h[x] else "pending") +
+                                                   (f" (report: {pts(e3o[x]['conditions'][k]['ngr3']['value'])})" if e3o[x] else "") for x in have) + " |")
+        for k in ("B6 - B2", "B6 - B1", "B6 - B5"):
+            body.append(f"| {k.replace(' - ', ' − ')} | " + " | ".join((d(e3h[x]["contrasts"][k]["ngr3"]) if e3h[x] and k in e3h[x]["contrasts"] else "pending") +
+                                                                     (f" (report: {d(e3o[x]['contrasts'][k]['ngr3'])})" if e3o[x] and k in e3o[x]["contrasts"] else "")
+                                                                     for x in have) + " |")
+        body.append("| head set chosen on development | " + " | ".join(str(((e3h[x] or {}).get("development") or {}).get("chosen", "—")) for x in have) + " |")
+    miss = [NAME[x] for x in DS if not hs[x]]
+    if miss:
+        body += ["", f"Still running (job 20): {', '.join(miss)}."]
+    return body
+
+
+section("8. Attention from selected heads", heads(), "Heads are chosen on the 200 development questions with the published scores of QRHead "
+        "(attention mass on gold passages) and CoRe (gold against non-gold, contrastive), then fixed; the AUC rows are on the other training questions.")
+
+# ------------------------------------------------------------------ 9. the RQ3 lead on 2Wiki: ten seeds, both attention variants
+def seeds10() -> list[str] | None:
+    rows = []
+    for x in ("twowiki",) + DS:
+        for sub, lab in (("e2_seeds10_all0", "all layers, no length normalisation"), ("e2_seeds10_L24", "layer 24, length-normalised")):
+            r = J(XR / sub / f"e2_{x}.json")
+            if not r:
+                continue
+            m = r["modes"]["q"]
+            base = find(m["conditions"], "C2-matched")
+            if not base:
+                continue
+            b0 = {run["seed"]: run["r3"] for run in base["runs"]}
+            cells = []
+            for b_, _ in R3:
+                c = find(m["conditions"], b_)
+                if not c:
+                    cells.append("—")
+                    continue
+                df = np.array([100 * (run["r3"] - b0[run["seed"]]) for run in c["runs"] if run["seed"] in b0])
+                half = T95.get(len(df), 1.96) * df.std(ddof=1) / np.sqrt(len(df)) if len(df) > 1 else float("nan")
+                s_ = f"{df.mean():+.2f} [{df.mean() - half:+.2f}, {df.mean() + half:+.2f}]"
+                s_ = f"**{s_}**" if abs(df.mean()) > half else s_
+                cells.append(f"{s_}; {int((df > 0).sum())} of {len(df)} seeds up; questions: {d(contrast(m['contrasts'], b_, 'C2-matched'))}")
+            rows.append(f"| {NAME[x]} | {lab} | {pts(base['mean']['r3'])} | " + " | ".join(cells) + " |")
+    if not rows:
+        return None
+    return ["| dataset | attention variant | uniform R@3 | " + " | ".join(lab for _, lab in R3) + " |", "|---|---|---|" + "---|" * len(R3)] + rows
+
+
+section("9. RQ3 with ten seeds and both attention variants", seeds10(),
+        "Replay Recall@3 against uniform weights on the same steps (sub-query input). First interval: Student t over the ten training seeds "
+        "(each seed's condition against the same seed's uniform run), bold when it excludes 0. `questions:` is the paired bootstrap over test "
+        "questions of the seed-averaged difference, the interval every other table uses. Section 3b showed the second kind can exclude zero by chance.")
+
+# ------------------------------------------------------------------ 10. the RQ3 lead on 2Wiki, live
+TW_LIVE = ["e5_subquery_adapter-C2-matched_seed0", "e5_subquery_adapter-R3-A-full_seed0"]
+section("10. Attention-weighted adapter on 2Wiki, live",
+        live_table("e5_subquery", TW_LIVE, datasets=("twowiki",)) if any((AGG / f"twowiki_test_{r}.jsonl.gz").exists() for r in TW_LIVE) else None,
+        "2,000 test questions, the frozen agent searching through an adapter trained with uniform weights (`C2-matched`) or with attention "
+        "weights only (`R3-A-full`), same steps and seed, attention variant chosen on the 2Wiki development questions.")
 
 if pending:
     L += ["## Not finished yet", ""] + [f"- {p}" for p in pending] + [""]

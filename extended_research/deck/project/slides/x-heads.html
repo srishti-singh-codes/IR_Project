@@ -1,0 +1,16 @@
+<section id="x-heads" data-transition="fade">
+<p class="eyebrow">SELECTED ATTENTION HEADS · HOTPOTQA · MUSIQUE STILL RUNNING</p>
+<h2>Sharper attention, same ties on HotpotQA</h2>
+<table>
+<tr><th style="width:52%"></th><th style="text-align:right">Eight selected heads</th><th style="text-align:right">Layer average (report)</th></tr>
+<tr><td>Gold above non-gold within a step (AUC)</td><td style="text-align:right">0.902 [0.895, 0.907]</td><td style="text-align:right">0.753</td></tr>
+<tr><td>Retriever rank, same steps (AUC)</td><td style="text-align:right">0.874 [0.867, 0.881]</td><td style="text-align:right">—</td></tr>
+<tr><td>RQ3: half attention − uniform weights</td><td style="text-align:right">−0.2 [−0.4, −0.1] *</td><td style="text-align:right">−0.0</td></tr>
+<tr><td>RQ3: attention only − uniform weights</td><td style="text-align:right">−0.2 [−0.4, +0.0]</td><td style="text-align:right">+0.1</td></tr>
+<tr><td>RQ2: attention history − latest reasoning</td><td style="text-align:right">+0.3 [−0.3, +0.8]</td><td style="text-align:right">−0.2</td></tr>
+<tr><td>RQ2: attention history − question + sub-query</td><td style="text-align:right">−1.0 [−1.7, −0.2] *</td><td style="text-align:right">−1.4</td></tr>
+</table>
+<p class="verdict">The signal got much better. What we do with it did not.</p>
+<p class="verdict-sub">* interval excludes zero. Heads chosen on 200 development questions with the published QRHead and CoRe scores, then fixed. RQ3: Recall@3, three seeds. RQ2: NewGoldRecall@3. HotpotQA leaves the adapter almost no room (gold labels: +0.4), so MuSiQue is the half that counts for RQ3.</p>
+<aside>The report read attention as an average over one layer. A few heads carry most of the signal: eight of them, all in layers 27 to 31, rank gold passages above non-gold ones with an AUC of 0.90, against 0.75 for the layer average. That is the first attention signal we have that beats the retriever's own rank. It still does not help: as training weights it is 0.2 points below uniform in all three seeds, and as a history selector it ties the latest reasoning. Two cautions. HotpotQA is where no adapter can move much. And it complicates the 2Wiki lead on the previous slide: there a better attention variant turned a loss into a gain, here a much bigger improvement did nothing.</aside>
+</section>

@@ -132,9 +132,46 @@ The same logged search states as Table 1c. Demotion raises NewGoldRecall mechani
 - **RQ3, attention from all layers without length normalisation (the 2Wiki development choice; AUC 0.725):** attention weights − uniform **+0.6 [+0.5, +0.7]**; attention − shuffled **+0.6 [+0.4, +0.8]**.
 - **RQ2 (NewGoldRecall@3):** B0 68.5, B1 66.0, B2 63.9, B3 57.4, B4 52.5, B5 66.0, B6 62.9; B6 − B2 **-1.0 [-1.5, -0.5]**; B1 − B0 **-2.5 [-3.4, -1.6]**.
 
+## 8. Attention from selected heads
+
+Heads are chosen on the 200 development questions with the published scores of QRHead (attention mass on gold passages) and CoRe (gold against non-gold, contrastive), then fixed; the AUC rows are on the other training questions.
+
+| within-step AUC | HotpotQA |
+|---|---|
+| layer-24 average (report) | 0.753 [0.743, 0.762] |
+| selected heads | 0.902 [0.895, 0.907] |
+| retriever rank | 0.874 [0.867, 0.881] |
+| rank + selected heads | 0.907 [0.901, 0.913] |
+| selected heads − layer-24 average | 0.149 [0.141, 0.157] |
+| rank + selected heads − rank | 0.033 [0.027, 0.039] |
+| chosen on development | core(t=0.01), 8 heads, eta 1.0; layers 27 (×4), 28 (×1), 29 (×2), 31 (×1) |
+
+**RQ3 with the selected heads as the weights** (replay Recall@3 against uniform weights, sub-query input, three seeds; in brackets the same comparison with the layer-24 average of the report):
+
+| weights on a step's positives | HotpotQA |
+|---|---|
+| shuffled attention (control) | +0.0 [-0.2, +0.2] (report: -0.1 [-0.2, +0.1]) |
+| retriever-rank weights | **-0.2 [-0.3, -0.0]** (report: **-0.2 [-0.3, -0.0]**) |
+| half attention, half uniform | **-0.2 [-0.4, -0.1]** (report: -0.0 [-0.2, +0.2]) |
+| attention only | -0.2 [-0.4, +0.0] (report: +0.1 [-0.2, +0.3]) |
+
+**RQ2 with history chosen by the selected heads** (NewGoldRecall@3, 64-token budget; in brackets the report's layer average):
+
+| | HotpotQA |
+|---|---|
+| B5 attention keywords | 74.1 (report: 74.2) |
+| B6 attention sentences | 73.5 (report: 73.1) |
+| B6 − B2 | +0.3 [-0.3, +0.8] (report: -0.2 [-0.7, +0.3]) |
+| B6 − B1 | **-1.0 [-1.7, -0.2]** (report: **-1.4 [-2.2, -0.7]**) |
+| B6 − B5 | -0.6 [-1.4, +0.2] (report: **-1.1 [-1.8, -0.3]**) |
+| head set chosen on development | qr8/low |
+
+Still running (job 20): MuSiQue.
+
 ## Not finished yet
 
 - 5. Evidence-blocked rollouts
 - 7. Larger agent (Search-R1 7B, 4-bit)
-- 8. Attention from selected heads
+- 9. RQ3 with ten seeds and both attention variants
+- 10. Attention-weighted adapter on 2Wiki, live
 

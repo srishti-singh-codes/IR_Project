@@ -254,6 +254,42 @@ in every row).
   intervals understate the noise of training-set comparisons (point 11); lucky answers concentrate in bridge-comparison
   questions (point 12).
 
+## 6 Dec, 13:30 — job 20, HotpotQA half (the MuSiQue half is still running)
+
+**16. Selected heads read the evidence far better than a layer average, and on HotpotQA nothing downstream changes**
+(job 20; heads chosen on the 200 development questions with the published QRHead and CoRe scores, then fixed;
+`results/SUMMARY.md` section 8).
+
+| HotpotQA, within-step AUC on the other 4,628 training questions | |
+|---|---|
+| layer-24 average (the report's signal) | 0.753 [0.743, 0.762] |
+| retriever rank | 0.874 [0.867, 0.881] |
+| eight selected heads | **0.902 [0.895, 0.907]** |
+| rank + selected heads | 0.907 [0.901, 0.913] |
+
+- **The signal.** Eight heads picked with the CoRe score (gold against non-gold), all in layers 27 to 31 and four of
+  them in layer 27, beat the layer-24 average by +0.149 [+0.141, +0.157]. This is the first attention signal in the
+  project that is ahead of the retriever's own rank, and it adds to rank (+0.033 [+0.027, +0.039]). The report's
+  statement that attention carries nothing beyond rank holds for layer averages, not for selected heads. The twelve
+  configurations tried on development all land between 0.904 and 0.910, so the gain comes from selecting heads at
+  all, not from which score or how many.
+- **RQ3 with these weights: no gain.** Same training steps and seeds as the report (the uniform runs are identical:
+  63.88, 63.80, 63.23). Against uniform weights: shuffled +0.0 [−0.2, +0.2], rank weights −0.2 [−0.3, −0.0], half
+  attention **−0.2 [−0.4, −0.1]**, attention only −0.2 [−0.4, +0.0]. Paired by seed the mixture is −0.16, −0.05, −0.48.
+  With the layer average the same rows were −0.0 and +0.1. A signal that went from 0.75 to 0.90 moved the result by
+  −0.2.
+- **RQ2 with history chosen by selected heads: still a tie.** (Head set chosen on development: QRHead score, eight
+  heads.) Attention sentences reach 73.5 NewGoldRecall@3 (73.1 with the layer average). Against the latest reasoning
+  +0.3 [−0.3, +0.8] (was −0.2 [−0.7, +0.3]); against question + sub-query alone still **−1.0 [−1.7, −0.2]** (was −1.4).
+  Without the question, attention sentences are +0.4 [−0.6, +1.5] over the sub-query alone. Better heads are worth
+  about half a point and do not change the order of the inputs.
+- **How far this goes.** HotpotQA is where the adapter has the least room: gold labels move it by at most +0.4, and
+  every adapter in this table sits at or below the frozen retriever (63.9). No weighting can show a gain where the
+  adapter itself cannot, so for RQ3 the MuSiQue half (gold labels +2.6) is the one that counts.
+- **What it does to point 14.** On 2Wiki a better attention variant (0.587 → 0.725) turned −0.2 into +0.6. On HotpotQA
+  a much larger improvement (0.753 → 0.902) did nothing. "A good enough signal helps" is therefore not what the three
+  datasets show so far; the 2Wiki gain may be about 2Wiki. Job 10c runs next and answers the seed question.
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about
@@ -278,6 +314,12 @@ queue (jobs 33 to 35, about 13 hours), so they no longer block anything.
 - **The Mac went to sleep at 02:30** (on battery) and the keep-alive connection dropped. The queue kept running: the
   laptop does not need the connection once the jobs are inside tmux. Only the watcher that should have told me about
   job 12 was lost with it.
+- **The pull script copied about 4 GB it was meant to skip.** `todo/pull_results.sh` excludes cache files by pattern,
+  and since I added `nullglob` for the third dataset (commit a68304f) the laptop's shell dropped every unquoted
+  `--exclude=*.x` option, because it matched no file name. Each pull since then copied the query caches and one
+  encoder index (3 GB for one file) and took 25 minutes instead of two. Found at 13:10 when a pull would not finish;
+  the patterns are now quoted and the same copy is 190 MB. No result was affected. About 3.7 GB of cache files sit
+  under `results/ours/` on the Mac (git-untracked) and can be deleted.
 - **Job 10 ran its attention conditions with the other datasets' layer choice**, a default I had not overridden for
   the new dataset. Job 10b repeated them with the variant 2Wiki's development questions chose, and the sign of the
   RQ3 result changed (point 14). Had the first cell been reported as it was, it would have read "attention weights

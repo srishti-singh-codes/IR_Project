@@ -36,3 +36,9 @@ submission.zip
 # (extended_research/queue_runner.sh), which would revert a tracked file that a later job rewrites.
 # They travel through to_export/results/xr_extended_metrics__<machine>.zip instead.
 results/ours/xr/
+
+# caches a pull can bring from the laptop (query embeddings, a re-encoded index, per-head attention masses): never tracked
+results/ours/**/qcache_*.npz
+results/ours/**/index_*.npy
+results/ours/attention/heads_*.npz
+results/ours/attention/*_heads.jsonl

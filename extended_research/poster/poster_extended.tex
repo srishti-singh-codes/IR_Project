@@ -157,7 +157,7 @@ Question + sub-query \textminus{} sub-query & \textbf{+4.8} & \textbf{\textminus
 {\color{white}\fontsize{29}{38}\selectfont The report's conclusions keep their direction with broader support: evidence filtering ties answer filtering at every adapter rank, under full fine-tuning, with a larger encoder and on a third dataset. New: demotion buys evidence and not answers; comparisons between training sets are noisier than their intervals say; attention weights show a first gain on 2Wiki.\par}
 \vspace{12pt}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries STILL RUNNING\par}\vspace{6pt}
-{\color{white}\fontsize{24}{31}\selectfont Replication of the 2Wiki attention gain; attention from selected heads; rollouts with gold passages blocked; adapter seeds live; BM25, Agentic-R and Critic-Embed on the same states; a 7B agent (4-bit); fine-tuning with the corpus re-encoded.\par}
+{\color{white}\fontsize{24}{31}\selectfont Replication of the 2Wiki attention gain; selected attention heads on MuSiQue (on HotpotQA eight heads reach AUC 0.90 against 0.75 for the layer average, ahead of retriever rank, with no gain as weights or as history); rollouts with gold passages blocked; adapter seeds live; BM25, Agentic-R and Critic-Embed on the same states; a 7B agent (4-bit); fine-tuning with the corpus re-encoded.\par}
 \vspace{12pt}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries LIMITS\par}\vspace{6pt}
 {\color{white}\fontsize{24}{31}\selectfont Passage side frozen in every fine-tuning run so far. Larger-encoder runs use trajectories logged with the smaller one. The reading of the demotion result is from per-question counts, not a controlled test.\par}
