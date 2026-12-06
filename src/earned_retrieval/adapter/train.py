@@ -299,7 +299,7 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
     dev_ids = dev_qids(r["qid"] for r in train_trajs)
     fit_trajs = [r for r in train_trajs if r["qid"] not in dev_ids]
     if a.train_frac < 1.0:                                                        # data-size ablation: a seeded subset of the fit pool
-        idx = sorted(random.Random(0).sample(range(len(fit_trajs)), max(1, int(round(a.train_frac * len(fit_trajs))))))
+        idx = sorted(random.Random(a.frac_seed).sample(range(len(fit_trajs)), max(1, int(round(a.train_frac * len(fit_trajs))))))
         fit_trajs = [fit_trajs[i] for i in idx]
     Tf, Sf = build_steps(fit_trajs, attention, mode, a.delta, a.layer, a.eta)
     Td, Sd = build_steps([r for r in train_trajs if r["qid"] in dev_ids], attention, mode, a.delta, a.layer, a.eta)
@@ -465,6 +465,7 @@ def main(argv=None):
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--conds", nargs="*", default=None, help="train only these conditions (name before any parenthesis), e.g. C1 C2 G1")
     ap.add_argument("--train-frac", type=float, default=1.0, help="share of the fit trajectories to use (seeded subset)")
+    ap.add_argument("--frac-seed", type=int, default=0, help="which random subset --train-frac draws (0 = the one used so far)")
     ap.add_argument("--attention", default=None, help="attention jsonl(.gz) to use instead of the E1 file (e.g. head-selected scores)")
     ap.add_argument("--out-root", default=None, help="output folder (default results/ours/e2)")
     ap.add_argument("--no-save", action="store_true", help="do not keep the trained adapters (ablation sweeps)")

@@ -181,6 +181,7 @@ def main(argv=None):
     ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1])
     ap.add_argument("--input", default="q", choices=["q", "Qq"], help="q = sub-query (as collected); Qq = Agentic-R's '<Q> [SEP] <q>'")
     ap.add_argument("--train-frac", type=float, default=1.0)
+    ap.add_argument("--frac-seed", type=int, default=0, help="which random subset --train-frac draws (0 = the one used so far)")
     ap.add_argument("--batch", type=int, default=16)
     ap.add_argument("--group", type=int, default=16, help="1 positive + (group - 1) sampled negatives per query")
     ap.add_argument("--lr", type=float, default=2e-5)
@@ -198,7 +199,8 @@ def main(argv=None):
     d, device, t_start = a.dataset, get_device(), time.time()
     mem_frac = cap_gpu_memory(device)
     slug = a.model.split("/")[-1]
-    tag = a.tag or f"{slug}_{a.tower}_{a.input}" + (f"_frac{a.train_frac:g}" if a.train_frac < 1 else "") + ("_smoke" if a.limit else "")
+    tag = a.tag or (f"{slug}_{a.tower}_{a.input}" + (f"_frac{a.train_frac:g}" if a.train_frac < 1 else "")
+                    + (f"_sub{a.frac_seed}" if a.frac_seed else "") + ("_smoke" if a.limit else ""))
     out = ROOT / "results/ours/xr/ft" / tag
     out.mkdir(parents=True, exist_ok=True)
     agg = ROOT / "results/aggregated"
@@ -206,7 +208,7 @@ def main(argv=None):
     dev_ids = dev_qids(r["qid"] for r in train_trajs)
     fit = [r for r in train_trajs if r["qid"] not in dev_ids]
     if a.train_frac < 1.0:
-        idx = sorted(random.Random(0).sample(range(len(fit)), max(1, int(round(a.train_frac * len(fit))))))
+        idx = sorted(random.Random(a.frac_seed).sample(range(len(fit)), max(1, int(round(a.train_frac * len(fit))))))
         fit = [fit[i] for i in idx]
     if a.limit:
         fit, test_trajs = fit[:a.limit], test_trajs[:a.limit]
@@ -252,7 +254,7 @@ def main(argv=None):
     res = {"dataset": d, "model": a.model, "tower": a.tower, "input": a.input, "provenance": provenance(device),
            "recipe": {"source": "Agentic-R, third_party/Agentic-R/tevatron/scripts/train_agentic-R.sh", "temperature": a.temp, "lr": a.lr,
                       "epochs": a.epochs, "batch": a.batch, "group": a.group, "max_len": a.max_len, "neg_depth": a.neg_depth,
-                      "train_frac": a.train_frac, "seeds": a.seeds},
+                      "train_frac": a.train_frac, "seeds": a.seeds, **({"frac_seed": a.frac_seed} if a.frac_seed else {})},
            "identity": {**bootstrap(ident, n_boot=a.n_boot), "top3_equals_logged": same},
            "n": {"fit_trajectories": len(Tf), "fit_steps": st.n, "test_questions": len(ident["r3"]), "passages": len(contents)},
            "conditions": {}, "contrasts": {}}

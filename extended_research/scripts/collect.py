@@ -110,6 +110,8 @@ section("2. Adapter capacity, data size, negatives, label threshold (replay Reca
 def ft_rows() -> list[str] | None:
     rows = []
     for p in sorted((XR / "ft").glob("*/ft_*.json")) if (XR / "ft").exists() else []:
+        if "_sub" in p.parent.name:                       # the extra random subsets have their own table (3b)
+            continue
         r = J(p)
         c = r["conditions"]
         g = lambda n: (f"{pts(c[n]['mean']['r3'])} ({d(c[n]['vs_identity']['r3'])})" if n in c else "—")  # noqa: E731
@@ -125,6 +127,48 @@ def ft_rows() -> list[str] | None:
 section("3. Full fine-tuning of the retriever (Agentic-R recipe), replay Recall@3", ft_rows(),
         "The encoder itself is trained (1 positive + 15 negatives + in-batch negatives, T = 0.01, lr 2e-5, 2 epochs). `both` = shared encoder, "
         "corpus re-encoded after training (the cited setting); `query` = passage index frozen. e5-large-v2 is the larger encoder.")
+
+# ------------------------------------------------------------------ 3b. small data: several random subsets
+def subsets() -> list[str] | None:
+    """C2 - C1 and C2 - size-matched C1 for each random subset of the training trajectories (subset 0 = jobs 02 / 03)."""
+    rows, n_sub = [], 0
+    for x in DS:
+        for f in ("0.1", "0.25"):
+            for method in ("adapter", "fine-tuning"):
+                per = {"C1": [], "C1-size-matched": []}
+                for k in range(5):
+                    sub = f"_sub{k}" if k else ""
+                    if method == "adapter":
+                        r = J(XR / "e2" / f"frac{f}{sub}" / f"e2_{x}.json")
+                        con = r["modes"]["q"]["contrasts"] if r else None
+                    else:
+                        r = J(XR / "ft" / f"e5-base-v2_query_q_frac{f}{sub}" / f"ft_{x}.json")
+                        con = r["contrasts"] if r else None
+                    for base in per:
+                        c = contrast(con, "C2", base) if con else None
+                        if c:
+                            per[base].append(c)
+                n_sub = max(n_sub, len(per["C1"]))
+                if len(per["C1"]) < 2:
+                    continue
+
+                def cell(v):
+                    vals = [100 * c["value"] for c in v]
+                    out_ = sum(1 for c in v if c["ci95"][0] > 0 or c["ci95"][1] < 0)
+                    pos = sum(1 for c in v if c["ci95"][0] > 0)
+                    return (" ".join(f"{a:+.1f}" for a in vals) + f" | {sum(vals) / len(vals):+.2f} | "
+                            f"{out_} of {len(v)} ({pos} positive)")
+                rows.append(f"| {NAME[x]} | {float(f):.0%} | {method} | {cell(per['C1'])} | {cell(per['C1-size-matched'])} |")
+    if not rows or n_sub < 2:
+        return None
+    return ["| dataset | data share | training | C2 − C1 per subset | mean | intervals excluding 0 | C2 − size-matched C1 per subset | mean | intervals excluding 0 |",
+            "|---|---|---|---|---|---|---|---|---|"] + rows
+
+
+section("3b. Small data: is C2 ahead of C1 when trajectories are scarce?", subsets(),
+        "Five random subsets of the training trajectories per share (the first is the one of sections 2 and 3). Each value is a paired "
+        "difference in Recall@3 points, averaged over the run's seeds; its own interval covers the test questions only, not the draw of "
+        "the subset, which is what the spread across the five values shows.")
 
 # ------------------------------------------------------------------ 4. replay ablations for the retrieval input
 def e3(tag: str, x: str, retr: str = "e5"):
