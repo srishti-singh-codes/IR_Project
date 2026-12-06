@@ -399,6 +399,54 @@ attention variant its own development questions chose.
       dataset, paired with that agent's own baseline). 2Wiki asks how much is two-option choice where such questions
       are common; the 7B run asks whether a larger agent recalls more.
 
+## 6 Dec, 19:30 — the ten papers of the literature survey, read in full
+
+20. **No paper tests evidence filtering, one leans against our demotion result, and one assumes what job 21 tests.**
+    (No experiment; the reading is in RESEARCH_NOTES section 7, with page numbers. Until now the notes on related
+    work came from abstracts.)
+    - **RQ1.** AgentIR, ITER, LRAT and Critic-R all keep only trajectories with a correct final answer, and none of
+      them compares that choice with anything, except LRAT's Table 3: a retriever trained on wrong-answer
+      trajectories keeps most of the gain (BrowseComp-Plus success for three agents: base 9.0 / 38.2 / 43.9, wrong
+      10.7 / 43.6 / 50.6, correct 11.8 / 45.3 / 52.6). None uses an evidence filter. Our tie is new among these ten
+      and agrees with the one neighbouring result.
+    - **Job 21.** PathRouter calls correct answers with low evidence overlap "shortcut" or "lucky" successes, finds
+      them in 16 to 27 % of its baseline's trajectories, and says they come from parametric memory, from three cases
+      and with no condition that removes the evidence. For Search-R1 3B our blocked run says they are read.
+    - **Demotion.** ITER trains the retriever to demote documents the agent has already opened and gains 5.8 points
+      of task success on BrowseComp-Plus (0.7 on a Wikipedia benchmark). Ours is a hard filter for an agent that
+      cannot reopen a passage; the supplement now says so and cites ITER.
+    - **RQ2.** The papers rank the inputs as we do (current reasoning best, earlier turns add nothing, retrieved
+      documents in the input hurt). But AgentIR's own table has an untuned 4B embedder gaining 3 to 6 points of
+      trajectory recall from the reasoning for three of four agents. Our null is a statement about E5-base on
+      Wikipedia multi-hop questions, not about reasoning-aware retrieval in general.
+    - **RQ3.** No paper uses attention as supervision. The reasoning-length weight of LRAT gives +0.4, +3.5 and −0.7
+      in its own ablation.
+    - **The submitted report's related-work section** holds against the full papers, with one imprecision: ITER's
+      default input has no reasoning.
+    - **What I had wrong.** On 6 Dec I predicted, from our E5 numbers, that reasoning added to an untuned encoder
+      would not raise the retrieval of new evidence in another team's BrowseComp-Plus study. AgentIR's Table 2 has
+      that row for the very backbone they use, and recall rises. I had not read the paper.
+
+    - **Queued after this** (the user's decision, 6 Dec): two jobs that run right after job 30.
+      `30b_label_ablations` (replay, ten seeds, three datasets, both inputs): label noise on G1 (10 / 25 / 50 / 100 %
+      of the positives replaced by a wrong passage, from ranks 11 to 50 or from the whole corpus), wrong-answer
+      trajectories against correct ones at equal size (LRAT's comparison, with our retrieval score and ten seeds),
+      no filter, evidence coverage whatever the answer, the four cells answer × evidence at one size, and
+      answer-bearing passages as positives. Every condition also gets answer-hit@3 (a top-3 passage contains the
+      answer string, whole words), which does not depend on the evidence annotation.
+      `30c_empty_search` (2,000 questions per dataset): every search returns nothing, so a correct answer can only
+      come from the agent's weights or a guess. That is the run PathRouter's memory explanation lacks.
+    - **One fact already, from building the conditions (no training).** The weak positives of C1 and C2 are almost
+      the same labels. Share of positive slots that are annotated evidence, sub-query input, 4,800 fit trajectories:
+      HotpotQA 45.5 % (C1) against 48.1 % (C2), MuSiQue 33.0 % against 36.5 %, 2Wiki 40.9 % against 41.5 %.
+      Trajectories with a wrong answer: 34.5 %, 22.0 %, 35.8 %. Evidence filtering changes which trajectories are
+      kept, not what a positive is, so a tie is the expected result; job 30b tests how far the share can fall.
+    - **A quirk seen while testing, not fixed.** The answer of a trajectory is the last `<answer>` in the whole
+      prompt, and the instruction text holds an example (`<answer> Beijing </answer>`). A trajectory that never
+      answers therefore gets "Beijing", and `has_answer` is always 1. In the three baseline test runs that is
+      23, 115 and 30 of 2,000 trajectories, and none of them is scored correct, so no reported
+      exact match changes. The summaries of the new runs count an answer from the generated text (`stopped == "eos"`).
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about

@@ -14,7 +14,7 @@ pilot_chunks() { ls downloadable_files/chunks/ | grep -E "^$1-test-c[0-9]of4-[0-
 
 # live <chunks...> : live rollouts with E5 under the fixed engine settings.  The agent server holds the GPU, so the
 # query encoder runs on the CPU (ER_DEVICE=cpu), as in every earlier live run.  Options come from the environment:
-# HISTORY_MODE, ADAPTER, TAG, EXCLUDE_READ, BLOCK_GOLD, AGENT, CORPUS, RETRIEVERS.
+# HISTORY_MODE, ADAPTER, TAG, EXCLUDE_READ, BLOCK_GOLD, EMPTY_SEARCH, AGENT, CORPUS, RETRIEVERS.
 live() { ER_DEVICE=cpu RETRIEVERS="${RETRIEVERS:-e5}" ENGINE=openai WORKERS="${WORKERS:-8}" bash scripts/run_chunk.sh "$@"; }
 
 # for jobs that use the GPU themselves (training, replay, attention): make sure no agent server is holding it

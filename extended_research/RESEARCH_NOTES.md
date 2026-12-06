@@ -1,6 +1,7 @@
 # Research notes for the extended experiments
 
-Written 5 Dec 2026. Everything below comes from web searches and from the reference repositories in `third_party/`.
+Written 5 Dec 2026; section 7 added 6 Dec after the ten papers of the literature survey were read in full.
+Sections 1 to 6 come from web searches and from the reference repositories in `third_party/`.
 Unless a line says "verified in the repository", I read abstracts, search summaries or a page's HTML through a
 fetch tool, not the full paper, so check the paper before citing a number.
 
@@ -150,3 +151,91 @@ https://arxiv.org/pdf/2610.10179 · https://arxiv.org/pdf/2610.20293 · https://
 https://arxiv.org/pdf/2610.06782 · https://arxiv.org/pdf/2611.07859 · https://arxiv.org/abs/2611.31266 ·
 https://arxiv.org/pdf/2611.16425 · https://arxiv.org/pdf/2610.05750 · https://arxiv.org/pdf/2611.30243 ·
 https://arxiv.org/pdf/2608.15956 · https://arxiv.org/abs/2602.19127 · https://aclanthology.org/2026.acl-long.1023/
+
+## 7. The ten papers of the literature survey, read in full (6 Dec 2026, evening)
+
+The PDFs are in `research/papers/litreture survey/`. Each was read end to end, appendices included, against a fixed
+list of questions, and the statements below were then checked against the text. Page numbers are PDF pages.
+Sections 1 to 6 above are still from abstracts unless they say otherwise, and the papers named there that are not
+among these ten (LiveBrowseComp, arXiv:2605.27881, QRHead, CoRe and the others) remain unchecked.
+
+### What each paper does, in the terms of our questions
+
+| paper | what is trained | which trajectories are kept | what a positive is | retriever input | what is reported |
+|---|---|---|---|---|---|
+| **AgentIR** (arXiv:2603.04384) | Qwen3-Embedding-4B, LoRA | correct final answer only: 250 of 500 rollouts, 5,238 instances (p6, p17). Not ablated. | top of an LLM reranking that is shown the true answer, with the gold documents prepended to the candidates | current reasoning + query | accuracy, recall over the whole trajectory. No seeds, no tests. |
+| **ITER** (arXiv:2608.27912) | Qwen3-Embedding-0.6B and 4B | correct only: 20,893 of 40,000 (p7). Not ablated. | documents opened after the search and judged relevant by an LLM verifier. Negatives in three tiers; "redundancy" negatives are documents opened earlier and judged relevant. | question + sub-query + earlier sub-queries. Reasoning is a variant, not the default. | task success, search recall. McNemar tests. |
+| **LRAT** (arXiv:2604.04949) | Qwen3-Embedding-0.6B, multilingual-e5-large-instruct | completed and judged correct: 26,482 of 34,619 (p6, p7) | browsed documents that an LLM judge says the next reasoning step uses; weighted by the length of that reasoning | sub-query only | success, evidence recall on BrowseComp-Plus. One agent seed, no tests. |
+| **Agentic-R** (Findings of ACL 2026) | e5-base-v2 | no trajectory filter; the label is per passage | top candidate if the agent, continued from that passage alone, answers correctly (GAC = 1) and an LLM relevance score is at least 60 (p4, p5) | question [SEP] sub-query | EM only. No retrieval metric, no seeds, no tests. |
+| **Critic-R** (arXiv:2606.00590) | stella_en_400M_v5 | correct final answer only (p4). Not ablated. | document sets a critic LLM accepted; sets it rejected in the same call are negatives | sub-query + an instruction rewritten by the critic | EM and F1 only. No tests. |
+| **PathRouter** (arXiv:2606.16409) | the agent (GRPO); no retriever | — | — | the agent's query | F1, EM, evidence overlap |
+| **Early Knowledge Alignment** (arXiv:2512.20144) | the agent (RL); no retriever | — | — | the question alone, once, before planning | EM, F1 |
+| **SIRA** (arXiv:2605.06647) | nothing | — | — | BM25 with LLM expansions | Recall@10, nDCG@10 |
+| **Revisiting Text Ranking in Deep Research** (SIGIR 2026) | nothing | — | — | the agent's query; an LLM rewrite with or without the reasoning | recall, accuracy |
+| **ADKE** (Zhao and Huang, CAICE 2026) | nothing | — | — | LLM rewrite, attention keywords, or both | MRR, MAP, NDCG@3, Recall |
+
+### What it means for our results
+
+**RQ1 (evidence filter against answer filter).** None of the ten tests it. Four papers keep only trajectories with a
+correct final answer (AgentIR, ITER, LRAT, Critic-R) and none of them compares that filter with another one, with
+one exception: LRAT's Table 3 (p15) trains on 10K correct and on 10K incorrect trajectories. BrowseComp-Plus success
+for three agents: base 9.0 / 38.2 / 43.9, incorrect 10.7 / 43.6 / 50.6, correct 11.8 / 45.3 / 52.6. Wrong-answer
+trajectories give most of the gain, and the authors say so. That is the nearest published result to ours and it
+points the same way: the quality label on a trajectory matters little. Agentic-R's label ablation (p8) removes the
+answer-correctness part or the relevance part of its per-passage label: average EM 42.26, 41.14, 40.60, no retrieval
+metric and no intervals. PathRouter applies the same distinction as ours to the agent's reward, not to a retriever:
+a "shortcut" or "lucky" success (answer correct, evidence overlap below 0.1) gets its advantage scaled by 0.5; that
+weight is never isolated from the other parts of the method (p4, p7).
+
+**Lucky answers (job 21).** PathRouter measures shortcut successes at 23, 27 and 16 % of its GRPO baseline's
+trajectories on HotpotQA, 2Wiki and MuSiQue (Figure 3, p7; 40 to 48 % of the correct ones by my arithmetic) and says
+they come from parametric memory, on the strength of three cases and no evidence-removed condition (p13 to p16). Our
+blocked run tests that assumption for Search-R1 3B and finds reading, not recall. Two things in the papers agree with
+our reading: LRAT reports that with a 30B agent accuracy falls to zero when no evidence document was browsed (p8,
+observational), and PathRouter's UAR metric (share of answer tokens absent from every retrieved passage, p5) is the
+same idea as our string test. PathRouter also has closed-book rows (3B, GRPO without retrieval: F1 25.3, 28.5, 8.1,
+p6), far above our 0.5 to 0.7 % exact match when the answer string is never shown. The settings differ too much to
+compare, but it suggests a run we do not have: the same agent with a search tool that returns nothing.
+
+**Demotion (jobs 04, 05).** ITER is the closest work and its result leans the other way. In its trajectories 52.1 %
+of the top-10 results from the second search on had appeared before (p5). Teaching the retriever to demote documents
+the agent has already opened ("redundancy negatives") raises BrowseComp-Plus success from 40.8 to 46.6 and search
+recall from .561 to .636; on the Wikipedia benchmark (InfoSeek-Eval) the same change is worth 0.7 points (p15). Our
+hard filter raised coverage and not exact match. The differences: learned demotion against a hard filter at
+inference; an agent that can reopen earlier documents against one that cannot; long web documents against Wikipedia
+paragraphs. Our result should be stated as holding for a hard filter on this agent, and ITER cited next to it.
+
+**RQ2 (what the retriever is given).** The papers agree with our ranking of inputs and disagree with our null for
+large instruction-following embedders. AgentIR's Table 3 (p10), with a retriever fine-tuned for each input: the
+current reasoning is best; earlier turns add nothing; adding the retrieved documents hurts. ITER's Table 3 (p15):
+adding visited documents or the agent's notes on them lowers recall; reasoning helps with the training agent and
+lowers recall with five unseen agents (p13, p14). Agentic-R: removing the question costs 0.7 EM, adding earlier
+queries costs up to 6 points with another agent (p8, p15). Against our statement that reasoning does not help an
+untuned retriever: AgentIR's Table 2 (p9) gives the untuned Qwen3-Embedding-4B with reasoning +6.2, +4.9, −0.2 and
++3.1 points of trajectory recall for four agents, and Revisiting Text Ranking gets +3.7 recall for an untuned 8B
+embedder when the reasoning passes through an LLM rewrite, with no gain from the rewrite alone and a loss for BM25
+(p9). Neither separates evidence the agent has not yet seen from evidence it re-finds, and none of the ten splits any
+input effect by search turn. Our null is therefore a statement about E5-base on Wikipedia multi-hop questions.
+
+**RQ3 (weights on positives) and attention.** No paper uses attention as supervision. The nearest thing is the
+reasoning-length weight of LRAT and ITER: in LRAT's ablation it adds +0.4, +3.5 and −0.7 points for three agents and
+is presented as a gain (Figure 7, p14). ADKE supports two of our observations by analogy: heads chosen on validation
+data beat the layer average (BM25 MRR 44.6 against 42.9), and with a dense retriever attention keywords alone do not
+beat the plain LLM rewrite (ANCE MRR 36.8 against 37.2; only rewrite plus keywords does, 39.5; p6).
+
+**Whether the retriever changes the answers.** On Wikipedia multi-hop questions the published gains are small and
+untested: Critic-Embed over its base, +1.4, +1.3 and +0.6 EM on HotpotQA, 2Wiki and MuSiQue (p7); Agentic-R over E5,
++0.5 to +5.3 EM (p7). On BrowseComp-Plus the retriever matters a great deal: accuracy 0.406 to 0.572 across retrievers,
+0.689 with reranking (Revisiting Text Ranking, p6, p8). The same paper reports accuracy 0.346, 0.422 and 0.421 for
+one agent and retriever under three versions of the serving library (p5), which is the run-to-run noise our
+single-machine baseline and seeds were meant to control.
+
+**Early Knowledge Alignment** retrieves once with the question alone before the agent plans and retrains the agent
+with those passages in its prompt (p4); it never joins the question to a sub-query. It is not evidence for or against
+our finding that the question helps the first search and hurts later ones.
+
+**The submitted report's related-work statements** were compared with the above and hold, with one imprecision:
+ITER's default input is the question, the sub-query and the earlier sub-queries; the reasoning is a variant.
+
+**Recipes.** The LRAT settings in section 3 are now checked against the paper (temperature 0.02, learning rate 1e-6,
+batch 32, group size 10, 2 epochs, maximum length 512; p13). ITER uses the same.

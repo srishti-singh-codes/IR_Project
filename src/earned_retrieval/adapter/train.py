@@ -42,6 +42,7 @@ import numpy as np
 import torch
 
 from ..device import get_device
+from ..eval.metrics import answer_in_text, is_yes_no, normalize_answer
 from ..eval.splits import dev_qids
 from ..paths import DATA, INDEX, corpus_name
 from ..retrieval.index import index_stem, load_corpus
@@ -243,7 +244,8 @@ def evaluate(rs: States, adapter, X, P) -> dict:
 
 
 def bootstrap(a: dict, b: dict | None = None, n_boot: int = 2000, seed: int = 0) -> dict:
-    """Question-level bootstrap of the means of `a`, or of the paired differences b - a."""
+    """Question-level bootstrap of the means of `a`, or of the paired differences b - a.  "ans3" (answer-hit, only
+    with --label-ablations) is NaN for yes/no questions and is averaged over the others."""
     n = len(a["r3"])
     idx = np.random.default_rng(seed).integers(0, n, size=(n_boot, n))
     out = {}
@@ -251,6 +253,11 @@ def bootstrap(a: dict, b: dict | None = None, n_boot: int = 2000, seed: int = 0)
         v = a[k] if b is None else b[k] - a[k]
         d = v[idx].mean(1)
         out[k] = {"value": float(v.mean()), "ci95": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))]}
+    if "ans3" in a and (b is None or "ans3" in b):
+        v = a["ans3"] if b is None else b["ans3"] - a["ans3"]
+        v = v[~np.isnan(v)]
+        d = v[np.random.default_rng(seed).integers(0, len(v), size=(n_boot, len(v)))].mean(1)
+        out["ans3"] = {"value": float(v.mean()), "ci95": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))]}
     return out
 
 
@@ -293,8 +300,158 @@ def self_checks(X, P, st: Steps, neg: torch.Tensor, c2m: Inst, att_y: dict, T: f
     return res
 
 
+# ----------------------------------------------------------------------------- label ablations (--label-ablations)
+class AnswerHit:
+    """Answer-hit@3 on the held-out states: for each question whose answer is a string (not yes/no), the share of
+    its states whose top-3 holds a passage that contains a gold answer string (whole words, SQuAD normalisation).
+    Unlike Recall@3 it does not depend on which passages were annotated as evidence.  NaN for yes/no questions."""
+
+    def __init__(self, rs: States, trajs: list[dict], norm):
+        self.rs, self.norm = rs, norm
+        self.answers = [r.get("answers") or [] for r in trajs]
+        self.usable = np.array([bool(a) and not is_yes_no(a) for a in self.answers])
+        self.q = rs.q.cpu().numpy()
+        self.cache: dict[tuple[int, int], bool] = {}
+
+    def has(self, qi: int, row: int) -> bool:
+        k = (qi, row)
+        if k not in self.cache:
+            self.cache[k] = answer_in_text(self.answers[qi], self.norm(row))
+        return self.cache[k]
+
+    def __call__(self, top3: torch.Tensor) -> np.ndarray:
+        rows, hit = top3.cpu().numpy(), np.zeros(self.rs.nq)
+        for qi, r in zip(self.q, rows):
+            if self.usable[qi]:
+                hit[qi] += any(self.has(int(qi), int(x)) for x in r)
+        out = hit / np.maximum(1, self.rs.n_states.cpu().numpy())
+        out[~self.usable] = np.nan
+        return out[self.rs.keep]
+
+
+def _subset(mask: torch.Tensor, n: int, seed: int = 0) -> torch.Tensor:
+    """n trajectories drawn with a recorded seed from a trajectory mask (all of them when it holds no more than n)."""
+    idx = mask.nonzero().squeeze(1).cpu()
+    out = torch.zeros(len(mask), dtype=torch.bool)
+    out[idx[torch.randperm(len(idx), generator=torch.Generator().manual_seed(seed))[:n]]] = True
+    return out.to(mask.device)
+
+
+@torch.no_grad()
+def _distractors(cand: torch.Tensor, rows: torch.Tensor, st: Steps, neg: torch.Tensor, width: int, seed: int):
+    """For each step in `rows`: `width` distinct passages from its candidate row that are not gold for the question,
+    not shown at the step and not among the step's negatives.  Returns [len(rows), width] ids and an ok mask."""
+    bad = isin_rows(cand, st.shown[rows]) | isin_rows(cand, st.gold[rows]) | isin_rows(cand, neg[rows])
+    bad |= torch.triu(cand[:, :, None] == cand[:, None, :], diagonal=1).any(1)        # a repeat of an earlier column
+    key = torch.rand(cand.shape, generator=torch.Generator().manual_seed(seed)).to(cand.device)
+    key[bad] = 2.0
+    order = key.argsort(1)[:, :width]
+    return cand.gather(1, order), ~bad.gather(1, order)
+
+
+@torch.no_grad()
+def label_ablations(a, st: Steps, Sf: list[dict], fit_trajs: list[dict], X, P, neg, norm) -> tuple[dict, dict, list]:
+    """Three questions about which labels carry the training signal (extended research, queued 6 Dec 2026).
+    Returns (conditions, counts, contrasts to report as (b, a) pairs).  Everything here shares the negatives, the
+    loss and the update budget of the RQ1 conditions; only the selected steps and their positives change.
+
+    1. Label noise.  G1 (positives = newly retrieved gold passages) with a share rho of its positive slots replaced
+       by a passage that is not gold: `G1-near<rho>` takes it from ranks 11-50 of the frozen retriever for that
+       step's input (a plausible wrong passage), `G1-random<rho>` from the whole corpus.  The replaced slots are
+       nested (the slots replaced at 10 % are replaced at 25 %) and the same for both sources.
+    2. Which trajectories.  `W` = every trajectory with a wrong answer (the comparison of LRAT's Table 3),
+       at equal size against C1 (`W-size-matched` when the wrong ones are more, `C1-at-W-size` when they are
+       fewer), `ALL` = no filter, `E` = full evidence coverage whatever the answer, and the four cells
+       answer x evidence at one size (`cell-...`, the size of the smallest cell).
+    3. Answer-bearing labels.  `A1` = positives are the newly shown passages that contain a gold answer string,
+       annotated as evidence or not (distant supervision as in DPR; needs no evidence annotation);
+       `A1-not-gold` = only those of them that are not annotated evidence.  Yes/no questions give no positives."""
+    dev, U = st.x.device, uniform_y(st.shown)
+    conds, pairs, n = {}, [], {}
+    has = torch.zeros(len(st.T), device=dev).index_add_(0, st.traj, torch.ones(st.n, device=dev)) > 0
+    cov = torch.tensor([t["e"] >= a.delta for t in st.T], dtype=torch.bool, device=dev)
+    assert bool((st.faithful == (st.C & cov)).all() and (st.lucky == (st.C & ~cov)).all())
+    gold_share = lambda sel, pos: float((isin_rows(pos[sel], st.gold[sel]) & (pos[sel] >= 0)).sum() / (pos[sel] >= 0).sum().clamp(min=1))  # noqa: E731
+
+    # ---- 2. which trajectories
+    correct, wrong = st.C & has, ~st.C & has
+    nC, nW = int(correct.sum()), int(wrong.sum())
+    masks = {"W": wrong, "ALL": has, "E": cov & has}
+    pairs += [("W", "C1"), ("ALL", "C1"), ("E", "C1"), ("E", "C2"), ("ALL", "C2")]
+    if nW > nC:                                             # the size-matched comparison: the larger group is cut down
+        masks["W-size-matched"] = _subset(wrong, nC)
+        pairs.append(("W-size-matched", "C1"))
+    elif nW < nC:
+        masks["C1-at-W-size"] = _subset(correct, nW)
+        pairs.append(("W", "C1-at-W-size"))
+    cells = {"faithful": st.C & cov & has, "lucky": st.C & ~cov & has, "wrong-evidence": ~st.C & cov & has,
+             "wrong-no-evidence": ~st.C & ~cov & has}
+    n_cell = min(int(m.sum()) for m in cells.values())
+    n["cells"] = {k: int(m.sum()) for k, m in cells.items()}
+    if n_cell >= 20:
+        masks.update({f"cell-{k}": _subset(m, n_cell) for k, m in cells.items()})
+        pairs += [(f"cell-{k}", "cell-faithful") for k in list(cells)[1:]]
+    for name, m in masks.items():
+        conds[name] = Inst(st, m[st.traj], st.shown, U, neg)
+    n["gold_share_of_positives"] = {"C1": gold_share(st.C[st.traj], st.shown), "C2": gold_share(st.faithful[st.traj], st.shown),
+                                    **{k: gold_share(m[st.traj], st.shown) for k, m in masks.items()}}
+
+    # ---- 1. label noise on G1
+    sel = (st.new_gold >= 0).any(1)
+    rows, W = sel.nonzero().squeeze(1), st.new_gold.shape[1]
+    key = torch.rand(st.new_gold.shape, generator=torch.Generator().manual_seed(a.noise_seed)).to(dev)
+    sources = {"near": topk_rows(X[st.x[rows]], P, 50)[:, 10:],
+               "random": torch.randint(0, P.shape[0], (len(rows), W + 8), generator=torch.Generator().manual_seed(a.noise_seed)).to(dev)}
+    n["noise"] = {}
+    for src, cand in sources.items():
+        d_, ok_ = _distractors(cand, rows, st, neg, W, a.noise_seed)
+        dis, ok = torch.full_like(st.new_gold, -1), torch.zeros_like(st.new_gold, dtype=torch.bool)
+        dis[rows], ok[rows] = d_, ok_
+        can = (st.new_gold >= 0) & ok
+        ranked = key[can].sort().values                     # the slots with the smallest keys are replaced: exact share, nested
+        for rho in [0.0] + list(a.noise):
+            k = int(round(rho * len(ranked)))
+            swap = can & (key <= ranked[k - 1]) if k > 0 else torch.zeros_like(can)
+            pos = torch.where(swap, dis, st.new_gold)
+            if rho == 0.0:
+                assert bool((pos == st.new_gold).all()), "noise 0 must be G1"
+                continue
+            assert not bool((isin_rows(pos[rows], st.gold[rows]) & swap[rows]).any() or isin_rows(pos[rows], neg[rows]).any())
+            name = f"G1-{src}{int(round(100 * rho))}"
+            conds[name] = Inst(st, sel, pos, uniform_y(pos), neg)
+            pairs.append((name, "G1"))
+            n["noise"][name] = {"replaced_share": float(swap[rows].sum() / (st.new_gold[rows] >= 0).sum()),
+                                "slots_without_a_distractor": int(((st.new_gold[rows] >= 0) & ~ok[rows]).sum())}
+
+    # ---- 3. answer-bearing labels
+    seen: dict[int, set] = {}
+    shown_rows = st.shown.cpu().tolist()
+    ab_new, ab_new_notgold, ab_any = [], [], 0
+    yn = [is_yes_no(r.get("answers") or []) for r in fit_trajs]
+    for i, s in enumerate(Sf):
+        row_of = dict(zip(s["shown"], shown_rows[i]))                             # shown is in the same order as the tensor row
+        ans, sn, g = fit_trajs[s["traj"]].get("answers") or [], seen.setdefault(s["traj"], set()), set(s["gold"])
+        hit = [] if (yn[s["traj"]] or not ans) else [d for d in s["shown"] if answer_in_text(ans, norm(row_of[d]))]
+        ab_any += bool(hit)
+        ab_new.append([row_of[d] for d in hit if d not in sn])
+        ab_new_notgold.append([row_of[d] for d in hit if d not in sn and d not in g])
+        sn.update(s["shown"])
+    for name, lists in (("A1", ab_new), ("A1-not-gold", ab_new_notgold)):
+        pos = pad(lists, W).to(dev)
+        s_ = (pos >= 0).any(1)
+        conds[name] = Inst(st, s_, pos, uniform_y(pos), neg)
+        n[name] = {"steps": int(s_.sum()), "positives": int((pos >= 0).sum()), "gold_share_of_positives": gold_share(s_, pos)}
+    ng = st.new_gold[rows]
+    in_ab = isin_rows(ng, pad(ab_new, W).to(dev)[rows]) & (ng >= 0)
+    n["A1"].update({"yes_no_trajectories": int(sum(yn)), "steps_with_an_answer_bearing_passage": ab_any,
+                    "G1_positives_that_are_answer_bearing": float(in_ab.sum() / (ng >= 0).sum())})
+    pairs += [("A1", "G1"), ("A1", "C1"), ("A1", "C2"), ("A1-not-gold", "A1")]
+    n["trajectories_with_steps"] = {"correct": nC, "wrong": nW, "evidence_complete": int((cov & has).sum()), "cell_size": n_cell}
+    return conds, n, pairs
+
+
 # ----------------------------------------------------------------------------- one input mode
-def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, P, device, out: Path) -> dict:
+def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, P, device, out: Path, norm=None) -> dict:
     t_start = time.time()
     dev_ids = dev_qids(r["qid"] for r in train_trajs)
     fit_trajs = [r for r in train_trajs if r["qid"] not in dev_ids]
@@ -336,6 +493,20 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
     g1 = Inst(st, (st.new_gold >= 0).any(1), st.new_gold, uniform_y(st.new_gold), neg)
     res["n"].update({"C1_steps": c1.n, "C1_trajectories": c1.n_traj, "C2_steps": c2.n, "C2_trajectories": c2.n_traj,
                      "C1_size_matched_steps": c1sm.n, "G1_steps": g1.n, "G1_trajectories": g1.n_traj})
+    lab, lab_pairs, ans_hit = {}, [], None
+    if a.label_ablations:
+        lab, n_lab, lab_pairs = label_ablations(a, st, Sf, fit_trajs, X, P, neg, norm)
+        res["n"]["label_ablations"] = {**n_lab, "conditions": {k: {"steps": v.n, "trajectories": v.n_traj} for k, v in lab.items()}}
+        ans_hit = AnswerHit(test, test_trajs, norm)
+        ident["ans3"] = ans_hit(ident["top3"])
+        res["identity"].update(bootstrap(ident, n_boot=a.n_boot))
+        res["n"]["test_questions_with_a_string_answer"] = int((~np.isnan(ident["ans3"])).sum())
+        print(f"[e2] label ablations: {json.dumps(res['n']['label_ablations'])}", flush=True)
+        print(f"[e2] identity answer-hit@3 {np.nanmean(ident['ans3']):.4f} on {res['n']['test_questions_with_a_string_answer']} "
+              f"test questions with a string answer", flush=True)
+        if a.dry_run:
+            return res
+    MK = METRICS + (("ans3",) if ans_hit else ())
 
     # ---- shared (T, lr, update budget), chosen once on C1 by development Recall@3 (seed 0)
     per_epoch = math.ceil(c1.n / a.batch_size)
@@ -407,9 +578,10 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
         conds = {k: conds[k] for k in ("C1", "C2", "C2-matched", "R3-A-mixed")}
     if want is not None:
         conds = {k: v for k, v in conds.items() if k.split("(")[0] in want}
+    conds.update(lab)                                                             # --label-ablations: always trained
 
     # ---- train every condition with the same seeds, evaluate on the held-out states
-    pq = {"identity": {k: ident[k] for k in METRICS}}
+    pq = {"identity": {k: ident[k] for k in MK}}
     for name, inst in conds.items():
         t0, runs, per_seed = time.time(), [], []
         for seed in a.seeds:
@@ -418,11 +590,14 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
             if not a.no_save:
                 torch.save({k: v.cpu() for k, v in ad.state_dict().items()}, out / f"{name}_seed{seed}.pt")
             runs.append({"seed": seed, "loss_first": l0, "loss_last": l1, "dev_r3": dev_r3(ad), **{k: float(ev[k].mean()) for k in METRICS}})
-            per_seed.append({k: ev[k] for k in METRICS})
-        pq[name] = {k: np.mean([p[k] for p in per_seed], axis=0) for k in METRICS}
+            if ans_hit:
+                ev["ans3"] = ans_hit(ev["top3"])
+                runs[-1]["ans3"] = float(np.nanmean(ev["ans3"]))
+            per_seed.append({k: ev[k] for k in MK})
+        pq[name] = {k: np.mean([p[k] for p in per_seed], axis=0) for k in MK}
         res["conditions"][name] = {"steps": inst.n, "trajectories": inst.n_traj, "runs": runs,
-                                   "mean": {k: float(np.mean([r[k] for r in runs])) for k in METRICS},
-                                   "seed_std": {k: float(np.std([r[k] for r in runs])) for k in METRICS},
+                                   "mean": {k: float(np.mean([r[k] for r in runs])) for k in MK},
+                                   "seed_std": {k: float(np.std([r[k] for r in runs])) for k in MK},
                                    "vs_identity": bootstrap(pq["identity"], pq[name], a.n_boot), "secs": round(time.time() - t0, 1)}
         c = res["conditions"][name]
         print(f"[e2] {d}/{mode} {name:18s} steps {inst.n:5d} traj {inst.n_traj:4d}  R@3 {c['mean']['r3']:.4f} "
@@ -432,6 +607,9 @@ def run_mode(a, mode: str, d: str, train_trajs, test_trajs, attention, pid2row, 
     for ca, cb in [("C1", "C2"), ("C1-size-matched", "C2"), ("C1", c3n), ("C2", c3n), ("C2", c4n), ("C1", "G1"), ("C2", "G1"),
                    (c3n, "G1"), (c4n, "G1"), ("C2-matched", "R3-A-mixed"), ("C2-matched", "R3-A-full"), ("C2-matched", "R3-B"),
                    ("C2-matched", "R3-C"), ("R3-B", "R3-A-mixed"), ("R3-C", "R3-A-mixed"), ("C2", "C2-matched")]:
+        if ca in pq and cb in pq:
+            res["contrasts"][f"{cb} - {ca}"] = bootstrap(pq[ca], pq[cb], a.n_boot)
+    for cb, ca in lab_pairs:
         if ca in pq and cb in pq:
             res["contrasts"][f"{cb} - {ca}"] = bootstrap(pq[ca], pq[cb], a.n_boot)
     np.savez_compressed(out / "per_question.npz", qids=np.array(test.qids)[test.keep],
@@ -469,6 +647,12 @@ def main(argv=None):
     ap.add_argument("--attention", default=None, help="attention jsonl(.gz) to use instead of the E1 file (e.g. head-selected scores)")
     ap.add_argument("--out-root", default=None, help="output folder (default results/ours/e2)")
     ap.add_argument("--no-save", action="store_true", help="do not keep the trained adapters (ablation sweeps)")
+    ap.add_argument("--label-ablations", action="store_true",
+                    help="also train the label ablations (label noise on G1, wrong-answer trajectories, answer-bearing labels; "
+                         "see label_ablations) and report answer-hit@3; use with --conds C1 C1-size-matched C2 G1")
+    ap.add_argument("--noise", type=float, nargs="+", default=[0.1, 0.25, 0.5, 1.0], help="shares of G1's positives to replace")
+    ap.add_argument("--noise-seed", type=int, default=0, help="which positive slots are replaced, and by which passages")
+    ap.add_argument("--dry-run", action="store_true", help="with --label-ablations: build the conditions, print their sizes, train nothing")
     a = ap.parse_args(argv)
     d, device = a.dataset, get_device()
     if a.smoke:
@@ -486,7 +670,13 @@ def main(argv=None):
     corpus = load_corpus(DATA / cn / "corpus.jsonl")
     emb_path = INDEX / cn / (index_stem(cn, corpus, a.retriever) + ".npy")
     pid2row = {c["id"]: i for i, c in enumerate(corpus)}
+    texts, _norm = ([c["contents"] for c in corpus] if a.label_ablations else None), {}
     del corpus
+
+    def norm(row: int) -> str:                                                    # normalised passage text, by corpus row
+        if row not in _norm:
+            _norm[row] = normalize_answer(texts[row])
+        return _norm[row]
     pemb = np.load(emb_path)
     assert pemb.shape[0] == len(pid2row), f"{emb_path}: {pemb.shape[0]} rows != {len(pid2row)} passages"
     P = torch.from_numpy(pemb).float().to(device)
@@ -500,9 +690,14 @@ def main(argv=None):
     for mode in a.inputs:
         out = root / d / mode
         out.mkdir(parents=True, exist_ok=True)
-        result["modes"][mode] = run_mode(a, mode, d, train_trajs, test_trajs, attention, pid2row, P, device, out)
+        r = run_mode(a, mode, d, train_trajs, test_trajs, attention, pid2row, P, device, out, norm)
+        if a.dry_run:
+            continue
+        result["modes"][mode] = r
         (root / f"e2_{d}.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         (root / f"TABLE1b_{d}.md").write_text(markdown(result), encoding="utf-8")
+    if a.dry_run:
+        return result
     print(markdown(result))
     print(f"[e2] done -> {root}", flush=True)
     return result

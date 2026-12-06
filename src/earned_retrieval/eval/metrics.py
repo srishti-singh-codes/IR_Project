@@ -19,6 +19,19 @@ def normalize_answer(s: str) -> str:
     return " ".join(s.split())
 
 
+def is_yes_no(answers: list[str]) -> bool:
+    """Every gold answer is "yes" or "no": such a string says nothing about which passage holds the answer."""
+    a = [normalize_answer(x) for x in answers or []]
+    return bool(a) and all(x in ("yes", "no") for x in a)
+
+
+def answer_in_text(answers: list[str], normalized_text: str) -> bool:
+    """Does a gold answer string occur, as whole words, in a text that normalize_answer was already applied to?
+    ("ten" is not found in "often".)  Used for answer-bearing passage labels and the answer-hit retrieval metric."""
+    t = f" {normalized_text} "
+    return any(f" {a} " in t for a in map(normalize_answer, answers or []) if a)
+
+
 def em(pred: str | None, golds: list[str]) -> float:
     if pred is None:
         return 0.0

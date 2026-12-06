@@ -36,6 +36,8 @@ Work done after the course submission, on the branch `extended-research`. The su
 | `20_heads` | Attention from heads selected with the QRHead / CoRe scores instead of layer averages, for RQ3 (signal quality, adapter conditions) and RQ2 (history selection). | GPU | 3 h |
 | `21_blockgold` | Evidence-blocked rollouts: gold passages can never be retrieved. How much EM survives? | agent server | 1.8 h |
 | `30_live_seeds` | Adapter seeds 1 and 2 live on MuSiQue for C1 and C2: does the "+2 EM" survive reseeding? | agent server | 3.7 h |
+| `30b_label_ablations` | Which labels carry the adapter's training signal? (1) Label noise: the gold-passage condition with 10 / 25 / 50 / 100 % of its positives replaced by a wrong passage, a near one or a random one. (2) Wrong-answer trajectories against correct ones at equal size (the comparison of LRAT's Table 3), no filter at all, evidence coverage whatever the answer, and the four cells answer × evidence. (3) Answer-bearing passages as positives. Ten seeds, three datasets, both inputs; also scores answer-hit@3. | GPU | 50 min |
+| `30c_empty_search` | Closed-book rollouts: every search returns nothing. How much does the agent answer from its own weights? The direct test of the memory explanation for lucky answers (PathRouter). 2,000 questions on each of the three datasets. | agent server | 3 h at most |
 | `31_retrievers_rerank` | The same search states with BM25, Agentic-R, Critic-Embed; reranking the top 20 after adding history. | internet, GPU | 3 h |
 | `32_adapter_depth20` | Repairs one cell of job 02: negatives from the top 20 (8 of them; 16 cannot be drawn). | GPU | 5 min |
 | `32b_bigger_agent` | Search-R1 7B as the agent, 4-bit (it does not fit 8 GB otherwise): E5, question + sub-query, C2 adapter, and E5 with the gold passages blocked, on 500 questions. An attempt; fails cleanly if the server does not start or the 30.5 GB checkpoint has not finished downloading. Was job 12. | internet, agent server | 2.7 h |
@@ -45,7 +47,7 @@ Work done after the course submission, on the branch `extended-research`. The su
 | `34_bigger_encoder_both` | An attempt: the same with e5-large-v2 on MuSiQue, C1 against C2, batch of 4. | GPU | 2.5 h |
 | `35_finetune_both_seed1` | Second seed of job 33. | GPU | 5 h |
 
-About 25 hours up to job 32, and 13 more for jobs 33 to 35 (the expensive fine-tuning runs, placed last on purpose).
+About 29 hours up to job 32d, and 13 more for jobs 33 to 35 (the expensive fine-tuning runs, placed last on purpose).
 Jobs are independent: a failed job is recorded and the queue goes on.
 
 **What went wrong on 5 Dec.** The first version of job 03 ran the both-tower fine-tuning with a batch of 16 queries.

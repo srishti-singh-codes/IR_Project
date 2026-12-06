@@ -130,7 +130,8 @@ class SearchR1Agent:
         return self.gen.generate(prompt)
 
     def run(self, qid: str, question: str, retriever: Retriever, history_mode: str = "subquery",
-            exclude_read: bool = False, gold_ids: list[str] | None = None, block_gold: bool = False) -> Trajectory:
+            exclude_read: bool = False, gold_ids: list[str] | None = None, block_gold: bool = False,
+            empty_search: bool = False) -> Trajectory:
         prompt = self.build_prompt(question)
         turns, read, past_q, stopped = [], set(), [], "max_turns"
         blocked = set(gold_ids or []) if block_gold else set()     # evidence-blocked condition: gold is never returned
@@ -161,7 +162,9 @@ class SearchR1Agent:
             if hasattr(retriever, "index") and getattr(getattr(retriever.index, "encoder", None), "name", "") == "agentic-r":
                 kw["question"] = question
             rq = sq
-            if history_mode in ("Qq", "Qq_reasoning"):
+            if empty_search:           # closed-book condition: every search comes back empty (<information></information>)
+                hits = []
+            elif history_mode in ("Qq", "Qq_reasoning"):
                 rq = retriever.live_input.build(history_mode, question, sq, reasoning)
                 hits = retriever(rq, exclude=(read | blocked) if exclude_read else (blocked or None), verbatim=True)
             else:
@@ -234,7 +237,8 @@ class _Progress:
 
 def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict], out_path: Path,
                 history_mode: str = "subquery", exclude_read: bool = False, resume: bool = True,
-                meta: dict | None = None, workers: int = 1, block_gold: bool = False) -> list[Trajectory]:
+                meta: dict | None = None, workers: int = 1, block_gold: bool = False,
+                empty_search: bool = False) -> list[Trajectory]:
     """Append one json record per question to out_path (resumable by qid). `meta` (machine / engine / commit /
     chunk …, see paths.run_meta) is merged into every record so merged chunk results stay attributable.
     `workers > 1` runs that many questions concurrently; only meaningful for a server engine (openai), where the
@@ -270,7 +274,8 @@ def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict]
     def one(ex):
         t0 = time.time()
         try:
-            tr = agent.run(ex["id"], ex["question"], retriever, history_mode, exclude_read, ex.get("gold_ids"), block_gold)
+            tr = agent.run(ex["id"], ex["question"], retriever, history_mode, exclude_read, ex.get("gold_ids"), block_gold,
+                           empty_search)
         except Exception as e:  # noqa: BLE001 - log, skip, retry on the next resume
             failed.append(ex["id"])
             print(f"[error] {ex['id']}: {type(e).__name__}: {str(e)[:200]} (skipped; rerun the command to retry)", flush=True)
@@ -278,7 +283,8 @@ def run_dataset(agent: SearchR1Agent, retriever: Retriever, examples: list[dict]
         rec = {"qid": tr.qid, "question": tr.question, "answer": tr.answer, "n_search": tr.n_search,
                "stopped": tr.stopped, "turns": [vars(u) for u in tr.turns], "raw": tr.raw,
                "gold_ids": ex.get("gold_ids", []), "answers": ex.get("answers", []),
-               "history_mode": history_mode, "exclude_read": exclude_read, "block_gold": block_gold, "secs": round(time.time() - t0, 1),
+               "history_mode": history_mode, "exclude_read": exclude_read, "block_gold": block_gold,
+               "empty_search": empty_search, "secs": round(time.time() - t0, 1),
                **(meta or {})}
         with wlock:
             with open(out_path, "a", encoding="utf-8") as f:
