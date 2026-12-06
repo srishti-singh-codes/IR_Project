@@ -16,18 +16,28 @@ Work done after the course submission, on the branch `extended-research`. The su
 |---|---|---|---|
 | `01_baseline_laptop` | Removes the two-machine mix from the live baseline: the 9 baseline chunks the Mac ran are rerun on the laptop. | agent server | 30 min |
 | `02_adapter_ablations` | Is the small adapter the ceiling? Rank 4 / 16 / 64 / 256 / 768 (a full linear map). Do the fixed choices matter? Negatives 4 / 64, from the top 20 / 1,000 / random; 10 / 25 / 50 % of the training trajectories; faithful at 50 % coverage. | GPU | 30 min |
-| `03_finetune` | Full fine-tuning of E5 with the Agentic-R recipe under C1 / size-matched C1 / C2 / G1: query side only, both sides (corpus re-encoded), and with a quarter of the data. | GPU | 3 h |
+| `03_finetune` | Full fine-tuning of E5 with the Agentic-R recipe under C1 / size-matched C1 / C2 / G1, index frozen (all encoder weights learn through the query side), with 10 / 25 / 50 / 100 % of the training trajectories. | GPU | 15 min |
 | `04_replay_ablations` | Read-passage demotion in replay; history budget 32 / 128 / 256. Also writes the per-state scores the breakdown needs. | GPU | 30 min |
 | `05_demotion_live` | Read-passage demotion live, with question + sub-query and with the sub-query, both datasets. | agent server | 3.7 h |
 | `10_twowiki` | Third dataset, 2WikiMultiHopQA: data, index, 7,000 rollouts, E1, E2, E3, fine-tuning. | internet, both | 5 h |
-| `11_bigger_encoder` | e5-large-v2 fine-tuned with the same recipe under C1 / C2 / G1. | internet, GPU | 2 h |
+| `11_bigger_encoder` | e5-large-v2 fine-tuned with the same recipe (index frozen). | internet, GPU | 40 min |
 | `12_bigger_agent` | Search-R1 7B as the agent, 4-bit (it does not fit 8 GB otherwise): E5, question + sub-query, C2 adapter on 500 questions. An attempt; fails cleanly if the server does not start. | internet, agent server | 2 h |
 | `20_heads` | Attention from heads selected with the QRHead / CoRe scores instead of layer averages, for RQ3 (signal quality, adapter conditions) and RQ2 (history selection). | GPU | 3 h |
 | `21_blockgold` | Evidence-blocked rollouts: gold passages can never be retrieved. How much EM survives? | agent server | 1.8 h |
 | `30_live_seeds` | Adapter seeds 1 and 2 live on MuSiQue for C1 and C2: does the "+2 EM" survive reseeding? | agent server | 3.7 h |
 | `31_retrievers_rerank` | The same search states with BM25, Agentic-R, Critic-Embed; reranking the top 20 after adding history. | internet, GPU | 3 h |
+| `32_adapter_depth20` | Repairs one cell of job 02: negatives from the top 20 (8 of them; 16 cannot be drawn). | GPU | 5 min |
+| `33_finetune_both` | Fine-tuning in the cited paper's own setting: the passage side learns too and the corpus is re-encoded after every run. Batch of 8 queries (16 do not fit 8 GB), seed 0. | GPU | 5.5 h |
+| `34_bigger_encoder_both` | An attempt: the same with e5-large-v2 on MuSiQue, C1 against C2, batch of 4. | GPU | 2.5 h |
+| `35_finetune_both_seed1` | Second seed of job 33. | GPU | 5 h |
 
-About 29 hours in total. Jobs are independent: a failed job is recorded and the queue goes on.
+About 25 hours up to job 32, and 13 more for jobs 33 to 35 (the expensive fine-tuning runs, placed last on purpose).
+Jobs are independent: a failed job is recorded and the queue goes on.
+
+**What went wrong on 5 Dec.** The first version of job 03 ran the both-tower fine-tuning with a batch of 16 queries.
+That needs about 7 GB; on Windows the driver does not fail but overflows into system memory, and the job crawled at
+8.7 s per update for 5.5 hours before it was noticed and stopped. `finetune.py` now caps its GPU memory, prints the
+seconds per update, never changes the batch by itself, and `--abort-slower-than` ends a crawling run.
 
 ## Running it (from the Mac)
 

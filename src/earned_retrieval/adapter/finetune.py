@@ -7,7 +7,9 @@ contrastive loss over [1 positive + 15 sampled negatives] of the query plus ever
 What differs from their script, and why: one 8 GB GPU instead of eight, so the batch is 16 queries (their effective
 batch is 8 x 32) and the maximum length is 256 tokens (the length the index is built with) instead of 512; the
 negatives come from the frozen retriever's top-100 (they sample lower-ranked candidates of their 20 labelled ones).
-None of these is tuned on our data.
+None of these is tuned on our data.  With --tower both, 16 queries x 16 passages need about 7 GB and do not fit an
+8 GB card, so those runs are given --batch 8 (128 passages per update); the batch is part of the recorded recipe and
+is never changed inside a run.
 
   --tower both   their setting: the shared encoder changes, so the corpus is re-encoded after training
   --tower query  the passage index stays frozen; only the query side learns (the same data and loss)
@@ -282,17 +284,12 @@ def main(argv=None):
         runs, per_seed, t0 = [], [], time.time()
         for seed in a.seeds:
             batch = a.batch
-            while True:
-                enc.model.load_state_dict(init_state)
-                try:
-                    info = train_run(enc, a, a.tower, steps, pos, neg, texts_q, contents, P0, seed, batch)
-                    break
-                except torch.cuda.OutOfMemoryError:
-                    torch.cuda.empty_cache()
-                    batch //= 2
-                    print(f"[ft] out of GPU memory: retrying {cond} seed {seed} with batch {batch}", flush=True)
-                    if batch < 2:
-                        raise
+            enc.model.load_state_dict(init_state)
+            try:
+                info = train_run(enc, a, a.tower, steps, pos, neg, texts_q, contents, P0, seed, batch)
+            except torch.cuda.OutOfMemoryError:       # the batch is never shrunk silently: all conditions share one recipe
+                raise SystemExit(f"[ft] batch {batch} does not fit the GPU under the memory cap ({cond}, seed {seed}); "
+                                 f"rerun with --batch {batch // 2}")
             P = enc.encode(contents, "passage: ") if a.tower == "both" else P0
             ev, _ = evaluate_now(P)
             del P
