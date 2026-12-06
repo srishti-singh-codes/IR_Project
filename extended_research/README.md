@@ -21,12 +21,13 @@ Work done after the course submission, on the branch `extended-research`. The su
 | `05_demotion_live` | Read-passage demotion live, with question + sub-query and with the sub-query, both datasets. | agent server | 3.7 h |
 | `10_twowiki` | Third dataset, 2WikiMultiHopQA: data, index, 7,000 rollouts, E1, E2, E3, fine-tuning. | internet, both | 5 h |
 | `11_bigger_encoder` | e5-large-v2 fine-tuned with the same recipe (index frozen). | internet, GPU | 40 min |
-| `12_bigger_agent` | Search-R1 7B as the agent, 4-bit (it does not fit 8 GB otherwise): E5, question + sub-query, C2 adapter on 500 questions. An attempt; fails cleanly if the server does not start. | internet, agent server | 2 h |
+| `11b_bigger_encoder_musique` | Repairs job 11: its MuSiQue half went over the memory cap (HotpotQA peaked at 6.25 of the 6.4 GB allowed). Same recipe, cap raised to 92 %. | GPU | 20 min |
 | `20_heads` | Attention from heads selected with the QRHead / CoRe scores instead of layer averages, for RQ3 (signal quality, adapter conditions) and RQ2 (history selection). | GPU | 3 h |
 | `21_blockgold` | Evidence-blocked rollouts: gold passages can never be retrieved. How much EM survives? | agent server | 1.8 h |
 | `30_live_seeds` | Adapter seeds 1 and 2 live on MuSiQue for C1 and C2: does the "+2 EM" survive reseeding? | agent server | 3.7 h |
 | `31_retrievers_rerank` | The same search states with BM25, Agentic-R, Critic-Embed; reranking the top 20 after adding history. | internet, GPU | 3 h |
 | `32_adapter_depth20` | Repairs one cell of job 02: negatives from the top 20 (8 of them; 16 cannot be drawn). | GPU | 5 min |
+| `32b_bigger_agent` | Search-R1 7B as the agent, 4-bit (it does not fit 8 GB otherwise): E5, question + sub-query, C2 adapter on 500 questions. An attempt; fails cleanly if the server does not start or the 30.5 GB checkpoint has not finished downloading. Was job 12. | internet, agent server | 2 h |
 | `33_finetune_both` | Fine-tuning in the cited paper's own setting: the passage side learns too and the corpus is re-encoded after every run. Batch of 8 queries (16 do not fit 8 GB), seed 0. | GPU | 5.5 h |
 | `34_bigger_encoder_both` | An attempt: the same with e5-large-v2 on MuSiQue, C1 against C2, batch of 4. | GPU | 2.5 h |
 | `35_finetune_both_seed1` | Second seed of job 33. | GPU | 5 h |
@@ -38,6 +39,11 @@ Jobs are independent: a failed job is recorded and the queue goes on.
 That needs about 7 GB; on Windows the driver does not fail but overflows into system memory, and the job crawled at
 8.7 s per update for 5.5 hours before it was noticed and stopped. `finetune.py` now caps its GPU memory, prints the
 seconds per update, never changes the batch by itself, and `--abort-slower-than` ends a crawling run.
+
+**What went wrong on 6 Dec.** Job 11 lost its MuSiQue half to the memory cap (repaired by job 11b). Job 12 then sat
+for three hours downloading the 7B agent (30.5 GB, not the 15 GB the job assumed; the connection stalled at
+21.6 GB) while the GPU was idle. It was stopped by hand; the download continues in its own tmux session (`dl`)
+and the job runs later as `32b_bigger_agent`, where it can wait at most 30 minutes for the files.
 
 ## Running it (from the Mac)
 

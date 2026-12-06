@@ -33,6 +33,7 @@ Output: results/ours/xr/ft/<tag>/ft_<dataset>.json (+ per_question_<dataset>.npz
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import os
 import random
@@ -131,6 +132,7 @@ def train_run(enc: Encoder, a, tower: str, steps: torch.Tensor, pos: torch.Tenso
     scaler = torch.amp.GradScaler("cuda", enabled=enc.amp)
     steps_cpu, pos_cpu, neg_cpu = steps.cpu(), pos.cpu(), neg.cpu()
     losses, t0 = [], time.time()
+    gc.collect()                                   # the previous run's optimizer state must be gone before this one allocates its own
     release_gpu(enc.device)
     if enc.amp:
         torch.cuda.reset_peak_memory_stats()
@@ -157,9 +159,10 @@ def train_run(enc: Encoder, a, tower: str, steps: torch.Tensor, pos: torch.Tenso
             scaler.update()
             sched.step()
             losses.append(float(loss.detach()))
-            if tower == "both" and (len(losses) in (10, 50) or len(losses) % 200 == 0):
+            if len(losses) in (10, 50) or len(losses) % 200 == 0:
                 rate = (time.time() - t0) / len(losses)
-                print(f"[ft]   update {len(losses)}/{total}  loss {np.mean(losses[-10:]):.3f}  {rate:.2f} s/update", flush=True)
+                if tower == "both":
+                    print(f"[ft]   update {len(losses)}/{total}  loss {np.mean(losses[-10:]):.3f}  {rate:.2f} s/update", flush=True)
                 if a.abort_slower_than and len(losses) >= 50 and rate > a.abort_slower_than:
                     raise RuntimeError(f"{rate:.1f} s per update, above --abort-slower-than {a.abort_slower_than}: the GPU is very likely "
                                        f"overflowing into system memory; lower --batch or ER_GPU_MEM_FRAC")
@@ -306,7 +309,7 @@ def main(argv=None):
         v = c["vs_identity"]["r3"]
         print(f"[ft] {d} {cond:16s} steps {len(steps):5d}  R@3 {c['mean']['r3']:.4f} (Δ {v['value']:+.4f} [{v['ci95'][0]:+.4f}, {v['ci95'][1]:+.4f}]) "
               f"R@10 {c['mean']['r10']:.4f} cov {c['mean']['cov']:.4f}  {c['secs']}s"
-              + (f"  {runs[-1]['secs_per_update']} s/update, peak {runs[-1].get('peak_gpu_gb', '-')} GB, batch {runs[-1]['batch']}" if a.tower == "both" else ""), flush=True)
+              f"  {runs[-1]['secs_per_update']} s/update, peak {runs[-1].get('peak_gpu_gb', '-')} GB, batch {runs[-1]['batch']}", flush=True)
         save()
     for ca, cb in CONTRASTS:
         if ca in pq and cb in pq:
