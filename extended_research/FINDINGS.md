@@ -79,6 +79,14 @@ replay; the live run is job 05)
   [+4.1, +6.6], lucky share of correct answers 48 % → 43 %. Against the sub-query baseline the input stays 5.2 EM
   points behind [−6.8, −3.5] (5.6 without demotion). The agent finds clearly more evidence and answers no better, so
   the replay reading holds live: repeats are not why this input loses on MuSiQue.
+- *Live, second cell (6 Dec, 01:15; MuSiQue, sub-query, 2,000 questions).* Demotion against the laptop-only sub-query
+  baseline: EM −1.0 [−2.5, +0.5], F1 −1.1 [−2.6, +0.5], trajectory recall +2.5 [+1.4, +3.4], all gold passages found
+  +3.0 [+1.7, +4.5], lucky share 40 % → 34 %, turns 2.62 → 2.72. The same pattern with the project's standard input:
+  more evidence reaches the agent and the answers do not improve (the point estimate is slightly negative). With
+  demotion on both inputs, question + sub-query is still 4.2 EM points behind the sub-query [−5.9, −2.5]. On MuSiQue
+  the extra gold passages are not what the agent is missing. In counts: correct answers 389 → 369, of which earned
+  (all gold passages retrieved) 235 → 242 and lucky 154 → 127; the lucky share falls because lucky answers drop, with
+  almost no gain in earned ones. The two HotpotQA cells are still running.
 
 **8. One place where attention-selected history wins: a very tight budget on MuSiQue.** B6 − B2 on NewGoldRecall@3 per
 history budget:
