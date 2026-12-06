@@ -254,7 +254,7 @@ in every row).
   intervals understate the noise of training-set comparisons (point 11); lucky answers concentrate in bridge-comparison
   questions (point 12).
 
-## 6 Dec, 13:30 — job 20, HotpotQA half (the MuSiQue half is still running)
+## 6 Dec, 13:05 — job 20, HotpotQA half (the MuSiQue half is still running)
 
 **16. Selected heads read the evidence far better than a layer average, and on HotpotQA nothing downstream changes**
 (job 20; heads chosen on the 200 development questions with the published QRHead and CoRe scores, then fixed;
@@ -317,8 +317,8 @@ queue (jobs 33 to 35, about 13 hours), so they no longer block anything.
 - **The pull script copied about 4 GB it was meant to skip.** `todo/pull_results.sh` excludes cache files by pattern,
   and since I added `nullglob` for the third dataset (commit a68304f) the laptop's shell dropped every unquoted
   `--exclude=*.x` option, because it matched no file name. Each pull since then copied the query caches and one
-  encoder index (3 GB for one file) and took 25 minutes instead of two. Found at 13:10 when a pull would not finish;
-  the patterns are now quoted and the same copy is 190 MB. No result was affected. About 3.7 GB of cache files sit
+  encoder index: 4.4 GB instead of 190 MB, one file of 3 GB among them. Found at 13:00 when a pull took minutes
+  instead of seconds; the patterns are now quoted. No result was affected. About 3.7 GB of cache files sit
   under `results/ours/` on the Mac (git-untracked) and can be deleted.
 - **Job 10 ran its attention conditions with the other datasets' layer choice**, a default I had not overridden for
   the new dataset. Job 10b repeated them with the variant 2Wiki's development questions chose, and the sign of the
