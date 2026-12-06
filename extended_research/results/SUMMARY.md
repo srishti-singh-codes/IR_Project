@@ -16,6 +16,8 @@ Baseline `e5_subquery_laptop`: all 2,000 questions from the laptop, like every o
 | e5_subquery_adapter-C1_seed0 | 2000 | 0.471 | +0.011 [-0.005, +0.028] | 0.588 | +0.011 [-0.005, +0.026] | 0.835 | -0.006 [-0.015, +0.003] | 0.709 | -0.006 [-0.023, +0.009] | 0.145 | 2.01 |
 | e5_subquery_adapter-C2_seed0 | 2000 | 0.462 | +0.002 [-0.015, +0.018] | 0.585 | +0.007 [-0.010, +0.024] | 0.848 | +0.006 [-0.003, +0.016] | 0.733 | +0.017 [+0.001, +0.033] | 0.135 | 1.99 |
 | e5_subquery_adapter-G1_seed0 | 2000 | 0.458 | -0.002 [-0.019, +0.016] | 0.576 | -0.002 [-0.018, +0.015] | 0.836 | -0.005 [-0.014, +0.004] | 0.710 | -0.005 [-0.022, +0.011] | 0.139 | 1.99 |
+| e5_Qq_norepeat | 2000 | 0.432 | -0.028 [-0.046, -0.009] | 0.545 | -0.033 [-0.050, -0.014] | 0.886 | +0.045 [+0.036, +0.056] | 0.792 | +0.077 [+0.059, +0.095] | 0.090 | 2.11 |
+| e5_subquery_norepeat | 2000 | 0.447 | -0.013 [-0.029, +0.004] | 0.559 | -0.018 [-0.034, -0.002] | 0.863 | +0.022 [+0.015, +0.030] | 0.750 | +0.035 [+0.021, +0.048] | 0.120 | 2.13 |
 ### musique (test) — live runs against `e5_subquery_laptop`
 | run | n (paired) | EM | Δ EM | F1 | Δ F1 | Rec. | Δ Rec. | Full | Δ Full | lucky/correct | turns |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -27,6 +29,7 @@ Baseline `e5_subquery_laptop`: all 2,000 questions from the laptop, like every o
 | e5_subquery_adapter-C2_seed0 | 2000 | 0.212 | +0.018 [+0.002, +0.035] | 0.295 | +0.021 [+0.004, +0.038] | 0.546 | +0.017 [+0.005, +0.029] | 0.270 | +0.016 [-0.001, +0.033] | 0.351 | 2.61 |
 | e5_subquery_adapter-G1_seed0 | 2000 | 0.212 | +0.018 [+0.000, +0.035] | 0.292 | +0.018 [+0.000, +0.034] | 0.560 | +0.032 [+0.019, +0.044] | 0.275 | +0.021 [+0.004, +0.039] | 0.394 | 2.63 |
 | e5_Qq_norepeat | 2000 | 0.142 | -0.052 [-0.068, -0.035] | 0.212 | -0.062 [-0.079, -0.045] | 0.454 | -0.074 [-0.087, -0.062] | 0.199 | -0.054 [-0.071, -0.037] | 0.425 | 2.78 |
+| e5_subquery_norepeat | 2000 | 0.184 | -0.010 [-0.025, +0.005] | 0.264 | -0.011 [-0.026, +0.005] | 0.553 | +0.025 [+0.014, +0.034] | 0.284 | +0.030 [+0.017, +0.045] | 0.344 | 2.72 |
 
 ## 2. Adapter capacity, data size, negatives, label threshold (replay Recall@3)
 
@@ -57,12 +60,30 @@ The encoder itself is trained (1 positive + 15 negatives + in-batch negatives, T
 |---|---|---|---|---|---|---|---|---|---|---|
 | HotpotQA | e5-base-v2 | query | 1 | 63.9 | 64.3 (+0.4 [-0.0, +0.7]) | 64.1 (+0.2 [-0.2, +0.5]) | 64.1 (+0.2 [-0.2, +0.5]) | 64.9 (**+1.0 [+0.5, +1.4]**) | -0.2 [-0.4, +0.1] | +0.0 [-0.2, +0.3] |
 | MuSiQue | e5-base-v2 | query | 1 | 31.5 | 33.4 (**+1.8 [+1.5, +2.2]**) | 33.4 (**+1.9 [+1.5, +2.3]**) | 33.4 (**+1.9 [+1.5, +2.3]**) | 35.7 (**+4.1 [+3.6, +4.7]**) | +0.1 [-0.2, +0.3] | -0.0 [-0.3, +0.2] |
+| 2Wiki | e5-base-v2 | query | 1 | 56.5 | 57.1 (**+0.6 [+0.3, +0.9]**) | 57.3 (**+0.8 [+0.5, +1.1]**) | 57.3 (**+0.8 [+0.5, +1.1]**) | 58.2 (**+1.7 [+1.2, +2.1]**) | +0.2 [-0.0, +0.4] | -0.0 [-0.2, +0.2] |
 | HotpotQA | e5-base-v2 | query | 0.1 | 63.9 | 64.2 (+0.3 [-0.0, +0.6]) | 64.2 (+0.2 [-0.1, +0.6]) | 64.1 (+0.1 [-0.2, +0.5]) | 64.7 (**+0.7 [+0.3, +1.1]**) | -0.2 [-0.4, +0.1] | -0.1 [-0.4, +0.2] |
 | MuSiQue | e5-base-v2 | query | 0.1 | 31.5 | 33.5 (**+1.9 [+1.6, +2.3]**) | 33.0 (**+1.5 [+1.2, +1.8]**) | 33.9 (**+2.3 [+2.0, +2.7]**) | 36.4 (**+4.8 [+4.3, +5.5]**) | **+0.4 [+0.1, +0.6]** | **+0.8 [+0.6, +1.1]** |
 | HotpotQA | e5-base-v2 | query | 0.25 | 63.9 | 64.1 (+0.1 [-0.3, +0.5]) | 64.1 (+0.2 [-0.1, +0.5]) | 64.1 (+0.1 [-0.2, +0.4]) | 64.5 (**+0.5 [+0.1, +1.0]**) | +0.0 [-0.2, +0.2] | -0.1 [-0.3, +0.1] |
 | MuSiQue | e5-base-v2 | query | 0.25 | 31.5 | 33.2 (**+1.7 [+1.4, +2.1]**) | 33.7 (**+2.1 [+1.8, +2.5]**) | 33.8 (**+2.3 [+1.9, +2.7]**) | 36.1 (**+4.6 [+4.0, +5.1]**) | **+0.6 [+0.4, +0.8]** | +0.2 [-0.1, +0.4] |
 | HotpotQA | e5-base-v2 | query | 0.5 | 63.9 | 64.1 (+0.1 [-0.2, +0.5]) | 64.3 (+0.3 [-0.0, +0.7]) | 64.0 (+0.1 [-0.2, +0.4]) | 64.9 (**+1.0 [+0.5, +1.5]**) | -0.1 [-0.3, +0.2] | **-0.2 [-0.5, -0.0]** |
 | MuSiQue | e5-base-v2 | query | 0.5 | 31.5 | 33.1 (**+1.6 [+1.2, +2.0]**) | 33.3 (**+1.8 [+1.4, +2.1]**) | 33.1 (**+1.6 [+1.2, +2.0]**) | 36.2 (**+4.6 [+4.1, +5.2]**) | +0.0 [-0.2, +0.3] | -0.2 [-0.4, +0.1] |
+| HotpotQA | e5-large-v2 | query | 1 | 66.0 | 64.8 (**-1.2 [-1.7, -0.7]**) | 65.1 (**-0.9 [-1.4, -0.5]**) | 64.8 (**-1.2 [-1.7, -0.7]**) | 66.3 (+0.3 [-0.2, +0.8]) | -0.0 [-0.3, +0.3] | -0.3 [-0.6, +0.1] |
+| MuSiQue | e5-large-v2 | query | 1 | 33.1 | 34.7 (**+1.6 [+1.1, +2.1]**) | 34.4 (**+1.3 [+0.9, +1.8]**) | 34.7 (**+1.6 [+1.1, +2.1]**) | 37.7 (**+4.6 [+4.0, +5.2]**) | +0.0 [-0.3, +0.3] | +0.3 [-0.0, +0.6] |
+
+## 3b. Small data: is C2 ahead of C1 when trajectories are scarce?
+
+Five random subsets of the training trajectories per share (the first is the one of sections 2 and 3). Each value is a paired difference in Recall@3 points, averaged over the run's seeds; its own interval covers the test questions only, not the draw of the subset, which is what the spread across the five values shows.
+
+| dataset | data share | training | C2 − C1 per subset | mean [95 % over subsets] | per-question intervals excluding 0 | C2 − size-matched C1 per subset | mean [95 % over subsets] | per-question intervals excluding 0 |
+|---|---|---|---|---|---|---|---|---|
+| HotpotQA | 10% | adapter | -0.0 -0.0 -0.0 -0.0 +0.0 | -0.02 [-0.05, +0.00] | 0 of 5 (0 positive, 0 negative) | -0.1 -0.0 +0.0 -0.0 +0.0 | -0.02 [-0.08, +0.03] | 0 of 5 (0 positive, 0 negative) |
+| HotpotQA | 10% | fine-tuning | -0.2 -0.0 -0.1 -0.1 -0.1 | -0.10 [-0.19, -0.01] | 0 of 5 (0 positive, 0 negative) | -0.1 +0.2 -0.0 +0.0 -0.1 | -0.02 [-0.16, +0.13] | 0 of 5 (0 positive, 0 negative) |
+| HotpotQA | 25% | adapter | -0.0 -0.0 +0.0 -0.3 +0.1 | -0.04 [-0.22, +0.13] | 1 of 5 (0 positive, 1 negative) | -0.1 +0.1 +0.1 +0.1 +0.1 | +0.08 [-0.02, +0.19] | 1 of 5 (1 positive, 0 negative) |
+| HotpotQA | 25% | fine-tuning | +0.0 +0.4 -0.1 +0.0 -0.0 | +0.05 [-0.18, +0.28] | 1 of 5 (1 positive, 0 negative) | -0.1 +0.3 -0.2 +0.1 -0.0 | +0.01 [-0.19, +0.20] | 1 of 5 (1 positive, 0 negative) |
+| MuSiQue | 10% | adapter | +0.3 +0.4 -0.2 -0.3 -0.2 | +0.01 [-0.41, +0.42] | 5 of 5 (2 positive, 3 negative) | +0.4 +0.6 -0.1 +0.3 +0.0 | +0.22 [-0.10, +0.55] | 3 of 5 (3 positive, 0 negative) |
+| MuSiQue | 10% | fine-tuning | +0.4 +0.1 +0.1 +0.0 -0.7 | -0.04 [-0.56, +0.48] | 2 of 5 (1 positive, 1 negative) | +0.8 +0.1 +0.0 +0.5 -0.2 | +0.25 [-0.29, +0.78] | 3 of 5 (2 positive, 1 negative) |
+| MuSiQue | 25% | adapter | +0.3 +0.1 +0.0 -0.5 +0.1 | +0.02 [-0.40, +0.43] | 2 of 5 (1 positive, 1 negative) | +0.3 -0.2 +0.3 -0.2 +0.1 | +0.08 [-0.22, +0.39] | 2 of 5 (2 positive, 0 negative) |
+| MuSiQue | 25% | fine-tuning | +0.6 +0.1 -0.4 -0.4 +0.3 | +0.02 [-0.54, +0.58] | 4 of 5 (2 positive, 2 negative) | +0.2 -0.0 -0.5 -0.1 +0.5 | -0.00 [-0.42, +0.41] | 2 of 5 (1 positive, 1 negative) |
 
 ## 4. Retrieval-input ablations (replay)
 
@@ -99,11 +120,21 @@ The same logged search states as Table 1c. Demotion raises NewGoldRecall mechani
 | 256 | 72.9 | 72.2 | **-0.7 [-1.3, -0.2]** | 27.1 | 26.8 | -0.4 [-0.9, +0.2] |
 
 
+## 6. Third dataset: 2WikiMultiHopQA
+
+5,000 train / 2,000 test questions, its own corpus and E5 index; the same pipeline end to end.
+
+- **Premises:** train EM 67.9 %; lucky share of correct answers 13.2 %; post-read attention within-step AUC 0.725 (dev chose `all/eta0`); retriever rank 0.918.
+- **Test rollouts (2000 questions):** EM 45.1 %; all gold passages retrieved 77.3 %; lucky share of correct answers 11.1 %.
+- **Rank + attention (variant `all/eta0`):** rank 0.917, attention 0.729, both 0.917; gain over rank +0.0000 [+0.0000, +0.0000].
+- **RQ1 (replay, sub-query input):** frozen R@3 56.5; C2 − C1 -0.0 [-0.2, +0.2]; C2 − size-matched C1 +0.1 [-0.0, +0.3]; G1 − C1 +0.2 [-0.1, +0.4].
+- **RQ3, attention from layer 24 with length normalisation (the other datasets' choice; AUC 0.587 here):** attention weights − uniform **-0.2 [-0.3, -0.1]**; attention − shuffled **-0.4 [-0.5, -0.2]**.
+- **RQ3, attention from all layers without length normalisation (the 2Wiki development choice; AUC 0.725):** attention weights − uniform **+0.6 [+0.5, +0.7]**; attention − shuffled **+0.6 [+0.4, +0.8]**.
+- **RQ2 (NewGoldRecall@3):** B0 68.5, B1 66.0, B2 63.9, B3 57.4, B4 52.5, B5 66.0, B6 62.9; B6 − B2 **-1.0 [-1.5, -0.5]**; B1 − B0 **-2.5 [-3.4, -1.6]**.
+
 ## Not finished yet
 
-- 3b. Small data: is C2 ahead of C1 when trajectories are scarce?
 - 5. Evidence-blocked rollouts
-- 6. Third dataset: 2WikiMultiHopQA
 - 7. Larger agent (Search-R1 7B, 4-bit)
 - 8. Attention from selected heads
 

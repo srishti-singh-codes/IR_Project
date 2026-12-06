@@ -1,0 +1,9 @@
+<section id="x-inputs" data-transition="fade">
+<p class="eyebrow">RQ2 · FOUR RETRIEVER INPUTS · REPLAY, 64-TOKEN BUDGET</p>
+<h2>RQ2 on three datasets: history adds nothing</h2>
+<div class="cols">
+<img class="fig-in" src="/_blob/1b2e7ca1377479d94402fe66e0d69c24" alt="NewGoldRecall@3 for four retriever inputs on three datasets. HotpotQA: sub-query 70, question + sub-query 75, plus latest reasoning 73, plus attention-selected history 73. MuSiQue: 32, 25, 27, 27. 2Wiki: 69, 66, 64, 63.">
+<div class="card"><p class="tag">NEWGOLDRECALL@3</p><p class="body">Attention-selected history minus latest reasoning: −0.2, +0.3 and −1.0 points. Only the last interval excludes zero.</p><p class="body">The sub-query alone is the best input on MuSiQue and 2Wiki. The question helps only on HotpotQA.</p><p class="body">At a 32-token budget attention history leads on MuSiQue by 2.3 points, and is still about 5 behind the sub-query alone.</p></div>
+</div>
+<aside>The report fixed the history budget at 64 tokens. We also ran 32, 128 and 256. Attention-selected history beats the latest reasoning in one cell, MuSiQue at 32 tokens, where it does as well with 32 tokens as the latest reasoning does with 128. That is a real but narrow advantage: no history input on MuSiQue gets within five points of sending the sub-query alone.</aside>
+</section>

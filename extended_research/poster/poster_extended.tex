@@ -1,0 +1,167 @@
+% Poster page 3: the extended experiments (after the course submission).  One page, 48 x 36 in landscape, in the style of
+% report/final/poster_v2.tex (its preamble is copied here so that this file builds on its own).
+% Build:  uv run --with matplotlib python extended_research/scripts/make_figs.py
+%         cd extended_research/poster && tectonic poster_extended.tex
+% Numbers: extended_research/results/SUMMARY.md and breakdown.md (state of 6 Dec 2026).
+\documentclass{article}
+\usepackage[paperwidth=48in,paperheight=36in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor,graphicx,booktabs,multicol,array,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage[most]{tcolorbox}
+\definecolor{navy}{HTML}{14213D}
+\definecolor{teal}{HTML}{1F6F8B}
+\definecolor{rust}{HTML}{C8553D}
+\definecolor{sand}{HTML}{F0B67F}
+\definecolor{paper}{HTML}{F4F1EA}
+\definecolor{soft}{HTML}{3B4860}
+\definecolor{line}{HTML}{D9DDE5}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\columnsep}{0.9in}
+\graphicspath{{../figs/}}
+\newcommand{\body}{\fontsize{29}{38}\selectfont\color{navy}}
+\newcommand{\fine}{\fontsize{23}{30}\selectfont\color{soft}}
+\newcommand{\bignum}[1]{{\fontsize{72}{76}\selectfont\bfseries\color{rust}#1}}
+\newcommand{\tagline}[1]{{\fontsize{22}{26}\selectfont\bfseries\color{rust}\MakeUppercase{#1}}\par\vspace{4pt}}
+% card: small coloured tag line, large title, white body
+\newtcolorbox{card}[2]{enhanced,breakable=false,colback=white,colframe=line,boxrule=2pt,arc=18pt,
+  left=30pt,right=30pt,top=26pt,bottom=26pt,before skip=0pt,after skip=20pt plus 1fill,
+  drop fuzzy shadow=black!18,
+  before upper={\raggedright\tagline{#1}{\fontsize{42}{48}\selectfont\bfseries\color{navy}#2\par}\vspace{14pt}\body}}
+\newtcolorbox{darkcard}{enhanced,colback=navy,colframe=navy,arc=18pt,left=34pt,right=34pt,top=30pt,bottom=30pt,before skip=0pt,after skip=20pt plus 1fill}
+\newtcolorbox{verdict}{enhanced,colback=teal!9,colframe=teal,boxrule=0pt,leftrule=10pt,arc=4pt,left=20pt,right=16pt,top=12pt,bottom=12pt,before skip=12pt,after skip=0pt,
+  before upper={\fontsize{27}{34}\selectfont\color{navy}}}
+\newtcolorbox{pending}{enhanced,colback=rust!6,colframe=rust,boxrule=0pt,leftrule=10pt,arc=4pt,left=20pt,right=16pt,top=12pt,bottom=12pt,before skip=12pt,after skip=0pt,
+  before upper={\fontsize{24}{31}\selectfont\color{navy}}}
+\renewcommand{\arraystretch}{1.3}
+\newcommand{\header}[2]{%
+\noindent\begin{tikzpicture}[remember picture,overlay]
+\fill[navy] (current page.north west) rectangle ([yshift=-5.1in]current page.north east);
+\fill[rust] ([yshift=-5.1in]current page.north west) rectangle ([yshift=-5.28in]current page.north east);
+\node[anchor=north west,text=white,inner sep=0pt] at ([xshift=1.3in,yshift=-0.85in]current page.north west) {\fontsize{118}{124}\selectfont\bfseries Earned, Not Lucky};
+\node[anchor=north west,text=sand,inner sep=0pt] at ([xshift=1.35in,yshift=-2.75in]current page.north west) {\fontsize{50}{58}\selectfont #1};
+\node[anchor=north west,text=white,inner sep=0pt] at ([xshift=1.35in,yshift=-3.95in]current page.north west) {\fontsize{30}{38}\selectfont Srishti Singh \,\textperiodcentered\, Srijan Kumar Dubey \,\textperiodcentered\, Tanush Mohindra \,\textperiodcentered\, Vaibhav Kumar \,\textperiodcentered\, Yuan-Jhe Yin};
+\node[anchor=north east,text=white,inner sep=0pt,align=right] at ([xshift=-1.3in,yshift=-1.0in]current page.north east) {\fontsize{34}{44}\selectfont\bfseries #2\\[6pt]\fontsize{28}{36}\selectfont CS 646, Fall 2026\\\fontsize{28}{36}\selectfont UMass Amherst};
+\end{tikzpicture}\par\vspace*{5.6in}}
+\newenvironment{posterpage}[2]{\noindent\begin{minipage}[t][35.5in][t]{\paperwidth}\header{#1}{#2}\hspace*{1.3in}\begin{minipage}[t][29.4in][t]{45.4in}}{\end{minipage}\end{minipage}\newpage}
+\setlength{\topskip}{0pt}
+
+\begin{document}
+\pagecolor{paper}
+\begin{posterpage}{After the submission: are the null results an artefact of the small adapter, two datasets or one encoder?}{3 of 3 \,\textperiodcentered\, Extended experiments}
+\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 1
+\begin{card}{Why more experiments}{Four doubts about a null result}
+\begin{tabular}{@{}p{0.47\linewidth}p{0.49\linewidth}@{}}
+\textbf{Doubt} & \textbf{What we ran} \\[4pt]
+The adapter is too small to show a difference & Ranks 4 to 768, then full fine-tuning of the encoder \\[6pt]
+Two datasets are not enough & 2WikiMultiHopQA, whole pipeline \\[6pt]
+One encoder & e5-large-v2 (3$\times$ larger) \\[6pt]
+The fixed choices decide it & Negatives, data share, threshold, history budget \\[6pt]
+Repeated passages explain the input effect & Never return a passage twice, in replay and live \\
+\end{tabular}
+\end{card}
+
+\begin{card}{RQ1 beyond the adapter}{Train the whole encoder: gold labels gain more, the filter still ties}
+\begin{center}\includegraphics[width=0.8\linewidth]{finetune}\end{center}
+{\fine Change in Recall@3 against the frozen retriever. Recipe of the cited Agentic-R paper, passage index frozen, two seeds.\par}
+\begin{verdict}
+\textbf{C2 minus C1: at most 0.2 points, on three datasets and two encoders.} Gold labels reach +4.1 on MuSiQue (adapter: +2.6), so the adapter was a ceiling for gold. Lifting it does not make evidence filtering useful.
+\end{verdict}
+\end{card}
+
+\begin{card}{A check on ourselves}{A promising pattern that was one lucky draw}
+\begin{minipage}[c]{0.61\linewidth}\includegraphics[width=\linewidth]{subsets}\end{minipage}\hfill
+\begin{minipage}[c]{0.36\linewidth}\fontsize{25}{32}\selectfont With 10\% and 25\% of the data, C2 first beat C1 on MuSiQue, with intervals excluding zero. On four more random subsets the sign flips: \textbf{the mean over five subsets is 0.0.}\par\vspace{10pt}
+Intervals over test questions miss the noise of the training draw, $\pm$0.3 to $\pm$0.7 points here.\end{minipage}
+\end{card}
+
+\end{minipage}\hfill\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 2
+\begin{card}{New intervention \,\textperiodcentered\, read-passage demotion}{More evidence reaches the agent. Its answers do not improve.}
+\begin{center}\includegraphics[width=\linewidth]{demotion}\end{center}
+{\fine Demotion: a passage the agent has been shown is never returned again. Live rollouts, 2,000 questions per row, against the same input without demotion.\par}
+\vspace{8pt}
+
+\begin{minipage}[t]{0.31\linewidth}\centering\bignum{60\%}\\[6pt]{\fine of the top 3 at the second search had already been read (HotpotQA, question + sub-query)\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}\centering\bignum{+7.3}\\[6pt]{\fine points more questions with every gold passage retrieved\par}\end{minipage}\hfill
+\begin{minipage}[t]{0.31\linewidth}\centering\bignum{\textminus 3.4}\\[6pt]{\fine points of exact match, same cell\par}\end{minipage}
+\begin{verdict}
+\textbf{The loss is in using the evidence.} Where both runs retrieved every gold passage, EM is 2.6 to 6.8 points lower with demotion. The agent reads almost twice as many distinct passages, and a gold passage it asks for again cannot come back.
+\end{verdict}
+\begin{pending}
+\textbf{For the title of this project:} the lucky share fell in all four cells without any gain in EM. Fewer lucky answers is not, by itself, better.
+\end{pending}
+\end{card}
+
+\begin{card}{The input effect, by search turn}{The question helps the first search and costs the later ones}
+\begin{center}\includegraphics[width=0.84\linewidth]{turns}\end{center}
+\begin{verdict}
+On 2Wiki the later cost is mostly repeats and goes away with demotion. On MuSiQue it stays ($-$11.1 to $-$9.0): the question pulls the search away from the current hop.
+\end{verdict}
+\end{card}
+
+\begin{card}{History budget}{One win for attention: 32 tokens on MuSiQue}
+{\fontsize{24}{33}\selectfont\setlength{\tabcolsep}{22pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+History tokens & 32 & 64 & 128 & 256 \\
+\midrule
+HotpotQA & \textminus 0.2 & \textminus 0.2 & \textminus 0.0 & \textbf{\textminus 0.7} \\
+MuSiQue & \textbf{+2.3} & +0.3 & \textminus 0.3 & \textminus 0.4 \\
+\bottomrule
+\end{tabular}}
+\vspace{6pt}
+
+{\fine Attention-selected history minus latest reasoning, NewGoldRecall@3 (points).\par}
+\end{card}
+
+\end{minipage}\hfill\begin{minipage}[t][29.4in][t]{14.5in}\vspace{0pt}
+% ---------------- column 3
+\begin{card}{A third dataset \,\textperiodcentered\, 2WikiMultiHopQA}{The ties replicate, with one lead for attention weights}
+{\fontsize{23}{32}\selectfont\setlength{\tabcolsep}{16pt}
+\begin{tabular}{@{}p{0.5\linewidth}rrr@{}}
+\toprule
+ & HotpotQA & MuSiQue & 2Wiki \\
+\midrule
+Test EM (\%) & 46.0 & 19.5 & 45.1 \\
+Lucky share of correct (\%) & 13.7 & 39.6 & 11.1 \\
+Attention AUC & 0.754 & 0.713 & 0.725 \\
+Retriever-rank AUC & 0.880 & 0.841 & 0.918 \\
+\midrule
+RQ1 adapter, C2 \textminus{} C1 & +0.2 & \textminus 0.2 & \textminus 0.0 \\
+RQ1 fine-tuning, C2 \textminus{} C1 & \textminus 0.2 & +0.1 & +0.2 \\
+RQ3 attention \textminus{} uniform weights & \textminus 0.0 & \textminus 0.1 & \textbf{+0.6} \\
+RQ2 attention \textminus{} latest reasoning & \textminus 0.2 & +0.3 & \textbf{\textminus 1.0} \\
+Question + sub-query \textminus{} sub-query & \textbf{+4.8} & \textbf{\textminus 7.1} & \textbf{\textminus 2.5} \\
+\bottomrule
+\end{tabular}}
+\vspace{8pt}
+
+{\fine Paired differences in points; bold = 95\% interval excludes zero. RQ1: Recall@3. RQ2 and input: NewGoldRecall@3.\par}
+\begin{center}\includegraphics[width=0.72\linewidth]{inputs}\end{center}
+\begin{verdict}
+\textbf{The sub-query alone is the best input on two of three datasets.} On 2Wiki, 47\% of correct answers to bridge-comparison questions (answer = one of two named entities) are lucky; 1 to 2\% for the other types.
+\end{verdict}
+\begin{pending}
+\textbf{First positive sign for RQ3.} With the attention variant chosen on 2Wiki's own development questions, attention-weighted positives beat uniform weights by 0.6 points (attention only: 0.85) and the shuffled control by 0.6; three of three seeds agree. With the other datasets' variant they lose 0.2. Ten seeds and a live run are queued: a lead, not yet a result.
+\end{pending}
+\end{card}
+
+\begin{darkcard}
+{\color{sand}\fontsize{24}{28}\selectfont\bfseries WHAT THIS ADDS\par}\vspace{8pt}
+{\color{white}\fontsize{29}{38}\selectfont The report's conclusions keep their direction with broader support: evidence filtering ties answer filtering at every adapter rank, under full fine-tuning, with a larger encoder and on a third dataset. New: demotion buys evidence and not answers; comparisons between training sets are noisier than their intervals say; attention weights show a first gain on 2Wiki.\par}
+\vspace{12pt}
+{\color{sand}\fontsize{24}{28}\selectfont\bfseries STILL RUNNING\par}\vspace{6pt}
+{\color{white}\fontsize{24}{31}\selectfont Replication of the 2Wiki attention gain; attention from selected heads; rollouts with gold passages blocked; adapter seeds live; BM25, Agentic-R and Critic-Embed on the same states; a 7B agent (4-bit); fine-tuning with the corpus re-encoded.\par}
+\vspace{12pt}
+{\color{sand}\fontsize{24}{28}\selectfont\bfseries LIMITS\par}\vspace{6pt}
+{\color{white}\fontsize{24}{31}\selectfont Passage side frozen in every fine-tuning run so far. Larger-encoder runs use trajectories logged with the smaller one. The reading of the demotion result is from per-question counts, not a controlled test.\par}
+\end{darkcard}
+\end{minipage}
+\end{posterpage}
+\end{document}

@@ -1,0 +1,1526 @@
+{
+  "dataset": "twowiki",
+  "retriever": "e5",
+  "states_retriever": "e5",
+  "provenance": {
+    "machine": "tanush-laptop-rtx3070-wsl2",
+    "platform": "Linux-x86_64",
+    "device": "cuda",
+    "engine": "torch-2.11.0+cu130",
+    "commit": "9875f5a",
+    "chunk": null,
+    "utc": "2026-12-06T12:01:01Z"
+  },
+  "protocol": {
+    "budget": 64,
+    "seed": 0,
+    "format": "<Q> [SEP] <q> [SEP] <history>",
+    "fraction": 0.6,
+    "words_per_position": 3,
+    "demote": true,
+    "rerank": "",
+    "attention_file_suffix": "qattn"
+  },
+  "development": {
+    "B6_by_config": {
+      "L12/high": {
+        "ngr3": 0.6684115024367768,
+        "r3": 0.704355108877722
+      },
+      "L12/low": {
+        "ngr3": 0.6585706314150013,
+        "r3": 0.7001675041876047
+      },
+      "L18/high": {
+        "ngr3": 0.6629676163645845,
+        "r3": 0.7134631490787269
+      },
+      "L18/low": {
+        "ngr3": 0.6598269128220365,
+        "r3": 0.7093802345058627
+      },
+      "L24/high": {
+        "ngr3": 0.675914294194037,
+        "r3": 0.7095896147403685
+      },
+      "L24/low": {
+        "ngr3": 0.6840103299074636,
+        "r3": 0.7138819095477387
+      },
+      "all/high": {
+        "ngr3": 0.6699818541206907,
+        "r3": 0.715033500837521
+      },
+      "all/low": {
+        "ngr3": 0.6625488558206927,
+        "r3": 0.7069723618090452
+      }
+    },
+    "chosen": "L24/low",
+    "baselines_ngr3": {
+      "B0": 0.6935022337427691,
+      "B1": 0.7110203800463996,
+      "B2": 0.6806253494828989,
+      "B3": 0.6008863766588758,
+      "B4": 0.5636515914145827
+    },
+    "states": 433,
+    "skipped": {
+      "tag_mismatch": 1,
+      "no_attention": 0
+    }
+  },
+  "skipped": {
+    "tag_mismatch": 30,
+    "no_attention": 0
+  },
+  "conditions": {
+    "B0": {
+      "ngr3": {
+        "value": 0.6852886409225835,
+        "ci95": [
+          0.6738484710985323,
+          0.6966476041161436
+        ]
+      },
+      "ngh3": {
+        "value": 0.9140003385813441,
+        "ci95": [
+          0.9047729388860675,
+          0.9230171830032166
+        ]
+      },
+      "r3": {
+        "value": 0.5681077535127815,
+        "ci95": [
+          0.5569864144235653,
+          0.5791544988996106
+        ]
+      },
+      "r20": {
+        "value": 0.6708777721347554,
+        "ci95": [
+          0.6595776197731505,
+          0.6823583248687997
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.9789735473660411,
+      "repeat3": 0.17047253251075745,
+      "mean_added_tokens": 0.0,
+      "share_empty_context": 1.0
+    },
+    "B1": {
+      "ngr3": {
+        "value": 0.6604558154587438,
+        "ci95": [
+          0.6468560432963513,
+          0.673761621420118
+        ]
+      },
+      "ngh3": {
+        "value": 0.8691383104790925,
+        "ci95": [
+          0.8586824953445065,
+          0.8795930675469782
+        ]
+      },
+      "r3": {
+        "value": 0.7186177416624345,
+        "ci95": [
+          0.7088623666835957,
+          0.7287225431691213
+        ]
+      },
+      "r20": {
+        "value": 0.8221284069747756,
+        "ci95": [
+          0.8139992805146438,
+          0.8301710364821399
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.23762152385258875,
+      "repeat3": 0.3337855339050293,
+      "mean_added_tokens": 0.0,
+      "share_empty_context": 1.0
+    },
+    "B2": {
+      "ngr3": {
+        "value": 0.6392309974916235,
+        "ci95": [
+          0.6261107940829701,
+          0.6518750709207675
+        ]
+      },
+      "ngh3": {
+        "value": 0.855975960724564,
+        "ci95": [
+          0.8448027763670222,
+          0.8670655578127645
+        ]
+      },
+      "r3": {
+        "value": 0.7027467411545624,
+        "ci95": [
+          0.693054321144405,
+          0.712534122651092
+        ]
+      },
+      "r20": {
+        "value": 0.8275245471474522,
+        "ci95": [
+          0.8198427183849669,
+          0.8351656403419672
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.15351571331675334,
+      "repeat3": 0.3285100758075714,
+      "mean_added_tokens": 48.22156907076645,
+      "share_empty_context": 0.0015826362197603437
+    },
+    "B3": {
+      "ngr3": {
+        "value": 0.574191637318288,
+        "ci95": [
+          0.5595638651927088,
+          0.5879054161968931
+        ]
+      },
+      "ngh3": {
+        "value": 0.7857203318097172,
+        "ci95": [
+          0.7733610546808871,
+          0.7978679955984425
+        ]
+      },
+      "r3": {
+        "value": 0.6536312849162011,
+        "ci95": [
+          0.6431654181479601,
+          0.6639262739123074
+        ]
+      },
+      "r20": {
+        "value": 0.8151240054173016,
+        "ci95": [
+          0.8068800787201624,
+          0.8232200672930421
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.15261134976260457,
+      "repeat3": 0.39241844415664673,
+      "mean_added_tokens": 56.50079131810988,
+      "share_empty_context": 0.0
+    },
+    "B4": {
+      "ngr3": {
+        "value": 0.5252525254198596,
+        "ci95": [
+          0.5112640019214221,
+          0.5395861549890708
+        ]
+      },
+      "ngh3": {
+        "value": 0.723759945826985,
+        "ci95": [
+          0.7111012358219061,
+          0.7359499322837312
+        ]
+      },
+      "r3": {
+        "value": 0.6355700863382427,
+        "ci95": [
+          0.6250841163026917,
+          0.646034630523108
+        ]
+      },
+      "r20": {
+        "value": 0.8015172676485526,
+        "ci95": [
+          0.7930842115286949,
+          0.8100354981378026
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.13588062401085235,
+      "repeat3": 0.4101288616657257,
+      "mean_added_tokens": 56.87994573818675,
+      "share_empty_context": 0.0
+    },
+    "B5": {
+      "ngr3": {
+        "value": 0.6596693192109332,
+        "ci95": [
+          0.6467780109026977,
+          0.6726611439060135
+        ]
+      },
+      "ngh3": {
+        "value": 0.8750211613340104,
+        "ci95": [
+          0.8647790756729304,
+          0.8851807177924497
+        ]
+      },
+      "r3": {
+        "value": 0.7058997799221263,
+        "ci95": [
+          0.6959642690875233,
+          0.7159852717115288
+        ]
+      },
+      "r20": {
+        "value": 0.8215570509564922,
+        "ci95": [
+          0.8137892542745895,
+          0.829907048840359
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.21546461677594392,
+      "repeat3": 0.32270705699920654,
+      "mean_added_tokens": 8.855980104001809,
+      "share_empty_context": 0.0
+    },
+    "B6": {
+      "ngr3": {
+        "value": 0.6289959655639804,
+        "ci95": [
+          0.6158268265105155,
+          0.6420708484680597
+        ]
+      },
+      "ngh3": {
+        "value": 0.8466649737599459,
+        "ci95": [
+          0.8352367953275776,
+          0.8577122481801253
+        ]
+      },
+      "r3": {
+        "value": 0.6905366514305061,
+        "ci95": [
+          0.6801980171830032,
+          0.7002504972913491
+        ]
+      },
+      "r20": {
+        "value": 0.8212819536143559,
+        "ci95": [
+          0.8135046343321483,
+          0.8293449509057051
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.1596201673072575,
+      "repeat3": 0.3309217095375061,
+      "mean_added_tokens": 47.41080714447208,
+      "share_empty_context": 0.0
+    },
+    "B2q": {
+      "ngr3": {
+        "value": 0.6413647653006834,
+        "ci95": [
+          0.6291153507811382,
+          0.6535997195438935
+        ]
+      },
+      "ngh3": {
+        "value": 0.8545793126798713,
+        "ci95": [
+          0.8431945149822245,
+          0.8655842644320298
+        ]
+      },
+      "r3": {
+        "value": 0.6544354156086,
+        "ci95": [
+          0.6440020843913999,
+          0.664921385644151
+        ]
+      },
+      "r20": {
+        "value": 0.788778144574234,
+        "ci95": [
+          0.7793711380565431,
+          0.7977934018960554
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.17363780239656343,
+      "repeat3": 0.26950034499168396,
+      "mean_added_tokens": 48.22156907076645,
+      "share_empty_context": 0.0015826362197603437
+    },
+    "B3q": {
+      "ngr3": {
+        "value": 0.5692998422409085,
+        "ci95": [
+          0.5556479603155252,
+          0.5822757959211018
+        ]
+      },
+      "ngh3": {
+        "value": 0.7846199424411714,
+        "ci95": [
+          0.7722596072456407,
+          0.7969368969019806
+        ]
+      },
+      "r3": {
+        "value": 0.5927183849669884,
+        "ci95": [
+          0.5813645357203318,
+          0.6040415502793296
+        ]
+      },
+      "r20": {
+        "value": 0.7647917724733367,
+        "ci95": [
+          0.7550781911291689,
+          0.7745902636702218
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.1573592584218856,
+      "repeat3": 0.33634787797927856,
+      "mean_added_tokens": 56.50079131810988,
+      "share_empty_context": 0.0
+    },
+    "B4q": {
+      "ngr3": {
+        "value": 0.5235772531145979,
+        "ci95": [
+          0.5095706543364091,
+          0.5370773906453898
+        ]
+      },
+      "ngh3": {
+        "value": 0.7308701540545116,
+        "ci95": [
+          0.7175385136278992,
+          0.7435246317927883
+        ]
+      },
+      "r3": {
+        "value": 0.5864863721008973,
+        "ci95": [
+          0.5755565430844761,
+          0.5977032017098357
+        ]
+      },
+      "r20": {
+        "value": 0.7613847976976469,
+        "ci95": [
+          0.7517024293211445,
+          0.7711962502116132
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.14175898711281934,
+      "repeat3": 0.36393097043037415,
+      "mean_added_tokens": 56.87994573818675,
+      "share_empty_context": 0.0
+    },
+    "B5q": {
+      "ngr3": {
+        "value": 0.6752475879320805,
+        "ci95": [
+          0.6630404960738084,
+          0.6869006055032143
+        ]
+      },
+      "ngh3": {
+        "value": 0.9069324530218384,
+        "ci95": [
+          0.8973241493143729,
+          0.9161598527171152
+        ]
+      },
+      "r3": {
+        "value": 0.5738318943626206,
+        "ci95": [
+          0.5625632194853564,
+          0.5850302078042998
+        ]
+      },
+      "r20": {
+        "value": 0.6889178093787033,
+        "ci95": [
+          0.6782509099373624,
+          0.700917343829355
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.387519782952747,
+      "repeat3": 0.17627553641796112,
+      "mean_added_tokens": 8.855980104001809,
+      "share_empty_context": 0.0
+    },
+    "B6q": {
+      "ngr3": {
+        "value": 0.6355101295321327,
+        "ci95": [
+          0.6227344149822979,
+          0.6481509406170983
+        ]
+      },
+      "ngh3": {
+        "value": 0.8512781445742339,
+        "ci95": [
+          0.8398076434738447,
+          0.8622407736583714
+        ]
+      },
+      "r3": {
+        "value": 0.6325016929067208,
+        "ci95": [
+          0.6214649991535467,
+          0.6431037857626546
+        ]
+      },
+      "r20": {
+        "value": 0.7663259691890978,
+        "ci95": [
+          0.7570252983748096,
+          0.7758599437108515
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.18629889215464618,
+      "repeat3": 0.25676390528678894,
+      "mean_added_tokens": 47.41080714447208,
+      "share_empty_context": 0.0
+    },
+    "B0+D": {
+      "ngr3": {
+        "value": 0.6915100731241919,
+        "ci95": [
+          0.6801526970077897,
+          0.7024651193839946
+        ]
+      },
+      "ngh3": {
+        "value": 0.9207719654647029,
+        "ci95": [
+          0.9115868884374471,
+          0.9292788217369223
+        ]
+      },
+      "r3": {
+        "value": 0.44790079566615876,
+        "ci95": [
+          0.4392132745048248,
+          0.4564721940071102
+        ]
+      },
+      "r20": {
+        "value": 0.5015236160487557,
+        "ci95": [
+          0.49229621635347887,
+          0.5105711444049432
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.7162559348858241,
+      "repeat3": 0.0,
+      "mean_added_tokens": 0.0,
+      "share_empty_context": 1.0
+    },
+    "B1+D": {
+      "ngr3": {
+        "value": 0.7018121159559018,
+        "ci95": [
+          0.6898690999439987,
+          0.7134510260600984
+        ]
+      },
+      "ngh3": {
+        "value": 0.9114186558320636,
+        "ci95": [
+          0.9021076688674454,
+          0.9200958608430674
+        ]
+      },
+      "r3": {
+        "value": 0.47098781107161,
+        "ci95": [
+          0.461485843067547,
+          0.4804366112239715
+        ]
+      },
+      "r20": {
+        "value": 0.5342390384289825,
+        "ci95": [
+          0.5253301168105637,
+          0.5433603669375318
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.1885598010400181,
+      "repeat3": 0.0,
+      "mean_added_tokens": 0.0,
+      "share_empty_context": 1.0
+    },
+    "B2+D": {
+      "ngr3": {
+        "value": 0.6912243952739757,
+        "ci95": [
+          0.6794068483048326,
+          0.7029040408773379
+        ]
+      },
+      "ngh3": {
+        "value": 0.9020653461994245,
+        "ci95": [
+          0.8924559844252582,
+          0.911842940578974
+        ]
+      },
+      "r3": {
+        "value": 0.46112662942271876,
+        "ci95": [
+          0.4516558743863213,
+          0.470649229727442
+        ]
+      },
+      "r20": {
+        "value": 0.5356039444726596,
+        "ci95": [
+          0.5265569451498222,
+          0.544407323937701
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.11711508026226543,
+      "repeat3": 0.0,
+      "mean_added_tokens": 48.22156907076645,
+      "share_empty_context": 0.0015826362197603437
+    },
+    "B6+D": {
+      "ngr3": {
+        "value": 0.682047430048119,
+        "ci95": [
+          0.6702707067767383,
+          0.6937358046230544
+        ]
+      },
+      "ngh3": {
+        "value": 0.8954206873201286,
+        "ci95": [
+          0.8857287963433215,
+          0.9051125782969359
+        ]
+      },
+      "r3": {
+        "value": 0.4571059759607246,
+        "ci95": [
+          0.44759342728965634,
+          0.4669674221262908
+        ]
+      },
+      "r20": {
+        "value": 0.5326730997122058,
+        "ci95": [
+          0.5239101912984595,
+          0.5417092538513628
+        ]
+      },
+      "states": 4423,
+      "states_with_remaining_gold": 3870,
+      "questions": 1969,
+      "questions_with_remaining_gold": 1969,
+      "top3_equals_logged": 0.12548044313814152,
+      "repeat3": 0.0,
+      "mean_added_tokens": 47.41080714447208,
+      "share_empty_context": 0.0
+    }
+  },
+  "contrasts": {
+    "B6 - B2": {
+      "ngr3": {
+        "value": -0.010235031927642997,
+        "ci95": [
+          -0.01545897172762367,
+          -0.0052332861365383745
+        ]
+      },
+      "ngh3": {
+        "value": -0.00931098696461825,
+        "ci95": [
+          -0.015320805823599121,
+          -0.0032154647028948763
+        ]
+      },
+      "r3": {
+        "value": -0.012210089724056204,
+        "ci95": [
+          -0.015755142204164553,
+          -0.008812902065346203
+        ]
+      },
+      "r20": {
+        "value": -0.006242593533096327,
+        "ci95": [
+          -0.008592030641611648,
+          -0.003840517606229898
+        ]
+      }
+    },
+    "B6 - B3": {
+      "ngr3": {
+        "value": 0.05480432824569244,
+        "ci95": [
+          0.04781747293635378,
+          0.062158068174734994
+        ]
+      },
+      "ngh3": {
+        "value": 0.06094464195022854,
+        "ci95": [
+          0.052903335026240055,
+          0.06886003893685458
+        ]
+      },
+      "r3": {
+        "value": 0.036905366514305066,
+        "ci95": [
+          0.03193192398848824,
+          0.041867699339766376
+        ]
+      },
+      "r20": {
+        "value": 0.006157948197054342,
+        "ci95": [
+          0.003216258252920264,
+          0.009194864144235652
+        ]
+      }
+    },
+    "B6 - B4": {
+      "ngr3": {
+        "value": 0.10374344014412097,
+        "ci95": [
+          0.09405842661918778,
+          0.11357958087161879
+        ]
+      },
+      "ngh3": {
+        "value": 0.12290502793296089,
+        "ci95": [
+          0.11232330286101236,
+          0.13386977315049942
+        ]
+      },
+      "r3": {
+        "value": 0.05496656509226342,
+        "ci95": [
+          0.048691965041476215,
+          0.061187997291349244
+        ]
+      },
+      "r20": {
+        "value": 0.019764685965803285,
+        "ci95": [
+          0.015923639326223128,
+          0.023563674454037578
+        ]
+      }
+    },
+    "B6 - B5": {
+      "ngr3": {
+        "value": -0.03067335364695267,
+        "ci95": [
+          -0.03774511879053019,
+          -0.023527700178431126
+        ]
+      },
+      "ngh3": {
+        "value": -0.02835618757406467,
+        "ci95": [
+          -0.035297105129507365,
+          -0.021034366006433044
+        ]
+      },
+      "r3": {
+        "value": -0.015363128491620111,
+        "ci95": [
+          -0.020441848654139158,
+          -0.010538079820551889
+        ]
+      },
+      "r20": {
+        "value": -0.0002750973421364482,
+        "ci95": [
+          -0.004253692652784831,
+          0.003735239969527677
+        ]
+      }
+    },
+    "B6 - B1": {
+      "ngr3": {
+        "value": -0.031459849894763206,
+        "ci95": [
+          -0.039313085462481155,
+          -0.023936554793989283
+        ]
+      },
+      "ngh3": {
+        "value": -0.022473336719146773,
+        "ci95": [
+          -0.030176062298967327,
+          -0.014854198408667687
+        ]
+      },
+      "r3": {
+        "value": -0.028081090231928223,
+        "ci95": [
+          -0.03378433426443204,
+          -0.022801072879634333
+        ]
+      },
+      "r20": {
+        "value": -0.0008464533604198403,
+        "ci95": [
+          -0.0050789846791941765,
+          0.003364652107668867
+        ]
+      }
+    },
+    "B1 - B0": {
+      "ngr3": {
+        "value": -0.024832825463839713,
+        "ci95": [
+          -0.033928407663493636,
+          -0.016042142796524248
+        ]
+      },
+      "ngh3": {
+        "value": -0.044862028102251574,
+        "ci95": [
+          -0.0527774250888776,
+          -0.03681966311156256
+        ]
+      },
+      "r3": {
+        "value": 0.15050998814965294,
+        "ci95": [
+          0.14240493270695784,
+          0.15907107034027426
+        ]
+      },
+      "r20": {
+        "value": 0.15125063484002033,
+        "ci95": [
+          0.14300750169290674,
+          0.15939854198408665
+        ]
+      }
+    },
+    "B2 - B1": {
+      "ngr3": {
+        "value": -0.02122481796712021,
+        "ci95": [
+          -0.02881600571096584,
+          -0.013775940229843485
+        ]
+      },
+      "ngh3": {
+        "value": -0.013162349754528527,
+        "ci95": [
+          -0.0209084560690706,
+          -0.005289275435923485
+        ]
+      },
+      "r3": {
+        "value": -0.015871000507872015,
+        "ci95": [
+          -0.021140172676485526,
+          -0.010728531826646355
+        ]
+      },
+      "r20": {
+        "value": 0.005396140172676486,
+        "ci95": [
+          0.0009099373624513286,
+          0.009798755713560175
+        ]
+      }
+    },
+    "B3 - B1": {
+      "ngr3": {
+        "value": -0.08626417814045564,
+        "ci95": [
+          -0.0953959109754175,
+          -0.07731557900938378
+        ]
+      },
+      "ngh3": {
+        "value": -0.08341797866937532,
+        "ci95": [
+          -0.09323683765024546,
+          -0.0738096749619096
+        ]
+      },
+      "r3": {
+        "value": -0.06498645674623328,
+        "ci95": [
+          -0.07168401896055526,
+          -0.05860552099204334
+        ]
+      },
+      "r20": {
+        "value": -0.007004401557474183,
+        "ci95": [
+          -0.011797708227526663,
+          -0.0022103013373963158
+        ]
+      }
+    },
+    "B4 - B1": {
+      "ngr3": {
+        "value": -0.13520329003888418,
+        "ci95": [
+          -0.1455090360337276,
+          -0.12499294640098743
+        ]
+      },
+      "ngh3": {
+        "value": -0.14537836465210766,
+        "ci95": [
+          -0.1565092263416286,
+          -0.13382427628237684
+        ]
+      },
+      "r3": {
+        "value": -0.08304765532419163,
+        "ci95": [
+          -0.09002190198070086,
+          -0.07645457719654648
+        ]
+      },
+      "r20": {
+        "value": -0.020611139326223122,
+        "ci95": [
+          -0.02537270399525986,
+          -0.01579693583883528
+        ]
+      }
+    },
+    "B6q - B2q": {
+      "ngr3": {
+        "value": -0.005854635768550613,
+        "ci95": [
+          -0.011551531403531564,
+          -0.0006557368584619247
+        ]
+      },
+      "ngh3": {
+        "value": -0.0033011681056373788,
+        "ci95": [
+          -0.009607245640765193,
+          0.002160572202471632
+        ]
+      },
+      "r3": {
+        "value": -0.021933722701879127,
+        "ci95": [
+          -0.02654768706619265,
+          -0.01738350685627222
+        ]
+      },
+      "r20": {
+        "value": -0.022452175385136282,
+        "ci95": [
+          -0.026525996698831895,
+          -0.01854764474352463
+        ]
+      }
+    },
+    "B6q - B3q": {
+      "ngr3": {
+        "value": 0.06621028729122423,
+        "ci95": [
+          0.05834100438741958,
+          0.074364631013689
+        ]
+      },
+      "ngh3": {
+        "value": 0.06665820213306246,
+        "ci95": [
+          0.05823599119688505,
+          0.0750380904012189
+        ]
+      },
+      "r3": {
+        "value": 0.039783307939732525,
+        "ci95": [
+          0.03376237938039614,
+          0.045869043084476036
+        ]
+      },
+      "r20": {
+        "value": 0.0015341967157609614,
+        "ci95": [
+          -0.0031003999492127997,
+          0.00616905789740985
+        ]
+      }
+    },
+    "B6q - B4q": {
+      "ngr3": {
+        "value": 0.11193287641753476,
+        "ci95": [
+          0.10276887253925157,
+          0.1214086573050044
+        ]
+      },
+      "ngh3": {
+        "value": 0.12040799051972237,
+        "ci95": [
+          0.11041878280006773,
+          0.13081936685288642
+        ]
+      },
+      "r3": {
+        "value": 0.0460153208058236,
+        "ci95": [
+          0.039094771034366003,
+          0.05305172888098866
+        ]
+      },
+      "r20": {
+        "value": 0.0049411714914508196,
+        "ci95": [
+          -0.0010056923988488243,
+          0.010400795666158796
+        ]
+      }
+    },
+    "B2q - B0": {
+      "ngr3": {
+        "value": -0.04392387562190011,
+        "ci95": [
+          -0.05354734495621467,
+          -0.034488918509984534
+        ]
+      },
+      "ngh3": {
+        "value": -0.05942102590147283,
+        "ci95": [
+          -0.06830878618588115,
+          -0.05087184696123243
+        ]
+      },
+      "r3": {
+        "value": 0.08632766209581853,
+        "ci95": [
+          0.07736530810902319,
+          0.09489826688674453
+        ]
+      },
+      "r20": {
+        "value": 0.11790037243947858,
+        "ci95": [
+          0.10924485779583545,
+          0.12622788640595903
+        ]
+      }
+    },
+    "B3q - B0": {
+      "ngr3": {
+        "value": -0.11598879868167496,
+        "ci95": [
+          -0.12637601580287278,
+          -0.10535064334992968
+        ]
+      },
+      "ngh3": {
+        "value": -0.1293803961401727,
+        "ci95": [
+          -0.1399652954122228,
+          -0.11875529033350264
+        ]
+      },
+      "r3": {
+        "value": 0.02461063145420687,
+        "ci95": [
+          0.016059865413915696,
+          0.033011681056373796
+        ]
+      },
+      "r20": {
+        "value": 0.09391400033858134,
+        "ci95": [
+          0.08524790502793295,
+          0.10223093363805656
+        ]
+      }
+    },
+    "B5q - B0": {
+      "ngr3": {
+        "value": -0.010041052990502989,
+        "ci95": [
+          -0.015871705887301562,
+          -0.0045178566316897255
+        ]
+      },
+      "ngh3": {
+        "value": -0.007067885559505671,
+        "ci95": [
+          -0.01096157101743694,
+          -0.0034704587777213474
+        ]
+      },
+      "r3": {
+        "value": 0.005724140849839173,
+        "ci95": [
+          0.0006877433553411209,
+          0.010571937954968672
+        ]
+      },
+      "r20": {
+        "value": 0.01804003724394786,
+        "ci95": [
+          0.01284413619434569,
+          0.02287566658202133
+        ]
+      }
+    },
+    "B6q - B0": {
+      "ngr3": {
+        "value": -0.04977851139045072,
+        "ci95": [
+          -0.0596144757948252,
+          -0.0406599161961982
+        ]
+      },
+      "ngh3": {
+        "value": -0.0627221940071102,
+        "ci95": [
+          -0.07123222447943117,
+          -0.05476553241916371
+        ]
+      },
+      "r3": {
+        "value": 0.06439393939393939,
+        "ci95": [
+          0.05569636659895041,
+          0.07289021499915355
+        ]
+      },
+      "r20": {
+        "value": 0.09544819705434231,
+        "ci95": [
+          0.08707836041984086,
+          0.1034175554426951
+        ]
+      }
+    },
+    "B0+D - B0": {
+      "ngr3": {
+        "value": 0.006221432201608458,
+        "ci95": [
+          0.0039772727274619245,
+          0.00876079228040842
+        ]
+      },
+      "ngh3": {
+        "value": 0.0067716268833587275,
+        "ci95": [
+          0.004401557474183172,
+          0.009439013035381746
+        ]
+      },
+      "r3": {
+        "value": -0.12020695784662265,
+        "ci95": [
+          -0.12816388395124426,
+          -0.11267220035551043
+        ]
+      },
+      "r20": {
+        "value": -0.16935415608599969,
+        "ci95": [
+          -0.17768140553580497,
+          -0.16142632681564248
+        ]
+      }
+    },
+    "B1+D - B1": {
+      "ngr3": {
+        "value": 0.04135630049715798,
+        "ci95": [
+          0.03584712351768054,
+          0.04692966685932622
+        ]
+      },
+      "ngh3": {
+        "value": 0.04228034535297105,
+        "ci95": [
+          0.03639749449805316,
+          0.048332486879972915
+        ]
+      },
+      "r3": {
+        "value": -0.24762993059082447,
+        "ci95": [
+          -0.2548988488234298,
+          -0.2397468046385644
+        ]
+      },
+      "r20": {
+        "value": -0.28788936854579317,
+        "ci95": [
+          -0.29465120831217206,
+          -0.2808532249873032
+        ]
+      }
+    },
+    "B1+D - B0+D": {
+      "ngr3": {
+        "value": 0.010302042831709808,
+        "ci95": [
+          0.00245665460509638,
+          0.01799207162279121
+        ]
+      },
+      "ngh3": {
+        "value": -0.009353309632639242,
+        "ci95": [
+          -0.015914381242593534,
+          -0.0025372439478584838
+        ]
+      },
+      "r3": {
+        "value": 0.02308701540545116,
+        "ci95": [
+          0.017478732859319453,
+          0.02850458142881327
+        ]
+      },
+      "r20": {
+        "value": 0.032715422380226844,
+        "ci95": [
+          0.027700186219739294,
+          0.03798485906551549
+        ]
+      }
+    },
+    "B6+D - B2+D": {
+      "ngr3": {
+        "value": -0.009176965225856882,
+        "ci95": [
+          -0.01326621666961194,
+          -0.005032517963842844
+        ]
+      },
+      "ngh3": {
+        "value": -0.006644658879295752,
+        "ci95": [
+          -0.01138479769764686,
+          -0.0020304299983070987
+        ]
+      },
+      "r3": {
+        "value": -0.004020653461994245,
+        "ci95": [
+          -0.0062957613847976985,
+          -0.001629422718808194
+        ]
+      },
+      "r20": {
+        "value": -0.0029308447604536993,
+        "ci95": [
+          -0.005004920010157441,
+          -0.0008247629930590853
+        ]
+      }
+    },
+    "B1+D - B0": {
+      "ngr3": {
+        "value": 0.016523475033318264,
+        "ci95": [
+          0.008578628505543391,
+          0.024417710675685628
+        ]
+      },
+      "ngh3": {
+        "value": -0.002581682749280514,
+        "ci95": [
+          -0.009312045031318775,
+          0.004275647536820716
+        ]
+      },
+      "r3": {
+        "value": -0.0971199424411715,
+        "ci95": [
+          -0.10735435711867276,
+          -0.08714157990519723
+        ]
+      },
+      "r20": {
+        "value": -0.1366387337057728,
+        "ci95": [
+          -0.14762199509057053,
+          -0.1265336676824107
+        ]
+      }
+    }
+  },
+  "secs": 284.2,
+  "examples": [
+    {
+      "qid": "60c830200bd911eba7f7acde48001122",
+      "t": 0,
+      "remaining_gold": 2,
+      "B0": "Who is Hank Magnuski's father in the context of the show or story?",
+      "B1": "Which country Hank Magnuski's father is from? [SEP] Who is Hank Magnuski's father in the context of the show or story?",
+      "B2": "Which country Hank Magnuski's father is from? [SEP] Who is Hank Magnuski's father in the context of the show or story? [SEP] To answer this question, I need to know which country Hank Magnuski's father originates from. First, I need to identify who Hank Magnuski's father is. Then, I will determine his country of origin. Let me start with finding Hank Magnuski's father's identity.",
+      "B3": "Which country Hank Magnuski's father is from? [SEP] Who is Hank Magnuski's father in the context of the show or story? [SEP] To answer this question, I need to know which country Hank Magnuski's father originates from. First, I need to identify who Hank Magnuski's father is. Then, I will determine his country of origin. Let me start with finding Hank Magnuski's father's identity.",
+      "B4": "Which country Hank Magnuski's father is from? [SEP] Who is Hank Magnuski's father in the context of the show or story? [SEP] To answer this question, I need to know which country Hank Magnuski's father originates from. First, I need to identify who Hank Magnuski's father is. Then, I will determine his country of origin. Let me start with finding Hank Magnuski's father's identity.",
+      "B5": "Which country Hank Magnuski's father is from? [SEP] Who is Hank Magnuski's father in the context of the show or story? [SEP] father Magnuski's father's identity",
+      "B6": "Which country Hank Magnuski's father is from? [SEP] Who is Hank Magnuski's father in the context of the show or story? [SEP] To answer this question, I need to know which country Hank Magnuski's father originates from. First, I need to identify who Hank Magnuski's father is. Let me start with finding Hank Magnuski's father's identity.",
+      "B2q": "Who is Hank Magnuski's father in the context of the show or story? [SEP] To answer this question, I need to know which country Hank Magnuski's father originates from. First, I need to identify who Hank Magnuski's father is. Then, I will determine his country of origin. Let me start with finding Hank Magnuski's father's identity.",
+      "B3q": "Who is Hank Magnuski's father in the context of the show or story? [SEP] To answer this question, I need to know which country Hank Magnuski's father originates from. First, I need to identify who Hank Magnuski's father is. Then, I will determine his country of origin. Let me start with finding Hank Magnuski's father's identity.",
+      "B4q": "Who is Hank Magnuski's father in the context of the show or story? [SEP] To answer this question, I need to know which country Hank Magnuski's father originates from. First, I need to identify who Hank Magnuski's father is. Then, I will determine his country of origin. Let me start with finding Hank Magnuski's father's identity.",
+      "B5q": "Who is Hank Magnuski's father in the context of the show or story? [SEP] father Magnuski's father's identity",
+      "B6q": "Who is Hank Magnuski's father in the context of the show or story? [SEP] To answer this question, I need to know which country Hank Magnuski's father originates from. First, I need to identify who Hank Magnuski's father is. Let me start with finding Hank Magnuski's father's identity."
+    },
+    {
+      "qid": "87c2be8908ab11ebbd82ac1f6bf848b6",
+      "t": 0,
+      "remaining_gold": 4,
+      "B0": "director of Stolen Identity and Them!",
+      "B1": "Which film has the director born later, Stolen Identity or Them!? [SEP] director of Stolen Identity and Them!",
+      "B2": "Which film has the director born later, Stolen Identity or Them!? [SEP] director of Stolen Identity and Them! [SEP] To answer this question, I need to determine the birth years of the directors of both films: \"Stolen Identity\" and \"Them!\". First, I need to identify these directors. Then, I'll compare their birth years to see which one was born later.",
+      "B3": "Which film has the director born later, Stolen Identity or Them!? [SEP] director of Stolen Identity and Them! [SEP] First, I need to identify these directors. Then, I'll compare their birth years to see which one was born later. I'll start with finding the directors of these films.",
+      "B4": "Which film has the director born later, Stolen Identity or Them!? [SEP] director of Stolen Identity and Them! [SEP] First, I need to identify these directors. Then, I'll compare their birth years to see which one was born later. I'll start with finding the directors of these films.",
+      "B5": "Which film has the director born later, Stolen Identity or Them!? [SEP] director of Stolen Identity and Them! [SEP] Stolen Identity directors films",
+      "B6": "Which film has the director born later, Stolen Identity or Them!? [SEP] director of Stolen Identity and Them! [SEP] To answer this question, I need to determine the birth years of the directors of both films: \"Stolen Identity\" and \"Them!\". First, I need to identify these directors. I'll start with finding the directors of these films.",
+      "B2q": "director of Stolen Identity and Them! [SEP] To answer this question, I need to determine the birth years of the directors of both films: \"Stolen Identity\" and \"Them!\". First, I need to identify these directors. Then, I'll compare their birth years to see which one was born later.",
+      "B3q": "director of Stolen Identity and Them! [SEP] First, I need to identify these directors. Then, I'll compare their birth years to see which one was born later. I'll start with finding the directors of these films.",
+      "B4q": "director of Stolen Identity and Them! [SEP] First, I need to identify these directors. Then, I'll compare their birth years to see which one was born later. I'll start with finding the directors of these films.",
+      "B5q": "director of Stolen Identity and Them! [SEP] Stolen Identity directors films",
+      "B6q": "director of Stolen Identity and Them! [SEP] To answer this question, I need to determine the birth years of the directors of both films: \"Stolen Identity\" and \"Them!\". First, I need to identify these directors. I'll start with finding the directors of these films."
+    },
+    {
+      "qid": "a3c4c000087811ebbd67ac1f6bf848b6",
+      "t": 1,
+      "remaining_gold": 2,
+      "B0": "When was Jacques Feyder and Lupino Lane born?",
+      "B1": "Which film has the director who is older than the other, My Old Duchess or Crainquebille? [SEP] When was Jacques Feyder and Lupino Lane born?",
+      "B2": "Which film has the director who is older than the other, My Old Duchess or Crainquebille? [SEP] When was Jacques Feyder and Lupino Lane born? [SEP] From the search results, I identified that the director of \"Crainquebille\" is Jacques Feyder, and the director of \"My Old Duchess\" is Lupino Lane. Now, I need to find out their birth years to determine which one is older.",
+      "B3": "Which film has the director who is older than the other, My Old Duchess or Crainquebille? [SEP] When was Jacques Feyder and Lupino Lane born? [SEP] \"My Old Duchess\" From the search results, I identified that the director of \"Crainquebille\" is Jacques Feyder, and the director of \"My Old Duchess\" is Lupino Lane. Now, I need to find out their birth years to determine which one is older.",
+      "B4": "Which film has the director who is older than the other, My Old Duchess or Crainquebille? [SEP] When was Jacques Feyder and Lupino Lane born? [SEP] I will need to search for this information. \"Crainquebille\" The restored film is now known for its cinematic realism compared to many other films of the silent era. The film was made at Elstree Studios. The screenplay concerns a stage manager who disguises himself as a duchess.",
+      "B5": "Which film has the director who is older than the other, My Old Duchess or Crainquebille? [SEP] When was Jacques Feyder and Lupino Lane born? [SEP] Crainquebille Feyder Lupino Lane birth years older",
+      "B6": "Which film has the director who is older than the other, My Old Duchess or Crainquebille? [SEP] When was Jacques Feyder and Lupino Lane born? [SEP] From the search results, I identified that the director of \"Crainquebille\" is Jacques Feyder, and the director of \"My Old Duchess\" is Lupino Lane. Now, I need to find out their birth years to determine which one is older.",
+      "B2q": "When was Jacques Feyder and Lupino Lane born? [SEP] From the search results, I identified that the director of \"Crainquebille\" is Jacques Feyder, and the director of \"My Old Duchess\" is Lupino Lane. Now, I need to find out their birth years to determine which one is older.",
+      "B3q": "When was Jacques Feyder and Lupino Lane born? [SEP] \"My Old Duchess\" From the search results, I identified that the director of \"Crainquebille\" is Jacques Feyder, and the director of \"My Old Duchess\" is Lupino Lane. Now, I need to find out their birth years to determine which one is older.",
+      "B4q": "When was Jacques Feyder and Lupino Lane born? [SEP] I will need to search for this information. \"Crainquebille\" The restored film is now known for its cinematic realism compared to many other films of the silent era. The film was made at Elstree Studios. The screenplay concerns a stage manager who disguises himself as a duchess.",
+      "B5q": "When was Jacques Feyder and Lupino Lane born? [SEP] Crainquebille Feyder Lupino Lane birth years older",
+      "B6q": "When was Jacques Feyder and Lupino Lane born? [SEP] From the search results, I identified that the director of \"Crainquebille\" is Jacques Feyder, and the director of \"My Old Duchess\" is Lupino Lane. Now, I need to find out their birth years to determine which one is older."
+    },
+    {
+      "qid": "040e79da08b311ebbd85ac1f6bf848b6",
+      "t": 1,
+      "remaining_gold": 3,
+      "B0": "film Kl Special Force director",
+      "B1": "Which film has the director born earlier, Légère Et Court Vêtue or Kl Special Force? [SEP] film Kl Special Force director",
+      "B2": "Which film has the director born earlier, Légère Et Court Vêtue or Kl Special Force? [SEP] film Kl Special Force director [SEP] Now that I have identified the director of Légère Et Court Vêtue as Jean Laviron, I need to find the director of Kl Special Force and compare their birth years. Let me search for the director of Kl Special Force next.",
+      "B3": "Which film has the director born earlier, Légère Et Court Vêtue or Kl Special Force? [SEP] film Kl Special Force director [SEP] \"Guy Henri\" \"The Burning Court (film)\" Now that I have identified the director of Légère Et Court Vêtue as Jean Laviron, I need to find the director of Kl Special Force and compare their birth years. Let me search for the director of Kl Special Force next.",
+      "B4": "Which film has the director born earlier, Légère Et Court Vêtue or Kl Special Force? [SEP] film Kl Special Force director [SEP] To determine which film's director was born earlier, I need to identify the directors of both films and compare their birth years. The scenario was based on the work of Jean Guitton –\" Un amour fouA crazy love\"). \"Guy Henri\" He was active from 1940 to 1970.",
+      "B5": "Which film has the director born earlier, Légère Et Court Vêtue or Kl Special Force? [SEP] film Kl Special Force director [SEP] Special director Force",
+      "B6": "Which film has the director born earlier, Légère Et Court Vêtue or Kl Special Force? [SEP] film Kl Special Force director [SEP] Now that I have identified the director of Légère Et Court Vêtue as Jean Laviron, I need to find the director of Kl Special Force and compare their birth years. Let me search for the director of Kl Special Force next.",
+      "B2q": "film Kl Special Force director [SEP] Now that I have identified the director of Légère Et Court Vêtue as Jean Laviron, I need to find the director of Kl Special Force and compare their birth years. Let me search for the director of Kl Special Force next.",
+      "B3q": "film Kl Special Force director [SEP] \"Guy Henri\" \"The Burning Court (film)\" Now that I have identified the director of Légère Et Court Vêtue as Jean Laviron, I need to find the director of Kl Special Force and compare their birth years. Let me search for the director of Kl Special Force next.",
+      "B4q": "film Kl Special Force director [SEP] To determine which film's director was born earlier, I need to identify the directors of both films and compare their birth years. The scenario was based on the work of Jean Guitton –\" Un amour fouA crazy love\"). \"Guy Henri\" He was active from 1940 to 1970.",
+      "B5q": "film Kl Special Force director [SEP] Special director Force",
+      "B6q": "film Kl Special Force director [SEP] Now that I have identified the director of Légère Et Court Vêtue as Jean Laviron, I need to find the director of Kl Special Force and compare their birth years. Let me search for the director of Kl Special Force next."
+    },
+    {
+      "qid": "914b17aa0bdc11eba7f7acde48001122",
+      "t": 0,
+      "remaining_gold": 2,
+      "B0": "Who is Robert Rylands and what is his film 'Last Journey'?",
+      "B1": "Who is the father of the director of film Robert Rylands' Last Journey? [SEP] Who is Robert Rylands and what is his film 'Last Journey'?",
+      "B2": "Who is the father of the director of film Robert Rylands' Last Journey? [SEP] Who is Robert Rylands and what is his film 'Last Journey'? [SEP] To answer this question, I need to identify who Robert Rylands is, then find his director, and finally determine the father of that director. However, the question does not provide any context or specific details about Robert Rylands or his film 'Last Journey'. I will need to search for more details.",
+      "B3": "Who is the father of the director of film Robert Rylands' Last Journey? [SEP] Who is Robert Rylands and what is his film 'Last Journey'? [SEP] However, the question does not provide any context or specific details about Robert Rylands or his film 'Last Journey'. Without this crucial information, I cannot proceed with the reasoning. I will need to search for more details.",
+      "B4": "Who is the father of the director of film Robert Rylands' Last Journey? [SEP] Who is Robert Rylands and what is his film 'Last Journey'? [SEP] To answer this question, I need to identify who Robert Rylands is, then find his director, and finally determine the father of that director. Without this crucial information, I cannot proceed with the reasoning. I will need to search for more details.",
+      "B5": "Who is the father of the director of film Robert Rylands' Last Journey? [SEP] Who is Robert Rylands and what is his film 'Last Journey'? [SEP] Rylands director film Last Journey",
+      "B6": "Who is the father of the director of film Robert Rylands' Last Journey? [SEP] Who is Robert Rylands and what is his film 'Last Journey'? [SEP] To answer this question, I need to identify who Robert Rylands is, then find his director, and finally determine the father of that director. However, the question does not provide any context or specific details about Robert Rylands or his film 'Last Journey'.",
+      "B2q": "Who is Robert Rylands and what is his film 'Last Journey'? [SEP] To answer this question, I need to identify who Robert Rylands is, then find his director, and finally determine the father of that director. However, the question does not provide any context or specific details about Robert Rylands or his film 'Last Journey'. I will need to search for more details.",
+      "B3q": "Who is Robert Rylands and what is his film 'Last Journey'? [SEP] However, the question does not provide any context or specific details about Robert Rylands or his film 'Last Journey'. Without this crucial information, I cannot proceed with the reasoning. I will need to search for more details.",
+      "B4q": "Who is Robert Rylands and what is his film 'Last Journey'? [SEP] To answer this question, I need to identify who Robert Rylands is, then find his director, and finally determine the father of that director. Without this crucial information, I cannot proceed with the reasoning. I will need to search for more details.",
+      "B5q": "Who is Robert Rylands and what is his film 'Last Journey'? [SEP] Rylands director film Last Journey",
+      "B6q": "Who is Robert Rylands and what is his film 'Last Journey'? [SEP] To answer this question, I need to identify who Robert Rylands is, then find his director, and finally determine the father of that director. However, the question does not provide any context or specific details about Robert Rylands or his film 'Last Journey'."
+    },
+    {
+      "qid": "63dc55840bde11eba7f7acde48001122",
+      "t": 1,
+      "remaining_gold": 1,
+      "B0": "Where was Tonia Marketaki born?",
+      "B1": "What is the place of birth of the director of film Crystal Nights? [SEP] Where was Tonia Marketaki born?",
+      "B2": "What is the place of birth of the director of film Crystal Nights? [SEP] Where was Tonia Marketaki born? [SEP] Likely based on the search results, the film \"Crystal Nights\" was directed by Tonia Marketaki. Now, I need to find out her place of birth.",
+      "B3": "What is the place of birth of the director of film Crystal Nights? [SEP] Where was Tonia Marketaki born? [SEP] \"Crystal Nights\" \"On a Magical Night\" \"Chinatown Nights (1938 film)\" Lyons plays an evil Asian character named Dr. Likely based on the search results, the film \"Crystal Nights\" was directed by Tonia Marketaki. Now, I need to find out her place of birth.",
+      "B4": "What is the place of birth of the director of film Crystal Nights? [SEP] Where was Tonia Marketaki born? [SEP] On a Magical Night is a 2019 French comedy film written and directed by Christophe Honoré and starring Chiara Mastroianni. Sin Fang in the film, a character that he had played earlier in a 1928 six- picture film series produced by Pioneer Productions( see filmography for Harry Agar Lyons).",
+      "B5": "What is the place of birth of the director of film Crystal Nights? [SEP] Where was Tonia Marketaki born? [SEP] born Lyons Tonia Marketaki place birth",
+      "B6": "What is the place of birth of the director of film Crystal Nights? [SEP] Where was Tonia Marketaki born? [SEP] To answer this question, I need to identify the director of the film \"Crystal Nights\" and then find out where they were born. Likely based on the search results, the film \"Crystal Nights\" was directed by Tonia Marketaki. Now, I need to find out her place of birth.",
+      "B2q": "Where was Tonia Marketaki born? [SEP] Likely based on the search results, the film \"Crystal Nights\" was directed by Tonia Marketaki. Now, I need to find out her place of birth.",
+      "B3q": "Where was Tonia Marketaki born? [SEP] \"Crystal Nights\" \"On a Magical Night\" \"Chinatown Nights (1938 film)\" Lyons plays an evil Asian character named Dr. Likely based on the search results, the film \"Crystal Nights\" was directed by Tonia Marketaki. Now, I need to find out her place of birth.",
+      "B4q": "Where was Tonia Marketaki born? [SEP] On a Magical Night is a 2019 French comedy film written and directed by Christophe Honoré and starring Chiara Mastroianni. Sin Fang in the film, a character that he had played earlier in a 1928 six- picture film series produced by Pioneer Productions( see filmography for Harry Agar Lyons).",
+      "B5q": "Where was Tonia Marketaki born? [SEP] born Lyons Tonia Marketaki place birth",
+      "B6q": "Where was Tonia Marketaki born? [SEP] To answer this question, I need to identify the director of the film \"Crystal Nights\" and then find out where they were born. Likely based on the search results, the film \"Crystal Nights\" was directed by Tonia Marketaki. Now, I need to find out her place of birth."
+    },
+    {
+      "qid": "ea7d22c808b211ebbd85ac1f6bf848b6",
+      "t": 1,
+      "remaining_gold": 2,
+      "B0": "When was the director of Blow Your Own Horn born?",
+      "B1": "Which film has the director who was born later, Blow Your Own Horn or Aaradimanninte Janmi? [SEP] When was the director of Blow Your Own Horn born?",
+      "B2": "Which film has the director who was born later, Blow Your Own Horn or Aaradimanninte Janmi? [SEP] When was the director of Blow Your Own Horn born? [SEP] From the searches, I know that \"Blow Your Own Horn\" was released in 1923 and \"Aaradimanninte Janmi\" was released in 1972. Now, I need to find out the birth years of the directors of these films to determine who was born later.",
+      "B3": "Which film has the director who was born later, Blow Your Own Horn or Aaradimanninte Janmi? [SEP] When was the director of Blow Your Own Horn born? [SEP] The film marks musician Jassie Gift's 25th film as a composer. The film is set to release on 11 August 2017. Now, I need to find out the birth years of the directors of these films to determine who was born later. I will search for the birth years of the directors of these films.",
+      "B4": "Which film has the director who was born later, Blow Your Own Horn or Aaradimanninte Janmi? [SEP] When was the director of Blow Your Own Horn born? [SEP] Bhaskaran. It is a remake of the Tamil film\" Neerkumizhi\". The film stars Vijay Raghavendra, Milana Nagaraj and Janani Anthony in the lead roles. Janakiram and M. The film marks musician Jassie Gift's 25th film as a composer.",
+      "B5": "Which film has the director who was born later, Blow Your Own Horn or Aaradimanninte Janmi? [SEP] When was the director of Blow Your Own Horn born? [SEP] 1923 Aaradimanninte birth directors later films",
+      "B6": "Which film has the director who was born later, Blow Your Own Horn or Aaradimanninte Janmi? [SEP] When was the director of Blow Your Own Horn born? [SEP] Blow Your Own Horn is a 1923 American silent comedy film directed by James W. Now, I need to find out the birth years of the directors of these films to determine who was born later. I will search for the birth years of the directors of these films.",
+      "B2q": "When was the director of Blow Your Own Horn born? [SEP] From the searches, I know that \"Blow Your Own Horn\" was released in 1923 and \"Aaradimanninte Janmi\" was released in 1972. Now, I need to find out the birth years of the directors of these films to determine who was born later.",
+      "B3q": "When was the director of Blow Your Own Horn born? [SEP] The film marks musician Jassie Gift's 25th film as a composer. The film is set to release on 11 August 2017. Now, I need to find out the birth years of the directors of these films to determine who was born later. I will search for the birth years of the directors of these films.",
+      "B4q": "When was the director of Blow Your Own Horn born? [SEP] Bhaskaran. It is a remake of the Tamil film\" Neerkumizhi\". The film stars Vijay Raghavendra, Milana Nagaraj and Janani Anthony in the lead roles. Janakiram and M. The film marks musician Jassie Gift's 25th film as a composer.",
+      "B5q": "When was the director of Blow Your Own Horn born? [SEP] 1923 Aaradimanninte birth directors later films",
+      "B6q": "When was the director of Blow Your Own Horn born? [SEP] Blow Your Own Horn is a 1923 American silent comedy film directed by James W. Now, I need to find out the birth years of the directors of these films to determine who was born later. I will search for the birth years of the directors of these films."
+    },
+    {
+      "qid": "cfa85b2c085611ebbd59ac1f6bf848b6",
+      "t": 2,
+      "remaining_gold": 2,
+      "B0": "birth year of Ladislao Vajda",
+      "B1": "Which film has the director born later, A Nearly Decent Girl or Monte Carlo Or Bust!? [SEP] birth year of Ladislao Vajda",
+      "B2": "Which film has the director born later, A Nearly Decent Girl or Monte Carlo Or Bust!? [SEP] birth year of Ladislao Vajda [SEP] The director of \"Monte Carlo Or Bust! is identified as Ken Annakin. Now that I have the birth years of both directors, I can compare them to determine which one is born later.",
+      "B3": "Which film has the director born later, A Nearly Decent Girl or Monte Carlo Or Bust!? [SEP] birth year of Ladislao Vajda [SEP] Monte Carlo or Bust! is identified as Ken Annakin. Now that I have the birth years of both directors, I can compare them to determine which one is born later. I'll need to find the birth year of Ladislao Vajda to complete this comparison.[/think]",
+      "B4": "Which film has the director born later, A Nearly Decent Girl or Monte Carlo Or Bust!? [SEP] birth year of Ladislao Vajda [SEP] Monte Carlo or Bust! Terry-Thomas appeared as Sir Cuthbert Ware-Armitage, the equally dastardly son of the Sir Percy Ware-Armitage, which Thomas had played in the earlier film. Some others of the cast from the first film returned, including Gert Fröbe and Eric Sykes.",
+      "B5": "Which film has the director born later, A Nearly Decent Girl or Monte Carlo Or Bust!? [SEP] birth year of Ladislao Vajda [SEP] Decent Annakin birth Ladislao Vajda comparison.[/think",
+      "B6": "Which film has the director born later, A Nearly Decent Girl or Monte Carlo Or Bust!? [SEP] birth year of Ladislao Vajda [SEP] The director of \"A Nearly Decent Girl\" is identified as Ladislao Vajda. is identified as Ken Annakin. I'll need to find the birth year of Ladislao Vajda to complete this comparison.[/think]",
+      "B2q": "birth year of Ladislao Vajda [SEP] The director of \"Monte Carlo Or Bust! is identified as Ken Annakin. Now that I have the birth years of both directors, I can compare them to determine which one is born later.",
+      "B3q": "birth year of Ladislao Vajda [SEP] Monte Carlo or Bust! is identified as Ken Annakin. Now that I have the birth years of both directors, I can compare them to determine which one is born later. I'll need to find the birth year of Ladislao Vajda to complete this comparison.[/think]",
+      "B4q": "birth year of Ladislao Vajda [SEP] Monte Carlo or Bust! Terry-Thomas appeared as Sir Cuthbert Ware-Armitage, the equally dastardly son of the Sir Percy Ware-Armitage, which Thomas had played in the earlier film. Some others of the cast from the first film returned, including Gert Fröbe and Eric Sykes.",
+      "B5q": "birth year of Ladislao Vajda [SEP] Decent Annakin birth Ladislao Vajda comparison.[/think",
+      "B6q": "birth year of Ladislao Vajda [SEP] The director of \"A Nearly Decent Girl\" is identified as Ladislao Vajda. is identified as Ken Annakin. I'll need to find the birth year of Ladislao Vajda to complete this comparison.[/think]"
+    },
+    {
+      "qid": "9231021e0bb011ebab90acde48001122",
+      "t": 1,
+      "remaining_gold": 0,
+      "B0": "Who was the mother of Charles Stuart, 1st Earl of Lennox?",
+      "B1": "Who is Elizabeth Stuart, Countess Of Lennox's mother-in-law? [SEP] Who was the mother of Charles Stuart, 1st Earl of Lennox?",
+      "B2": "Who is Elizabeth Stuart, Countess Of Lennox's mother-in-law? [SEP] Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] From the retrieved documents, we know that Elizabeth Stuart, Countess of Lennox was married to Charles Stuart, 1st Earl of Lennox. Now, to find Elizabeth Stuart's mother-in-law, we need to identify the mother of Charles Stuart, 1st Earl of Lennox.",
+      "B3": "Who is Elizabeth Stuart, Countess Of Lennox's mother-in-law? [SEP] Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] \"Matthew Stewart, 4th Earl of Lennox\" From the retrieved documents, we know that Elizabeth Stuart, Countess of Lennox was married to Charles Stuart, 1st Earl of Lennox. Now, to find Elizabeth Stuart's mother-in-law, we need to identify the mother of Charles Stuart, 1st Earl of Lennox.",
+      "B4": "Who is Elizabeth Stuart, Countess Of Lennox's mother-in-law? [SEP] Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] This requires finding information about her marital status and lineage. Elizabeth Stuart, Countess of Lennox mother-in-law \"Elizabeth Stuart, Countess of Lennox\" She was the mother of Arbella Stuart, a close claimant to the English and Scottish thrones. His brother was Henry Stuart, Lord Darnley.",
+      "B5": "Who is Elizabeth Stuart, Countess Of Lennox's mother-in-law? [SEP] Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] Atholl mother-in-law mother 1st Lennox",
+      "B6": "Who is Elizabeth Stuart, Countess Of Lennox's mother-in-law? [SEP] Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] He was the son of John Stewart, 3rd Earl of Lennox and Lady Elizabeth Stewart, daughter of John Stewart, 1st Earl of Atholl. Now, to find Elizabeth Stuart's mother-in-law, we need to identify the mother of Charles Stuart, 1st Earl of Lennox.",
+      "B2q": "Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] From the retrieved documents, we know that Elizabeth Stuart, Countess of Lennox was married to Charles Stuart, 1st Earl of Lennox. Now, to find Elizabeth Stuart's mother-in-law, we need to identify the mother of Charles Stuart, 1st Earl of Lennox.",
+      "B3q": "Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] \"Matthew Stewart, 4th Earl of Lennox\" From the retrieved documents, we know that Elizabeth Stuart, Countess of Lennox was married to Charles Stuart, 1st Earl of Lennox. Now, to find Elizabeth Stuart's mother-in-law, we need to identify the mother of Charles Stuart, 1st Earl of Lennox.",
+      "B4q": "Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] This requires finding information about her marital status and lineage. Elizabeth Stuart, Countess of Lennox mother-in-law \"Elizabeth Stuart, Countess of Lennox\" She was the mother of Arbella Stuart, a close claimant to the English and Scottish thrones. His brother was Henry Stuart, Lord Darnley.",
+      "B5q": "Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] Atholl mother-in-law mother 1st Lennox",
+      "B6q": "Who was the mother of Charles Stuart, 1st Earl of Lennox? [SEP] He was the son of John Stewart, 3rd Earl of Lennox and Lady Elizabeth Stewart, daughter of John Stewart, 1st Earl of Atholl. Now, to find Elizabeth Stuart's mother-in-law, we need to identify the mother of Charles Stuart, 1st Earl of Lennox."
+    },
+    {
+      "qid": "22e130e00bde11eba7f7acde48001122",
+      "t": 3,
+      "remaining_gold": 1,
+      "B0": "Born place of Michael Hoffman",
+      "B1": "Where was the director of film Marlene (1984 Film) born? [SEP] Born place of Michael Hoffman",
+      "B2": "Where was the director of film Marlene (1984 Film) born? [SEP] Born place of Michael Hoffman [SEP] The search results confirm that Michael Hoffman was indeed an American film director, and since there's no conflicting information about his birthplace, I can conclude that he was born in the United States. However, to be thorough, I will make one final search to ensure there's no ambiguity. [/think]",
+      "B3": "Where was the director of film Marlene (1984 Film) born? [SEP] Born place of Michael Hoffman [SEP] The search results confirm that Michael Hoffman was indeed an American film director, and since there's no conflicting information about his birthplace, I can conclude that he was born in the United States. However, to be thorough, I will make one final search to ensure there's no ambiguity. [/think]",
+      "B4": "Where was the director of film Marlene (1984 Film) born? [SEP] Born place of Michael Hoffman [SEP] He reunited with Winters to pen his 2015 directorial effort . He died on August 16, 2015 at the age of 59. Michael Lynn Hoffman (born November 30, 1956) is an American film director. \"Carl Henry Hoffman\" However, they don't specify the location. [/think] Born place of Michael Hoffman",
+      "B5": "Where was the director of film Marlene (1984 Film) born? [SEP] Born place of Michael Hoffman [SEP] birthplace States ambiguity",
+      "B6": "Where was the director of film Marlene (1984 Film) born? [SEP] Born place of Michael Hoffman [SEP] The search results confirm that Michael Hoffman was indeed an American film director, and since there's no conflicting information about his birthplace, I can conclude that he was born in the United States. However, to be thorough, I will make one final search to ensure there's no ambiguity.",
+      "B2q": "Born place of Michael Hoffman [SEP] The search results confirm that Michael Hoffman was indeed an American film director, and since there's no conflicting information about his birthplace, I can conclude that he was born in the United States. However, to be thorough, I will make one final search to ensure there's no ambiguity. [/think]",
+      "B3q": "Born place of Michael Hoffman [SEP] The search results confirm that Michael Hoffman was indeed an American film director, and since there's no conflicting information about his birthplace, I can conclude that he was born in the United States. However, to be thorough, I will make one final search to ensure there's no ambiguity. [/think]",
+      "B4q": "Born place of Michael Hoffman [SEP] He reunited with Winters to pen his 2015 directorial effort . He died on August 16, 2015 at the age of 59. Michael Lynn Hoffman (born November 30, 1956) is an American film director. \"Carl Henry Hoffman\" However, they don't specify the location. [/think] Born place of Michael Hoffman",
+      "B5q": "Born place of Michael Hoffman [SEP] birthplace States ambiguity",
+      "B6q": "Born place of Michael Hoffman [SEP] The search results confirm that Michael Hoffman was indeed an American film director, and since there's no conflicting information about his birthplace, I can conclude that he was born in the United States. However, to be thorough, I will make one final search to ensure there's no ambiguity."
+    },
+    {
+      "qid": "2bf61f58088a11ebbd6eac1f6bf848b6",
+      "t": 2,
+      "remaining_gold": 1,
+      "B0": "Rufus Norris birth year",
+      "B1": "Which film whose director was born first, Great West End Theatres or My Own True Love? [SEP] Rufus Norris birth year",
+      "B2": "Which film whose director was born first, Great West End Theatres or My Own True Love? [SEP] Rufus Norris birth year [SEP] The search returned information about Compton Bennett, confirming he was born on 18 December 1897. Now I can compare the birth years of Marc Sinden and Compton Bennett to determine which director was born first.",
+      "B3": "Which film whose director was born first, Great West End Theatres or My Own True Love? [SEP] Rufus Norris birth year [SEP] Richard B. He is a member of the Mississippi House of Representatives from the 120th District, being first elected in 2007. The search returned information about Compton Bennett, confirming he was born on 18 December 1897. Now I can compare the birth years of Marc Sinden and Compton Bennett to determine which director was born first.",
+      "B4": "Which film whose director was born first, Great West End Theatres or My Own True Love? [SEP] Rufus Norris birth year [SEP] \"Rufus Norris\" Herbert William Compton Bennett( 15 January 1900 – 11 August 1974), better known as Compton Bennett, was an English film director, writer and producer. Sir Richard Rodney Bennett (29 March 193624 December 2012) was an English composer of film, TV and concert music, and also a jazz pianist.",
+      "B5": "Which film whose director was born first, Great West End Theatres or My Own True Love? [SEP] Rufus Norris birth year [SEP] 1949 1974 1957 2007 1897 Marc Sinden",
+      "B6": "Which film whose director was born first, Great West End Theatres or My Own True Love? [SEP] Rufus Norris birth year [SEP] The film was released on February 2, 1949, by Paramount Pictures. The search returned information about Compton Bennett, confirming he was born on 18 December 1897. Now I can compare the birth years of Marc Sinden and Compton Bennett to determine which director was born first.",
+      "B2q": "Rufus Norris birth year [SEP] The search returned information about Compton Bennett, confirming he was born on 18 December 1897. Now I can compare the birth years of Marc Sinden and Compton Bennett to determine which director was born first.",
+      "B3q": "Rufus Norris birth year [SEP] Richard B. He is a member of the Mississippi House of Representatives from the 120th District, being first elected in 2007. The search returned information about Compton Bennett, confirming he was born on 18 December 1897. Now I can compare the birth years of Marc Sinden and Compton Bennett to determine which director was born first.",
+      "B4q": "Rufus Norris birth year [SEP] \"Rufus Norris\" Herbert William Compton Bennett( 15 January 1900 – 11 August 1974), better known as Compton Bennett, was an English film director, writer and producer. Sir Richard Rodney Bennett (29 March 193624 December 2012) was an English composer of film, TV and concert music, and also a jazz pianist.",
+      "B5q": "Rufus Norris birth year [SEP] 1949 1974 1957 2007 1897 Marc Sinden",
+      "B6q": "Rufus Norris birth year [SEP] The film was released on February 2, 1949, by Paramount Pictures. The search returned information about Compton Bennett, confirming he was born on 18 December 1897. Now I can compare the birth years of Marc Sinden and Compton Bennett to determine which director was born first."
+    },
+    {
+      "qid": "e5b7206408d411ebbd98ac1f6bf848b6",
+      "t": 1,
+      "remaining_gold": 2,
+      "B0": "birth year of Lloyd Bacon",
+      "B1": "Which film whose director is younger, Wings For The Eagle or Son Of D'Artagnan? [SEP] birth year of Lloyd Bacon",
+      "B2": "Which film whose director is younger, Wings For The Eagle or Son Of D'Artagnan? [SEP] birth year of Lloyd Bacon [SEP] From the search results, we know that the director of \"Wings for the Eagle\" is Lloyd Bacon, while the director of \"Son of D'Artagnan\" is Riccardo Freda. Now, I need to find out which one of these directors is younger.",
+      "B3": "Which film whose director is younger, Wings For The Eagle or Son Of D'Artagnan? [SEP] birth year of Lloyd Bacon [SEP] It was directed by Anthony Harvey, with a story by Michael Syson and a screenplay by John Briley. It won the British Society of Cinematographers Best Cinematography Award for 1979. Now, I need to find out which one of these directors is younger. Let me look up the birth years of these directors.",
+      "B4": "Which film whose director is younger, Wings For The Eagle or Son Of D'Artagnan? [SEP] birth year of Lloyd Bacon [SEP] Let's start with that information. It won the British Society of Cinematographers Best Cinematography Award for 1979. From the search results, we know that the director of \"Wings for the Eagle\" is Lloyd Bacon, while the director of \"Son of D'Artagnan\" is Riccardo Freda.",
+      "B5": "Which film whose director is younger, Wings For The Eagle or Son Of D'Artagnan? [SEP] birth year of Lloyd Bacon [SEP] younger birth directors",
+      "B6": "Which film whose director is younger, Wings For The Eagle or Son Of D'Artagnan? [SEP] birth year of Lloyd Bacon [SEP] Now, I need to find out which one of these directors is younger. Let me look up the birth years of these directors.",
+      "B2q": "birth year of Lloyd Bacon [SEP] From the search results, we know that the director of \"Wings for the Eagle\" is Lloyd Bacon, while the director of \"Son of D'Artagnan\" is Riccardo Freda. Now, I need to find out which one of these directors is younger.",
+      "B3q": "birth year of Lloyd Bacon [SEP] It was directed by Anthony Harvey, with a story by Michael Syson and a screenplay by John Briley. It won the British Society of Cinematographers Best Cinematography Award for 1979. Now, I need to find out which one of these directors is younger. Let me look up the birth years of these directors.",
+      "B4q": "birth year of Lloyd Bacon [SEP] Let's start with that information. It won the British Society of Cinematographers Best Cinematography Award for 1979. From the search results, we know that the director of \"Wings for the Eagle\" is Lloyd Bacon, while the director of \"Son of D'Artagnan\" is Riccardo Freda.",
+      "B5q": "birth year of Lloyd Bacon [SEP] younger birth directors",
+      "B6q": "birth year of Lloyd Bacon [SEP] Now, I need to find out which one of these directors is younger. Let me look up the birth years of these directors."
+    }
+  ]
+}

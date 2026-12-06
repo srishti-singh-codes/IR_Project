@@ -9,6 +9,12 @@ Work done after the course submission, on the branch `extended-research`. The su
 - `scripts/collect.py`: builds `results/SUMMARY.md` from whatever has finished. `scripts/breakdown.py`: per-hop and
   per-turn breakdown (`results/breakdown.md`).
 - `results/`: the generated summaries.
+- `FINDINGS.md`: what each finished job showed, in the order it finished, and what went wrong on the way.
+- `scripts/make_figs.py`: draws the charts in `figs/` from the result files.
+- `report/extended.pdf`: a supplement to the final report with the results so far (source `extended.tex`).
+- `poster/poster_extended.pdf`: a third poster page with the same results (the two submitted pages are unchanged).
+- `deck/project/`: ten backup slides for the presentation, published as a separate private deck. The submitted
+  deck (`submission/presentation/`, `report/final/deck/`) is unchanged.
 
 ## The queue
 

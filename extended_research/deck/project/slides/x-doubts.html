@@ -1,0 +1,13 @@
+<section id="x-doubts" data-transition="fade">
+<p class="eyebrow">WHY WE KEPT RUNNING</p>
+<h2>Four doubts the report left open</h2>
+<table>
+<tr><th style="width:34%">Doubt</th><th style="width:36%">What we ran</th><th>Result so far</th></tr>
+<tr><td>The tie is the ceiling of a 25K-parameter adapter</td><td>Adapter ranks 4 to 768, full encoder fine-tuning, a larger encoder</td><td>Evidence filtering still ties at every capacity</td></tr>
+<tr><td>Two datasets are not enough</td><td>2WikiMultiHopQA, with its own corpus and index</td><td>Same ties, plus one lead for RQ3</td></tr>
+<tr><td>Repeated passages explain why adding the question hurts</td><td>Read-passage demotion, in replay and in 8,000 live rollouts</td><td>More evidence retrieved, no more correct answers</td></tr>
+<tr><td>Filtering helps when trajectories are scarce</td><td>10% and 25% of the data, five random subsets each</td><td>The early advantage did not replicate</td></tr>
+</table>
+<p class="verdict">No conclusion changes direction. Each now rests on more than one setting.</p>
+<aside>These are the four objections we expected to hear. Each row is one group of runs on the same laptop, same frozen agent, same evaluation as the report. The next slides take them in order.</aside>
+</section>

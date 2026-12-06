@@ -1,0 +1,9 @@
+<section id="x-rq1" data-transition="fade">
+<p class="eyebrow">RQ1 · FULL FINE-TUNING · REPLAY RECALL@3</p>
+<h2>Fine-tuning the whole encoder still ties</h2>
+<div class="cols">
+<img class="fig-ft" src="/_blob/14d033d2ae8a0d2bebd7f84302d90b6c" alt="Change in Recall@3 over the frozen encoder after full fine-tuning, with 95% intervals, for four training sets (C1 correct answers, C1 size-matched, C2 correct with all gold found, G1 gold passages) on HotpotQA, MuSiQue and 2Wiki with E5-base and on HotpotQA and MuSiQue with e5-large. C1 and C2 overlap in every row; gold passages are 1 to 3 points higher.">
+<div class="card"><p class="tag">C2 MINUS C1: WHAT THE EVIDENCE FILTER ADDS</p><p class="body">HotpotQA −0.2, MuSiQue +0.1, 2Wiki +0.2 points. Every interval includes zero.</p><p class="body">With the larger e5-large-v2 encoder: −0.0 and +0.0.</p><p class="body">Gold labels do move the encoder: +1.0, +4.1 and +1.7 over frozen. It can learn; filtering by evidence adds nothing to what it learns.</p></div>
+</div>
+<aside>The recipe is the one from the Agentic-R paper we cite: one positive, 15 mined negatives plus in-batch negatives, temperature 0.01, learning rate 2e-5, two epochs. We trained the query encoder and kept the passage index frozen; the both-tower version needs the corpus re-encoded and is still in the queue. The adapter result in the report was not a capacity artefact for the filtering question. It was one for gold labels: full fine-tuning gains more from gold than the adapter did. If asked about the e5-large HotpotQA row: training on the agent’s runs loses 1.2 points there. A likely reason, which we have not tested, is that the runs were logged with the smaller encoder, so their positives are passages the larger encoder would often not have retrieved itself.</aside>
+</section>

@@ -1,0 +1,243 @@
+% Extended experiments: a supplement to the final report (report/final/main.tex), written after the course submission.
+% Build:  uv run python extended_research/scripts/collect.py && uv run python extended_research/scripts/breakdown.py
+%         uv run --with matplotlib python extended_research/scripts/make_figs.py
+%         cd extended_research/report && tectonic extended.tex
+% Numbers come from extended_research/results/SUMMARY.md and breakdown.md; charts from extended_research/figs/.
+\documentclass[sigconf,nonacm]{acmart}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\setlength{\headheight}{21pt}
+\graphicspath{{../figs/}}
+\newcommand{\pend}{\textcolor{gray}{pending}}
+\newcommand{\ci}[2]{{\footnotesize[#1,\,#2]}}
+
+\title{Earned, Not Lucky: Extended Experiments\texorpdfstring{ \\ \large Supplement to the final project report --- CS 646, Fall 2026 --- state of 6 December 2026}{ (supplement, state of 6 December 2026)}}
+
+\author{Srishti Singh}
+\author{Srijan Kumar Dubey}
+\author{Tanush Mohindra}
+\author{Vaibhav Kumar}
+\author{Yuan-Jhe Yin}
+\affiliation{\institution{University of Massachusetts Amherst}\city{Amherst}\state{MA}\country{USA}}
+
+\begin{abstract}
+The final report found that three signals a frozen search agent gives away (evidence coverage, attention over its history, attention over the passages it read) do not improve a retriever trained on its trajectories, with a 25K-parameter query adapter on two datasets. This supplement asks whether that conclusion is an artefact of the small adapter, the two datasets, the fixed training choices or the single encoder, and adds one intervention the report left out. So far: the tie between evidence-filtered and answer-filtered training data holds for adapters of every rank, for full fine-tuning of the encoder, for a three times larger encoder and on a third dataset (2WikiMultiHopQA); an apparent advantage of filtering with little data disappeared when the experiment was repeated on other random subsets; and never returning a passage the agent has already read raises evidence coverage in every setting but does not raise exact match, and lowers it on HotpotQA. One signal points the other way and is being replicated: on 2Wiki, attention-weighted training positives beat uniform ones by 0.6 Recall@3 points in replay when the attention variant is the one selected on that dataset. Eight experiments are still running and are marked as pending. Nothing here changes a number of the submitted report.
+\end{abstract}
+
+\begin{document}
+\maketitle
+
+\section{What was added, and why}
+The report's conclusions rested on one adapter size, two datasets, one encoder and one set of training choices. Table~\ref{tab:scope} lists the questions that follow from that and the experiment for each. Everything uses the report's setup unless stated: the frozen Search-R1 agent (Qwen2.5-3B)~\cite{jin2025searchr1}, frozen E5-base-v2~\cite{wang2022e5}, the same 5,000 training and 2,000 test questions per dataset, the same logged search states for replay, and paired bootstrap intervals over the test questions (2,000 resamples). All runs were made on one machine (RTX~3070, 8~GB).
+
+\begin{table}[h]
+\caption{Scope. ``Done'' experiments are reported below; the others are in the queue.}
+\label{tab:scope}
+\small
+\begin{tabular}{@{}p{0.50\linewidth}p{0.31\linewidth}l@{}}
+\toprule
+Question & Experiment & State \\
+\midrule
+Did mixing two machines distort the live baseline? & baseline rerun on one machine & done \\
+Is the small adapter the ceiling? & ranks 4 to 768; full fine-tuning & done \\
+Do the fixed training choices matter? & negatives, data share, threshold & done \\
+Does a larger encoder change RQ1? & e5-large-v2 & done \\
+Do the results hold on a third dataset? & 2WikiMultiHopQA & done \\
+Are repeated passages the cause of the input effect? & read-passage demotion & done \\
+Is the 64-token history budget special? & budgets 32 to 256 & done \\
+Is layer-averaged attention too coarse? & selected attention heads & \pend \\
+Is the RQ3 gain on 2Wiki real? & ten seeds, three datasets; live & \pend \\
+How much EM needs no evidence at all? & gold passages blocked & \pend \\
+Is the live adapter gain stable across seeds? & seeds 1 and 2, live & \pend \\
+Does the input effect depend on the retriever? & BM25, Agentic-R, Critic-Embed & \pend \\
+Does a larger agent behave the same? & Search-R1 7B, 4-bit & \pend \\
+Does it matter that the passage side was frozen? & both-tower fine-tuning & \pend \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Baseline.} The report's live baseline mixed chunks from two machines. Rerun on one machine it moves by $+0.6$ EM \ci{$-0.2$}{$+1.5$} on HotpotQA and $-0.2$ \ci{$-0.9$}{$+0.5$} on MuSiQue; every live conclusion of the report is unchanged against it. All live numbers below use the single-machine baseline.
+
+\section{RQ1 beyond the adapter}
+\paragraph{Capacity.} With adapters of rank 4, 16, 64, 256 and 768 (a full linear map on the query vector), the difference between training on evidence-supported trajectories (C2) and on all correct ones (C1) stays within $\pm 0.2$ Recall@3 points on both datasets, and gold labels (G1) move the retriever by at most $+0.4$ on HotpotQA and $+2.2$ to $+3.0$ on MuSiQue. The rank is not what limits the adapter.
+
+\paragraph{Full fine-tuning.} We then trained the encoder itself with the recipe of Agentic-R~\cite{liu2026agenticr} (one positive, 15 mined negatives plus in-batch negatives, temperature 0.01, learning rate $2\cdot10^{-5}$, two epochs, two seeds), keeping the passage index frozen so that all encoder weights learn through the query side. Table~\ref{tab:ft} and Figure~\ref{fig:ft} give the result. Gold labels now gain $+4.1$ points on MuSiQue where the rank-16 adapter gained $+2.6$, so the adapter was a ceiling for gold supervision. The extra room does not separate the two filters: C2 and C1 differ by at most 0.2 points on every dataset and with both encoders, and every interval includes zero. Trajectory labels of either kind are worth about half of gold labels.
+
+\begin{table}[h]
+\caption{Full fine-tuning (query side, index frozen): Recall@3 in points against the frozen retriever, and the two RQ1 contrasts. Square brackets: 95\% intervals.}
+\label{tab:ft}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & frozen & C1 & C2 & G1 & C2$-$C1 & C2$-$C1\textsubscript{matched} \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{E5-base-v2 (110M parameters)}} \\
+HotpotQA & 63.9 & $+0.4$ & $+0.2$ & $+1.0$ & $-0.2$ \ci{$-0.4$}{$+0.1$} & $+0.0$ \ci{$-0.2$}{$+0.3$} \\
+MuSiQue  & 31.5 & $+1.8$ & $+1.9$ & $+4.1$ & $+0.1$ \ci{$-0.2$}{$+0.3$} & $-0.0$ \ci{$-0.3$}{$+0.2$} \\
+2Wiki    & 56.5 & $+0.6$ & $+0.8$ & $+1.7$ & $+0.2$ \ci{$-0.0$}{$+0.4$} & $-0.0$ \ci{$-0.2$}{$+0.2$} \\
+\multicolumn{7}{@{}l}{\emph{e5-large-v2 (335M parameters)}} \\
+HotpotQA & 66.0 & $-1.2$ & $-1.2$ & $+0.3$ & $-0.0$ \ci{$-0.3$}{$+0.3$} & $-0.3$ \ci{$-0.6$}{$+0.1$} \\
+MuSiQue  & 33.1 & $+1.6$ & $+1.6$ & $+4.6$ & $+0.0$ \ci{$-0.3$}{$+0.3$} & $+0.3$ \ci{$-0.0$}{$+0.6$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{finetune}
+\caption{Change in Recall@3 after fine-tuning under each supervision condition, with 95\% intervals. C1, size-matched C1 and C2 overlap in every row; only gold labels separate.}
+\label{fig:ft}
+\end{figure}
+
+\paragraph{A larger encoder.} With e5-large-v2 the tie holds as well. One cell is new: on HotpotQA, training on trajectory labels makes the larger encoder about one point \emph{worse}, whichever filter is used, while gold labels leave it unchanged. A likely reason, which we did not test, is that all trajectories were logged with E5-base, so the positives are passages E5-base returned: the frozen e5-large reproduces the logged top~3 on only 25\% of the HotpotQA test states (99.5\% for E5-base), and after training it sits at 64.8, close to the fine-tuned E5-base (64.3). A clean test would need rollouts logged with the larger encoder. We therefore read this row as ``the tie survives a larger encoder'' and not as evidence about large encoders in general.
+
+\paragraph{Fixed choices.} With 4 or 64 negatives per step, negatives drawn from the top 1,000 or at random, and ``evidence-supported'' defined at 50\% coverage, C2$-$C1 stays between $-0.6$ and $+0.3$ points with changing sign.
+
+\paragraph{Data size, and a pattern that did not hold.} More trajectories do not help: with 10, 25, 50 and 100\% of them, fine-tuning gains on MuSiQue are $+1.9$, $+1.7$, $+1.6$, $+1.8$ for C1 and $+4.8$, $+4.6$, $+4.6$, $+4.1$ for gold labels. In the first run, C2 was ahead of C1 at 10\% and 25\% on MuSiQue with intervals that excluded zero ($+0.4$ \ci{$+0.1$}{$+0.6$} and $+0.6$ \ci{$+0.4$}{$+0.8$} with fine-tuning). Both the adapter and the fine-tuning had used the same random subset, so we repeated the cells on four more subsets (Figure~\ref{fig:subsets}). Over the five subsets the mean of C2$-$C1 is between $-0.04$ and $+0.02$ in all four cells; the first subset was the most or second most favourable draw each time. Against size-matched C1 the 10\% cells average $+0.2$ points with intervals over subsets that include zero ($+0.22$ \ci{$-0.10$}{$+0.55$} and $+0.25$ \ci{$-0.29$}{$+0.78$}). We conclude that filtering does not help with little data either.
+
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{subsets}
+\caption{C2$-$C1 on MuSiQue for five random subsets of the training trajectories. Each interval covers the test questions only. Thirteen of the twenty exclude zero, six on the positive and seven on the negative side.}
+\label{fig:subsets}
+\end{figure}
+
+This also changes how small differences between training conditions should be read. The per-question intervals used throughout the report cover the test questions, not the draw of the training set, and on MuSiQue that draw alone moves C2$-$C1 by $\pm0.3$ to $\pm0.7$ points. The $-0.2$ \ci{$-0.5$}{$-0.0$} of the report's Table~1b is inside that range.
+
+\section{Read-passage demotion}
+From the second search on, most of what the retriever returns has been read already: with the sub-query as input, 39\% of the top~3 at the second search and 68\% from the third on (HotpotQA), 30\% and 53\% on MuSiQue; with question + sub-query, 60\% and 73\%, and 47\% and 59\%. Demotion never returns a passage the agent has been shown.
+
+\paragraph{Replay.} On the logged states demotion raises the share of searches that bring a \emph{new} gold passage by $+1.7$ points on both datasets with the sub-query, and by $+3.2$ and $+2.4$ with question + sub-query. It also lowers plain Recall@3 from 64.2 to 50.4 (HotpotQA) and from 32.2 to 25.0 (MuSiQue), because a gold passage that was shown once cannot come back.
+
+\paragraph{Live.} Table~\ref{tab:demote} and Figure~\ref{fig:demote} give the four live runs of 2,000 questions. The agent retrieves every gold passage for 3 to 7 points more questions, and exact match does not rise in any cell; with question + sub-query on HotpotQA it falls by 3.4 points.
+
+\begin{table*}[t]
+\caption{Live rollouts with demotion against the same input without it (paired, 2,000 questions). Full = every gold passage was retrieved; lucky = share of correct answers without full evidence.}
+\label{tab:demote}
+\small
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & input & $\Delta$EM & $\Delta$Full & lucky (\%) & searches \\
+\midrule
+HotpotQA & sub-query & $-1.3$ \ci{$-2.9$}{$+0.4$} & $+3.5$ \ci{$+2.1$}{$+4.8$} & $13.7\to12.0$ & $2.00\to2.13$ \\
+HotpotQA & question + sub-query & $-3.4$ \ci{$-5.1$}{$-1.7$} & $+7.3$ \ci{$+5.9$}{$+8.7$} & $13.0\to9.0$ & $1.92\to2.11$ \\
+MuSiQue & sub-query & $-1.0$ \ci{$-2.5$}{$+0.5$} & $+3.0$ \ci{$+1.7$}{$+4.5$} & $39.6\to34.4$ & $2.62\to2.72$ \\
+MuSiQue & question + sub-query & $+0.4$ \ci{$-1.0$}{$+1.7$} & $+5.3$ \ci{$+4.1$}{$+6.6$} & $48.2\to42.5$ & $2.63\to2.78$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{demotion}
+\caption{Demotion moves evidence coverage and exact match in opposite directions.}
+\label{fig:demote}
+\end{figure}
+
+The loss is in the use of the evidence. Among the questions for which \emph{both} runs retrieved every gold passage, exact match is lower with demotion: $-2.6$ \ci{$-4.5$}{$-0.8$} and $-5.0$ \ci{$-7.1$}{$-3.0$} on HotpotQA (1,369 and 1,396 questions), $-3.0$ \ci{$-6.7$}{$+0.9$} and $-6.8$ \ci{$-11.7$}{$-1.5$} on MuSiQue (431 and 265). Answers that were correct with full evidence and turn wrong, still with full evidence, outnumber the reverse in all four cells (100 against 64, 141 against 71, 43 against 30, 32 against 14). The agent now reads more distinct passages per question (for example 3.6 $\to$ 6.3 on HotpotQA with question + sub-query), and when it searches again for something it has seen, it receives three other passages. Our reading, which a run that demotes only non-gold repeats would test, is that a repeated gold passage is not wasted on this agent: seeing it again next to its current reasoning helps it answer.
+
+Two consequences. First, the lucky share falls in all four cells without any gain in exact match, so a lower lucky share is not by itself an improvement. Second, repeats do not explain why question + sub-query loses on MuSiQue: with demotion on both inputs it is still 4.2 EM points behind the sub-query \ci{$-5.9$}{$-2.5$}.
+
+\section{A third dataset}
+2WikiMultiHopQA~\cite{ho2020twowiki} has ten paragraphs per question, two or four of them gold. We sampled 5,000 training and 2,000 development questions, built a separate corpus (34,988 passages) and index, and ran the whole pipeline. Table~\ref{tab:three} puts it next to the two datasets of the report.
+
+\begin{table*}[t]
+\caption{The premises and the three research questions on three datasets. Contrasts are paired differences in points. RQ1: Recall@3; RQ2: NewGoldRecall@3. Sub-query input throughout.}
+\label{tab:three}
+\small
+\setlength{\tabcolsep}{9pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & HotpotQA & MuSiQue & 2Wiki \\
+\midrule
+Test EM (\%) & 46.0 & 19.5 & 45.1 \\
+Lucky share of correct answers (\%) & 13.7 & 39.6 & 11.1 \\
+Attention, within-step AUC & 0.754 & 0.713 & 0.725 \\
+Retriever rank, within-step AUC & 0.880 & 0.841 & 0.918 \\
+\midrule
+RQ1 adapter, C2$-$C1 & $+0.2$ \ci{$-0.0$}{$+0.5$} & $-0.2$ \ci{$-0.5$}{$-0.0$} & $-0.0$ \ci{$-0.2$}{$+0.2$} \\
+RQ1 fine-tuning, C2$-$C1 & $-0.2$ \ci{$-0.4$}{$+0.1$} & $+0.1$ \ci{$-0.2$}{$+0.3$} & $+0.2$ \ci{$-0.0$}{$+0.4$} \\
+RQ3 attention $-$ uniform weights & $-0.0$ \ci{$-0.2$}{$+0.2$} & $-0.1$ \ci{$-0.2$}{$+0.1$} & $+0.6$ \ci{$+0.5$}{$+0.7$}$^{\dagger}$ \\
+RQ2 attention history $-$ latest reasoning & $-0.2$ \ci{$-0.7$}{$+0.4$} & $+0.3$ \ci{$-0.2$}{$+0.8$} & $-1.0$ \ci{$-1.5$}{$-0.5$} \\
+Question + sub-query $-$ sub-query & $+4.8$ \ci{$+3.9$}{$+5.7$} & $-7.1$ \ci{$-8.0$}{$-6.2$} & $-2.5$ \ci{$-3.4$}{$-1.5$} \\
+\bottomrule
+\end{tabular}
+
+\smallskip{\footnotesize $^{\dagger}$With the attention variant chosen on 2Wiki's development questions; $-0.2$ \ci{$-0.3$}{$-0.1$} with the variant of the other two datasets. Three seeds, replay; see the text.}
+\end{table*}
+
+\paragraph{Premises.} Lucky answers exist on 2Wiki too, and they sit in one question type: bridge-comparison questions (four gold passages, the answer is one of two named entities) have a lucky share of 47\%, comparison and compositional questions 1 to 2\%. Attention separates gold from non-gold passages (AUC 0.725), but with a different variant than on the other datasets: the development questions chose the average over all layers without length normalisation, and the layer-24 density chosen on HotpotQA and MuSiQue reaches only 0.587 here. The layer choice does not transfer.
+
+\paragraph{The three questions.} RQ1 is a tie again, in the adapter and in full fine-tuning. For RQ2 the attention-selected history is one point \emph{below} the latest reasoning, and the sub-query alone is the best input, as on MuSiQue. For RQ3, 2Wiki gives the first positive sign of the project (Table~\ref{tab:rq3}). With the attention variant its own development questions chose, attention-weighted positives beat uniform weights by 0.6 points and attention-only weights by 0.85; the shuffled control is at zero, rank weights are in between, and every attention seed is above every uniform seed in the attention-only row. With the layer-24 variant, which is weak on 2Wiki, the same conditions lose 0.2 and 0.5 points. We do not count this as a result yet: it rests on three seeds (paired by seed, an interval over three seeds includes zero), on one dataset (the other two gave ties with their own, stronger, attention variants) and on replay. A run with ten seeds on all three datasets with both variants, and a live run on 2Wiki, are queued.
+
+\begin{table}[h]
+\caption{RQ3 on 2Wiki with the attention variant chosen on 2Wiki: rank-16 adapter, identical training steps, three seeds; Recall@3 and the paired difference to uniform weights.}
+\label{tab:rq3}
+\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Weights on a step's positives & R@3 & against uniform \\
+\midrule
+uniform & 56.46 & \\
+shuffled attention & 56.46 & $-0.00$ \ci{$-0.11$}{$+0.11$} \\
+retriever-rank weights & 56.68 & $+0.21$ \ci{$+0.11$}{$+0.32$} \\
+half attention, half uniform & 57.07 & $+0.60$ \ci{$+0.46$}{$+0.75$} \\
+attention only & 57.32 & $+0.85$ \ci{$+0.65$}{$+1.07$} \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{with the layer-24 variant (AUC 0.587 on 2Wiki)}} \\
+half attention, half uniform & 56.24 & $-0.23$ \ci{$-0.34$}{$-0.11$} \\
+attention only & 55.98 & $-0.49$ \ci{$-0.64$}{$-0.34$} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{When the question helps.} Figure~\ref{fig:turns} splits the input effect by search turn. The original question helps the first search on HotpotQA and 2Wiki ($+8.8$, $+6.4$) and costs about 11 points at later searches on MuSiQue and 2Wiki. On 2Wiki most of that later cost is repeats and disappears with demotion; on MuSiQue it does not ($-11.1 \to -9.0$ at the second search), and the question already costs 2.5 points at the first search, where nothing can repeat.
+
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{turns}
+\caption{Question + sub-query minus sub-query, NewGoldRecall@3 by search turn, on the logged states and with demotion.}
+\label{fig:turns}
+\end{figure}
+
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{inputs}
+\caption{Four retriever inputs on three datasets (replay, 64-token history budget).}
+\label{fig:inputs}
+\end{figure}
+
+\section{History budget}
+The report fixed the history budget at 64 tokens. Table~\ref{tab:budget} varies it. Attention-selected history beats the latest reasoning in one cell, 32 tokens on MuSiQue, where it does as well with 32 tokens (27.4) as the latest reasoning does with 128 (27.1). The advantage is gone at 64 tokens, and every history input on MuSiQue remains about five points below the sub-query alone (32.2).
+
+\begin{table}[h]
+\caption{Attention-selected history minus latest reasoning (NewGoldRecall@3, points) per history budget.}
+\label{tab:budget}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+tokens & 32 & 64 & 128 & 256 \\
+\midrule
+HotpotQA & $-0.2$ & $-0.2$ & $-0.0$ & $-0.7$ \ci{$-1.3$}{$-0.2$} \\
+MuSiQue & $+2.3$ \ci{$+1.7$}{$+2.9$} & $+0.3$ & $-0.3$ & $-0.4$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limitations of this supplement}
+\begin{itemize}
+\item The passage side of the encoder was frozen in every fine-tuning run reported here. The cited setting, in which the corpus is re-encoded, needs a batch of 8 on our 8~GB card and is still running.
+\item The trajectories for the larger encoder were logged with the smaller one (Section~2).
+\item The interval over subsets in the small-data check rests on five subsets.
+\item The mechanism we give for the demotion result is an interpretation of per-question counts, not a controlled test.
+\item One agent, one model size; a 7B agent can only be run quantised on our hardware and is pending.
+\item The RQ3 gain on 2Wiki rests on three seeds, one dataset and replay; its replication is queued.
+\end{itemize}
+
+\section{Where this leaves the report}
+The direction of every conclusion is unchanged and its support is broader. Evidence filtering ties answer filtering in the adapter at five ranks, in full fine-tuning, with a larger encoder, on three datasets and at four data sizes. Attention-selected history ties the latest reasoning on two datasets, loses slightly on the third, and wins only at a 32-token budget on one. Attention-weighted positives tie uniform ones on two datasets and gain 0.6 points on the third, a lead that still has to survive more seeds and a live run. The input format remains the largest effect, and its direction depends on the dataset and on the search turn. One sentence of the report should be read differently: ``the adapter's ceiling, not the label noise, limits these numbers'' is true for gold labels, which gain more under full fine-tuning, but lifting the ceiling does not make evidence filtering useful. Three findings are new: demotion buys evidence coverage and not answers; intervals over test questions understate the noise of comparisons between training sets; and lucky answers concentrate in questions whose answer is one of two named options.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
+\end{document}

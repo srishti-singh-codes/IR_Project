@@ -10,6 +10,7 @@
 | hotpotqa | test | critic-embed_subquery_agentB1 | 500 / 2000 | 0.436 ± 0.044 | 0.555 | 0.779 ± 0.027 | 0.618 | 0.000 | 1.46 | 0.257 | tanush-laptop-rtx3070-wsl2 8.5 | 1 |
 | hotpotqa | test | critic-embed_subquery_agentB2 | 500 / 2000 | 0.488 ± 0.044 | 0.618 | 0.852 ± 0.023 | 0.740 | 0.000 | 2.26 | 0.160 | tanush-laptop-rtx3070-wsl2 9.4 | 1 |
 | hotpotqa | test | e5_Qq | 2000 / 2000 | 0.466 ± 0.022 | 0.596 | 0.842 ± 0.012 | 0.720 | 0.002 | 1.92 | 0.130 | tanush-laptop-rtx3070-wsl2 10.5 | 1 |
+| hotpotqa | test | e5_Qq_norepeat | 2000 / 2000 | 0.432 ± 0.022 | 0.545 | 0.886 ± 0.010 | 0.792 | 0.001 | 2.11 | 0.090 | tanush-laptop-rtx3070-wsl2 11.3 | 1 |
 | hotpotqa | test | e5_Qq_reasoning | 2000 / 2000 | 0.454 ± 0.022 | 0.578 | 0.834 ± 0.012 | 0.717 | 0.003 | 1.94 | 0.144 | tanush-laptop-rtx3070-wsl2 10.6 | 1 |
 | hotpotqa | test | e5_subquery | 2000 / 2000 | 0.466 ± 0.022 | 0.586 | 0.842 ± 0.012 | 0.718 | 0.002 | 2.00 | 0.134 | Srishtis-MacBook-Pro 42.3, tanush-laptop-rtx3070-wsl2 8.1 | 2 |
 | hotpotqa | test | e5_subquery_adapter-C1_seed0 | 2000 / 2000 | 0.471 ± 0.022 | 0.588 | 0.835 ± 0.012 | 0.709 | 0.001 | 2.01 | 0.145 | tanush-laptop-rtx3070-wsl2 10.8 | 1 |
@@ -20,6 +21,7 @@
 | hotpotqa | test | e5_subquery_agentB2 | 500 / 2000 | 0.482 ± 0.044 | 0.611 | 0.863 ± 0.022 | 0.758 | 0.000 | 2.26 | 0.116 | tanush-laptop-rtx3070-wsl2 8.2 | 1 |
 | hotpotqa | test | e5_subquery_agentB2_adapter-C2_seed0 | 500 / 2000 | 0.474 ± 0.044 | 0.608 | 0.862 ± 0.023 | 0.764 | 0.002 | 2.26 | 0.122 | tanush-laptop-rtx3070-wsl2 8.2 | 1 |
 | hotpotqa | test | e5_subquery_laptop | 2000 / 2000 | 0.460 ± 0.022 | 0.578 | 0.841 ± 0.012 | 0.716 | 0.001 | 2.00 | 0.137 | tanush-laptop-rtx3070-wsl2 8.9 | 1 |
+| hotpotqa | test | e5_subquery_norepeat | 2000 / 2000 | 0.447 ± 0.022 | 0.559 | 0.863 ± 0.011 | 0.750 | 0.001 | 2.13 | 0.120 | tanush-laptop-rtx3070-wsl2 11.5 | 1 |
 | hotpotqa | train | e5_subquery | 5000 / 5000 | 0.591 ± 0.014 | 0.670 | 0.835 ± 0.007 | 0.706 | 0.003 | 1.91 | 0.165 | tanush-laptop-rtx3070-wsl2 6.8 | 1 |
 | musique | test | agentic-r_subquery | 2000 / 2000 | 0.196 ± 0.017 | 0.272 | 0.519 ± 0.015 | 0.242 | 0.005 | 2.53 | 0.407 | Srishtis-MacBook-Pro 58.0, tanush-laptop-rtx3070-wsl2 11.0 | 2 |
 | musique | test | agentic-r_subquery_agentB1 | 500 / 2000 | 0.176 ± 0.033 | 0.257 | 0.450 ± 0.028 | 0.160 | 0.006 | 1.91 | 0.523 | tanush-laptop-rtx3070-wsl2 11.4 | 1 |
@@ -29,6 +31,7 @@
 | musique | test | critic-embed_subquery_agentB1 | 500 / 2000 | 0.174 ± 0.033 | 0.247 | 0.458 ± 0.030 | 0.200 | 0.004 | 1.94 | 0.517 | tanush-laptop-rtx3070-wsl2 12.6 | 1 |
 | musique | test | critic-embed_subquery_agentB2 | 500 / 2000 | 0.236 ± 0.037 | 0.328 | 0.466 ± 0.032 | 0.244 | 0.012 | 2.72 | 0.466 | tanush-laptop-rtx3070-wsl2 11.2 | 1 |
 | musique | test | e5_Qq | 2000 / 2000 | 0.139 ± 0.015 | 0.214 | 0.396 ± 0.015 | 0.146 | 0.009 | 2.63 | 0.482 | tanush-laptop-rtx3070-wsl2 15.3 | 1 |
+| musique | test | e5_Qq_norepeat | 2000 / 2000 | 0.142 ± 0.015 | 0.212 | 0.454 ± 0.015 | 0.199 | 0.007 | 2.78 | 0.425 | tanush-laptop-rtx3070-wsl2 15.9 | 1 |
 | musique | test | e5_Qq_reasoning | 2000 / 2000 | 0.153 ± 0.016 | 0.226 | 0.410 ± 0.015 | 0.159 | 0.005 | 2.61 | 0.454 | tanush-laptop-rtx3070-wsl2 15.4 | 1 |
 | musique | test | e5_subquery | 2000 / 2000 | 0.193 ± 0.017 | 0.271 | 0.527 ± 0.015 | 0.249 | 0.005 | 2.62 | 0.392 | Srishtis-MacBook-Pro 59.8, tanush-laptop-rtx3070-wsl2 11.1 | 2 |
 | musique | test | e5_subquery_adapter-C1_seed0 | 2000 / 2000 | 0.203 ± 0.018 | 0.288 | 0.552 ± 0.015 | 0.271 | 0.004 | 2.61 | 0.395 | tanush-laptop-rtx3070-wsl2 15.2 | 1 |
@@ -39,6 +42,7 @@
 | musique | test | e5_subquery_agentB2 | 500 / 2000 | 0.230 ± 0.037 | 0.319 | 0.494 ± 0.033 | 0.274 | 0.008 | 2.83 | 0.374 | tanush-laptop-rtx3070-wsl2 10.1 | 1 |
 | musique | test | e5_subquery_agentB2_adapter-C2_seed0 | 500 / 2000 | 0.230 ± 0.037 | 0.318 | 0.536 ± 0.031 | 0.274 | 0.002 | 2.85 | 0.330 | tanush-laptop-rtx3070-wsl2 10.3 | 1 |
 | musique | test | e5_subquery_laptop | 2000 / 2000 | 0.195 ± 0.017 | 0.274 | 0.529 ± 0.015 | 0.254 | 0.006 | 2.62 | 0.396 | tanush-laptop-rtx3070-wsl2 12.1 | 1 |
+| musique | test | e5_subquery_norepeat | 2000 / 2000 | 0.184 ± 0.017 | 0.264 | 0.553 ± 0.015 | 0.284 | 0.004 | 2.72 | 0.344 | tanush-laptop-rtx3070-wsl2 15.7 | 1 |
 | musique | train | e5_subquery | 5000 / 5000 | 0.290 ± 0.013 | 0.370 | 0.630 ± 0.010 | 0.401 | 0.004 | 2.49 | 0.271 | tanush-laptop-rtx3070-wsl2 9.1 | 1 |
 
 ## Overlap slices (cross-machine agreement)

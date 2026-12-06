@@ -1,0 +1,16 @@
+<section id="x-rq3" data-transition="fade">
+<p class="eyebrow">RQ3 · 2WIKI · REPLAY · THREE SEEDS</p>
+<h2>RQ3: a first positive sign, on 2Wiki only</h2>
+<table>
+<tr><th style="width:52%">Weights on a step’s positives</th><th style="text-align:right">Recall@3</th><th style="text-align:right">against uniform</th></tr>
+<tr><td>Uniform</td><td style="text-align:right">56.46</td><td style="text-align:right">—</td></tr>
+<tr><td>Shuffled attention (control)</td><td style="text-align:right">56.46</td><td style="text-align:right">−0.00 [−0.11, +0.11]</td></tr>
+<tr><td>Retriever-rank weights</td><td style="text-align:right">56.68</td><td style="text-align:right">+0.21 [+0.11, +0.32] *</td></tr>
+<tr><td>Half attention, half uniform</td><td style="text-align:right">57.07</td><td style="text-align:right">+0.60 [+0.46, +0.75] *</td></tr>
+<tr><td>Attention only</td><td style="text-align:right">57.32</td><td style="text-align:right">+0.85 [+0.65, +1.07] *</td></tr>
+<tr><td>Half attention, with the other datasets’ attention variant</td><td style="text-align:right">56.24</td><td style="text-align:right">−0.23 [−0.34, −0.11] *</td></tr>
+</table>
+<p class="verdict">A lead, not a result: three seeds, one dataset, replay only.</p>
+<p class="verdict-sub">* interval excludes zero. The variant was chosen on 2Wiki’s own development questions (AUC 0.725; the other datasets’ variant reaches 0.587 there). A ten-seed rerun on all three datasets and a live run on 2Wiki are queued.</p>
+<aside>This is the only cell in the whole study where an attention intervention beats its matched baseline. The order is what the hypothesis predicts: shuffled attention does nothing, rank weights help a little, attention helps more, and attention alone helps most, in all three seeds. Two reasons for caution. First, our first run on 2Wiki used the attention variant chosen for the other two datasets and showed a small loss; the gain appears only with 2Wiki’s own variant, so there is a choice in the path. Second, the small-data result two slides back also looked positive before we reran it. Ten seeds and a live run will say whether it holds.</aside>
+</section>

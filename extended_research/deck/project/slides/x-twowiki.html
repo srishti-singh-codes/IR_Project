@@ -1,0 +1,17 @@
+<section id="x-twowiki" data-transition="fade">
+<p class="eyebrow">THIRD DATASET · 2WIKIMULTIHOPQA · 5,000 TRAIN / 2,000 TEST</p>
+<h2>A third dataset gives the same ties</h2>
+<table>
+<tr><th style="width:40%"></th><th style="text-align:right">HotpotQA</th><th style="text-align:right">MuSiQue</th><th style="text-align:right">2Wiki</th></tr>
+<tr><td>Test exact match (%)</td><td style="text-align:right">46.0</td><td style="text-align:right">19.5</td><td style="text-align:right">45.1</td></tr>
+<tr><td>Lucky share of correct answers (%)</td><td style="text-align:right">13.7</td><td style="text-align:right">39.6</td><td style="text-align:right">11.1</td></tr>
+<tr><td>Attention finds gold, within-step AUC</td><td style="text-align:right">0.754</td><td style="text-align:right">0.713</td><td style="text-align:right">0.725</td></tr>
+<tr><td>RQ1 adapter, C2 − C1</td><td style="text-align:right">+0.2 [−0.0, +0.5]</td><td style="text-align:right">−0.2 [−0.5, −0.0]</td><td style="text-align:right">−0.0 [−0.2, +0.2]</td></tr>
+<tr><td>RQ2 attention history − latest reasoning</td><td style="text-align:right">−0.2 [−0.7, +0.4]</td><td style="text-align:right">+0.3 [−0.2, +0.8]</td><td style="text-align:right">−1.0 [−1.5, −0.5] *</td></tr>
+<tr><td>RQ3 attention − uniform weights</td><td style="text-align:right">−0.0 [−0.2, +0.2]</td><td style="text-align:right">−0.1 [−0.2, +0.1]</td><td style="text-align:right">+0.6 [+0.5, +0.7] *</td></tr>
+<tr><td>Question + sub-query − sub-query</td><td style="text-align:right">+4.8 [+3.9, +5.7] *</td><td style="text-align:right">−7.1 [−8.0, −6.2] *</td><td style="text-align:right">−2.5 [−3.4, −1.5] *</td></tr>
+</table>
+<p class="verdict">Lucky answers exist on 2Wiki too. RQ1 and RQ2 repeat; RQ3 is the exception.</p>
+<p class="verdict-sub">* interval excludes zero. Contrasts are paired differences in points, in replay, on the sub-query input.</p>
+<aside>2WikiMultiHopQA went through the whole pipeline end to end: its own corpus of about 35,000 passages, its own index, 5,000 training and 2,000 test rollouts. On 2Wiki the lucky answers sit in one question type: bridge-comparison questions, where the answer is one of two named entities, have a lucky share of 47%; the other types have 1 to 2%. RQ2 on 2Wiki is a small loss for attention-selected history, not a tie. The RQ3 cell is on its own slide.</aside>
+</section>

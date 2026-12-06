@@ -1,0 +1,1224 @@
+{
+  "dataset": "musique",
+  "retriever": "e5",
+  "states_retriever": "e5",
+  "provenance": {
+    "machine": "tanush-laptop-rtx3070-wsl2",
+    "platform": "Linux-x86_64",
+    "device": "cuda",
+    "engine": "torch-2.11.0+cu130",
+    "commit": "4045084",
+    "chunk": null,
+    "utc": "2026-12-06T02:53:03Z"
+  },
+  "protocol": {
+    "budget": 128,
+    "seed": 0,
+    "format": "<Q> [SEP] <q> [SEP] <history>",
+    "fraction": 0.6,
+    "words_per_position": 3,
+    "demote": false,
+    "rerank": "",
+    "attention_file_suffix": "qattn"
+  },
+  "development": {
+    "B6_by_config": {
+      "L12/high": {
+        "ngr3": 0.3044458769543474,
+        "r3": 0.41043814563566877
+      },
+      "L12/low": {
+        "ngr3": 0.28418528122180925,
+        "r3": 0.40574885577065833
+      },
+      "L18/high": {
+        "ngr3": 0.31726088272439656,
+        "r3": 0.42447021901863546
+      },
+      "L18/low": {
+        "ngr3": 0.30330040159913685,
+        "r3": 0.41204897041634186
+      },
+      "L24/high": {
+        "ngr3": 0.3343714211148904,
+        "r3": 0.42647480087745226
+      },
+      "L24/low": {
+        "ngr3": 0.34299828252943937,
+        "r3": 0.425615694335441
+      },
+      "all/high": {
+        "ngr3": 0.3216638036609925,
+        "r3": 0.4434779509645967
+      },
+      "all/low": {
+        "ngr3": 0.32416953105492285,
+        "r3": 0.44075744702797576
+      }
+    },
+    "chosen": "L24/low",
+    "baselines_ngr3": {
+      "B0": 0.41573596883987646,
+      "B1": 0.3411010888203518,
+      "B2": 0.3412084771749081,
+      "B3": 0.24896191344740465,
+      "B4": 0.23049112301819102
+    },
+    "states": 464,
+    "skipped": {
+      "tag_mismatch": 5,
+      "no_attention": 0
+    }
+  },
+  "skipped": {
+    "tag_mismatch": 115,
+    "no_attention": 0
+  },
+  "conditions": {
+    "B0": {
+      "ngr3": {
+        "value": 0.3224295974912645,
+        "ci95": [
+          0.30973919722618776,
+          0.3349614230845304
+        ]
+      },
+      "ngh3": {
+        "value": 0.5496369110874956,
+        "ci95": [
+          0.5344934466879206,
+          0.5659327399929153
+        ]
+      },
+      "r3": {
+        "value": 0.3220569156836079,
+        "ci95": [
+          0.3116084234809138,
+          0.33245753114221577
+        ]
+      },
+      "r20": {
+        "value": 0.472668706705669,
+        "ci95": [
+          0.4609210832872544,
+          0.4842701171073842
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.9905956112852664,
+      "repeat3": 0.23566700518131256,
+      "mean_added_tokens": 0.0,
+      "share_empty_context": 1.0
+    },
+    "B1": {
+      "ngr3": {
+        "value": 0.2515165615144601,
+        "ci95": [
+          0.2389250512933936,
+          0.26316603314744463
+        ]
+      },
+      "ngh3": {
+        "value": 0.43344845908607865,
+        "ci95": [
+          0.41710724406659583,
+          0.45018597236981933
+        ]
+      },
+      "r3": {
+        "value": 0.3375693730352789,
+        "ci95": [
+          0.3247318368840579,
+          0.3499773093819252
+        ]
+      },
+      "r20": {
+        "value": 0.5127118053129177,
+        "ci95": [
+          0.49889957453106076,
+          0.5266284606242674
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.17304075235109717,
+      "repeat3": 0.31347963213920593,
+      "mean_added_tokens": 0.0,
+      "share_empty_context": 1.0
+    },
+    "B2": {
+      "ngr3": {
+        "value": 0.27127981584570615,
+        "ci95": [
+          0.2588754773867395,
+          0.2838073058436541
+        ]
+      },
+      "ngh3": {
+        "value": 0.4605030109812257,
+        "ci95": [
+          0.4436315533120793,
+          0.4771973521076868
+        ]
+      },
+      "r3": {
+        "value": 0.35714813108182186,
+        "ci95": [
+          0.3444779331597598,
+          0.3698389002908149
+        ]
+      },
+      "r20": {
+        "value": 0.5539283007607683,
+        "ci95": [
+          0.5407056283125251,
+          0.567608985317171
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.09926854754440961,
+      "repeat3": 0.31299200654029846,
+      "mean_added_tokens": 63.038871473354234,
+      "share_empty_context": 0.0
+    },
+    "B3": {
+      "ngr3": {
+        "value": 0.20094978858578558,
+        "ci95": [
+          0.19059483607102015,
+          0.21199485000696003
+        ]
+      },
+      "ngh3": {
+        "value": 0.36720687212185615,
+        "ci95": [
+          0.3523733616719802,
+          0.38133302337938363
+        ]
+      },
+      "r3": {
+        "value": 0.2941831996544979,
+        "ci95": [
+          0.282893403775771,
+          0.3054360962687954
+        ]
+      },
+      "r20": {
+        "value": 0.4987933968493713,
+        "ci95": [
+          0.48538207703656344,
+          0.5125964024286286
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.08652037617554859,
+      "repeat3": 0.4202020466327667,
+      "mean_added_tokens": 102.45621734587252,
+      "share_empty_context": 0.0
+    },
+    "B4": {
+      "ngr3": {
+        "value": 0.1966473325411352,
+        "ci95": [
+          0.186192844120843,
+          0.20747478043345788
+        ]
+      },
+      "ngh3": {
+        "value": 0.35941374424371236,
+        "ci95": [
+          0.34537615125752746,
+          0.3737601842012044
+        ]
+      },
+      "r3": {
+        "value": 0.312145769167223,
+        "ci95": [
+          0.3008686112148244,
+          0.3233887953623691
+        ]
+      },
+      "r20": {
+        "value": 0.5022877586627424,
+        "ci95": [
+          0.4894124006144861,
+          0.5155512045900984
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.08547544409613375,
+      "repeat3": 0.45879489183425903,
+      "mean_added_tokens": 102.37136886102404,
+      "share_empty_context": 0.0
+    },
+    "B5": {
+      "ngr3": {
+        "value": 0.25449064346653877,
+        "ci95": [
+          0.24192634641750066,
+          0.26680559355282596
+        ]
+      },
+      "ngh3": {
+        "value": 0.43765497697484945,
+        "ci95": [
+          0.4211300035423308,
+          0.4535954658165073
+        ]
+      },
+      "r3": {
+        "value": 0.3317319069029991,
+        "ci95": [
+          0.31883182647508373,
+          0.343720944226316
+        ]
+      },
+      "r20": {
+        "value": 0.5094056297284975,
+        "ci95": [
+          0.4957258673182884,
+          0.52305153662806
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.15214211076280043,
+      "repeat3": 0.3028213083744049,
+      "mean_added_tokens": 9.063113897596656,
+      "share_empty_context": 0.0
+    },
+    "B6": {
+      "ngr3": {
+        "value": 0.2687632849653097,
+        "ci95": [
+          0.2558924470651397,
+          0.2807781517430427
+        ]
+      },
+      "ngh3": {
+        "value": 0.4552337938363443,
+        "ci95": [
+          0.43893907190931636,
+          0.47126394792773646
+        ]
+      },
+      "r3": {
+        "value": 0.3503070045308762,
+        "ci95": [
+          0.3382626181624083,
+          0.36256346935947364
+        ]
+      },
+      "r20": {
+        "value": 0.5410836614309433,
+        "ci95": [
+          0.527659519203799,
+          0.5545187813291881
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.10010449320794149,
+      "repeat3": 0.31166839599609375,
+      "mean_added_tokens": 68.67816091954023,
+      "share_empty_context": 0.0
+    },
+    "B2q": {
+      "ngr3": {
+        "value": 0.2838735400461217,
+        "ci95": [
+          0.2710988248281083,
+          0.29629411451535687
+        ]
+      },
+      "ngh3": {
+        "value": 0.48432518597236984,
+        "ci95": [
+          0.46696665781083957,
+          0.5011080853701735
+        ]
+      },
+      "r3": {
+        "value": 0.35088263327084956,
+        "ci95": [
+          0.33898870396047426,
+          0.3624801691648924
+        ]
+      },
+      "r20": {
+        "value": 0.5389435031166577,
+        "ci95": [
+          0.5261982152557506,
+          0.5518884162696325
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.10658307210031348,
+      "repeat3": 0.27913621068000793,
+      "mean_added_tokens": 63.038871473354234,
+      "share_empty_context": 0.0
+    },
+    "B3q": {
+      "ngr3": {
+        "value": 0.20374675398066328,
+        "ci95": [
+          0.19332907264831165,
+          0.21406268570288417
+        ]
+      },
+      "ngh3": {
+        "value": 0.3762398157987956,
+        "ci95": [
+          0.36211255756287636,
+          0.39085193057031525
+        ]
+      },
+      "r3": {
+        "value": 0.2899250227468385,
+        "ci95": [
+          0.2788473054876183,
+          0.3007366962716039
+        ]
+      },
+      "r20": {
+        "value": 0.4937308155900192,
+        "ci95": [
+          0.48127463348750904,
+          0.5068473100780008
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.08756530825496343,
+      "repeat3": 0.40710553526878357,
+      "mean_added_tokens": 102.45621734587252,
+      "share_empty_context": 0.0
+    },
+    "B4q": {
+      "ngr3": {
+        "value": 0.20089443963320597,
+        "ci95": [
+          0.19013377932348008,
+          0.2112793729893581
+        ]
+      },
+      "ngh3": {
+        "value": 0.3707049238398866,
+        "ci95": [
+          0.35657877258235915,
+          0.3856723786751683
+        ]
+      },
+      "r3": {
+        "value": 0.31020117710762485,
+        "ci95": [
+          0.29899458902763626,
+          0.32128258427615586
+        ]
+      },
+      "r20": {
+        "value": 0.4993210564975489,
+        "ci95": [
+          0.4867940280078427,
+          0.5125460349925304
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.08484848484848485,
+      "repeat3": 0.4526645839214325,
+      "mean_added_tokens": 102.37136886102404,
+      "share_empty_context": 0.0
+    },
+    "B5q": {
+      "ngr3": {
+        "value": 0.30992074163113975,
+        "ci95": [
+          0.2970462139825865,
+          0.3225329153863908
+        ]
+      },
+      "ngh3": {
+        "value": 0.5300655331207934,
+        "ci95": [
+          0.513859369465108,
+          0.5467609812256465
+        ]
+      },
+      "r3": {
+        "value": 0.3174961646553624,
+        "ci95": [
+          0.3065402149142294,
+          0.3283601428206589
+        ]
+      },
+      "r20": {
+        "value": 0.4718052635640381,
+        "ci95": [
+          0.4602075432740968,
+          0.48361183371687827
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.35569487983281084,
+      "repeat3": 0.2268199324607849,
+      "mean_added_tokens": 9.063113897596656,
+      "share_empty_context": 0.0
+    },
+    "B6q": {
+      "ngr3": {
+        "value": 0.28264848397153297,
+        "ci95": [
+          0.2701911948507785,
+          0.2949981193628269
+        ]
+      },
+      "ngh3": {
+        "value": 0.4824654622741764,
+        "ci95": [
+          0.46612646121147716,
+          0.4984136999645767
+        ]
+      },
+      "r3": {
+        "value": 0.3374107061518113,
+        "ci95": [
+          0.32579850291587836,
+          0.3488081557986307
+        ]
+      },
+      "r20": {
+        "value": 0.5208702359270677,
+        "ci95": [
+          0.5082134140796268,
+          0.5335528874074037
+        ]
+      },
+      "states": 4785,
+      "states_with_remaining_gold": 4625,
+      "questions": 1882,
+      "questions_with_remaining_gold": 1882,
+      "top3_equals_logged": 0.11452455590386625,
+      "repeat3": 0.27056777477264404,
+      "mean_added_tokens": 68.67816091954023,
+      "share_empty_context": 0.0
+    }
+  },
+  "contrasts": {
+    "B6 - B2": {
+      "ngr3": {
+        "value": -0.0025165308803963907,
+        "ci95": [
+          -0.0073652807338109826,
+          0.0025609022636181636
+        ]
+      },
+      "ngh3": {
+        "value": -0.005269217144881332,
+        "ci95": [
+          -0.012043924902585901,
+          0.0017268862911795952
+        ]
+      },
+      "r3": {
+        "value": -0.00684112655094571,
+        "ci95": [
+          -0.010641752387252824,
+          -0.0028333112745922914
+        ]
+      },
+      "r20": {
+        "value": -0.012844639329824976,
+        "ci95": [
+          -0.01690023914913162,
+          -0.008833687668359432
+        ]
+      }
+    },
+    "B6 - B3": {
+      "ngr3": {
+        "value": 0.06781349637952419,
+        "ci95": [
+          0.06034849536368637,
+          0.07498828456643077
+        ]
+      },
+      "ngh3": {
+        "value": 0.08802692171448813,
+        "ci95": [
+          0.07912570846617073,
+          0.0975491498405951
+        ]
+      },
+      "r3": {
+        "value": 0.05612380487637827,
+        "ci95": [
+          0.0502380929615123,
+          0.06192843058468854
+        ]
+      },
+      "r20": {
+        "value": 0.042290264581571944,
+        "ci95": [
+          0.03658139246720141,
+          0.04789969309804195
+        ]
+      }
+    },
+    "B6 - B4": {
+      "ngr3": {
+        "value": 0.07211595242417454,
+        "ci95": [
+          0.06446239606748172,
+          0.07980603908412646
+        ]
+      },
+      "ngh3": {
+        "value": 0.09582004959263195,
+        "ci95": [
+          0.08630003542330855,
+          0.10551718030464045
+        ]
+      },
+      "r3": {
+        "value": 0.038161235363653186,
+        "ci95": [
+          0.03256343007470397,
+          0.043777490285790345
+        ]
+      },
+      "r20": {
+        "value": 0.038795902768200774,
+        "ci95": [
+          0.032592857031701276,
+          0.04483373188362543
+        ]
+      }
+    },
+    "B6 - B5": {
+      "ngr3": {
+        "value": 0.014272641498770984,
+        "ci95": [
+          0.006906346011553203,
+          0.021789209233129114
+        ]
+      },
+      "ngh3": {
+        "value": 0.017578816861494866,
+        "ci95": [
+          0.00593340417995041,
+          0.02979985830676585
+        ]
+      },
+      "r3": {
+        "value": 0.01857509762787709,
+        "ci95": [
+          0.01192935281467805,
+          0.02511872367602167
+        ]
+      },
+      "r20": {
+        "value": 0.03167803170244575,
+        "ci95": [
+          0.025039666712223387,
+          0.038535209357497
+        ]
+      }
+    },
+    "B6 - B1": {
+      "ngr3": {
+        "value": 0.01724672345084963,
+        "ci95": [
+          0.009297696090779413,
+          0.025115956099795604
+        ]
+      },
+      "ngh3": {
+        "value": 0.021785334750265676,
+        "ci95": [
+          0.009784582004959262,
+          0.034050655331207935
+        ]
+      },
+      "r3": {
+        "value": 0.012737631495597302,
+        "ci95": [
+          0.005884789410428274,
+          0.019899873988451503
+        ]
+      },
+      "r20": {
+        "value": 0.028371856118025528,
+        "ci95": [
+          0.021093565473590987,
+          0.0356754229453188
+        ]
+      }
+    },
+    "B1 - B0": {
+      "ngr3": {
+        "value": -0.0709130359768044,
+        "ci95": [
+          -0.07989293694211776,
+          -0.06231116811460161
+        ]
+      },
+      "ngh3": {
+        "value": -0.11618845200141693,
+        "ci95": [
+          -0.1292065178887708,
+          -0.10285932518597236
+        ]
+      },
+      "r3": {
+        "value": 0.015512457351671059,
+        "ci95": [
+          0.007180323149036357,
+          0.023652715298795514
+        ]
+      },
+      "r20": {
+        "value": 0.04004309860724868,
+        "ci95": [
+          0.03135396386689718,
+          0.04892217235245784
+        ]
+      }
+    },
+    "B2 - B1": {
+      "ngr3": {
+        "value": 0.01976325433124602,
+        "ci95": [
+          0.011726314422987555,
+          0.02794410144871287
+        ]
+      },
+      "ngh3": {
+        "value": 0.027054551895147005,
+        "ci95": [
+          0.014919854764434998,
+          0.039585547290116894
+        ]
+      },
+      "r3": {
+        "value": 0.019578758046543014,
+        "ci95": [
+          0.012733572565700055,
+          0.026867011591384337
+        ]
+      },
+      "r20": {
+        "value": 0.041216495447850506,
+        "ci95": [
+          0.034119472390596976,
+          0.04856397255095862
+        ]
+      }
+    },
+    "B3 - B1": {
+      "ngr3": {
+        "value": -0.05056677292867454,
+        "ci95": [
+          -0.05929714254876569,
+          -0.042060289705476366
+        ]
+      },
+      "ngh3": {
+        "value": -0.06624158696422246,
+        "ci95": [
+          -0.07855229365922778,
+          -0.05393088026921715
+        ]
+      },
+      "r3": {
+        "value": -0.043386173380780976,
+        "ci95": [
+          -0.05126933555900285,
+          -0.03562929893999215
+        ]
+      },
+      "r20": {
+        "value": -0.013918408463546415,
+        "ci95": [
+          -0.02158368035832244,
+          -0.005994288092020552
+        ]
+      }
+    },
+    "B4 - B1": {
+      "ngr3": {
+        "value": -0.054869228973324906,
+        "ci95": [
+          -0.06358963581464533,
+          -0.04613111049406629
+        ]
+      },
+      "ngh3": {
+        "value": -0.07403471484236626,
+        "ci95": [
+          -0.08625686326602905,
+          -0.06141405419766207
+        ]
+      },
+      "r3": {
+        "value": -0.025423603868055884,
+        "ci95": [
+          -0.032642486734626525,
+          -0.017711193101751784
+        ]
+      },
+      "r20": {
+        "value": -0.01042404665017525,
+        "ci95": [
+          -0.017808053815942568,
+          -0.0027598817072996135
+        ]
+      }
+    },
+    "B6q - B2q": {
+      "ngr3": {
+        "value": -0.0012250560745887204,
+        "ci95": [
+          -0.006476930560022223,
+          0.0046494015276081005
+        ]
+      },
+      "ngh3": {
+        "value": -0.0018597236981934117,
+        "ci95": [
+          -0.009255446333687566,
+          0.005890232022670911
+        ]
+      },
+      "r3": {
+        "value": -0.013471927119038267,
+        "ci95": [
+          -0.018010723041393607,
+          -0.008991801066260116
+        ]
+      },
+      "r20": {
+        "value": -0.018073267189589876,
+        "ci95": [
+          -0.022653113479758676,
+          -0.013350067098614778
+        ]
+      }
+    },
+    "B6q - B3q": {
+      "ngr3": {
+        "value": 0.07890172999086972,
+        "ci95": [
+          0.07143313129209153,
+          0.08680933785934583
+        ]
+      },
+      "ngh3": {
+        "value": 0.1062256464753808,
+        "ci95": [
+          0.0965274087849805,
+          0.11623273113708821
+        ]
+      },
+      "r3": {
+        "value": 0.04748568340497282,
+        "ci95": [
+          0.04156288780962168,
+          0.05342388448443658
+        ]
+      },
+      "r20": {
+        "value": 0.02713942033704865,
+        "ci95": [
+          0.021323724806056703,
+          0.03339025063131412
+        ]
+      }
+    },
+    "B6q - B4q": {
+      "ngr3": {
+        "value": 0.08175404433832706,
+        "ci95": [
+          0.07377927975984455,
+          0.09002086675692555
+        ]
+      },
+      "ngh3": {
+        "value": 0.11176053843428975,
+        "ci95": [
+          0.10139922068721219,
+          0.12243734502302513
+        ]
+      },
+      "r3": {
+        "value": 0.027209529044186442,
+        "ci95": [
+          0.02136293038299615,
+          0.03341248243964029
+        ]
+      },
+      "r20": {
+        "value": 0.021549179429518936,
+        "ci95": [
+          0.015320027502978784,
+          0.027992716167792486
+        ]
+      }
+    },
+    "B2q - B0": {
+      "ngr3": {
+        "value": -0.03855605744514278,
+        "ci95": [
+          -0.047556068507503824,
+          -0.02939009188707051
+        ]
+      },
+      "ngh3": {
+        "value": -0.06531172511512574,
+        "ci95": [
+          -0.07815378143818633,
+          -0.051894040028338646
+        ]
+      },
+      "r3": {
+        "value": 0.028825717587241714,
+        "ci95": [
+          0.021223727908787775,
+          0.036659803770857306
+        ]
+      },
+      "r20": {
+        "value": 0.06627479641098863,
+        "ci95": [
+          0.05766508750029613,
+          0.07452132426392981
+        ]
+      }
+    },
+    "B3q - B0": {
+      "ngr3": {
+        "value": -0.11868284351060122,
+        "ci95": [
+          -0.1285534008502435,
+          -0.10888128789178725
+        ]
+      },
+      "ngh3": {
+        "value": -0.17339709528869998,
+        "ci95": [
+          -0.1876560839532412,
+          -0.1595344048884166
+        ]
+      },
+      "r3": {
+        "value": -0.03213189293676938,
+        "ci95": [
+          -0.03985878665388168,
+          -0.0247444726217616
+        ]
+      },
+      "r20": {
+        "value": 0.021062108884350107,
+        "ci95": [
+          0.01198073485295453,
+          0.029438245280807775
+        ]
+      }
+    },
+    "B5q - B0": {
+      "ngr3": {
+        "value": -0.012508855860124778,
+        "ci95": [
+          -0.01801801061559913,
+          -0.00683632956747147
+        ]
+      },
+      "ngh3": {
+        "value": -0.019571377966702087,
+        "ci95": [
+          -0.02763128763726532,
+          -0.011245793482111233
+        ]
+      },
+      "r3": {
+        "value": -0.0045607510282454486,
+        "ci95": [
+          -0.009185245486053536,
+          0.00015516141568103648
+        ]
+      },
+      "r20": {
+        "value": -0.0008634431416309334,
+        "ci95": [
+          -0.006299168302496452,
+          0.004513058628526681
+        ]
+      }
+    },
+    "B6q - B0": {
+      "ngr3": {
+        "value": -0.0397811135197315,
+        "ci95": [
+          -0.04846683502219699,
+          -0.03115369298268048
+        ]
+      },
+      "ngh3": {
+        "value": -0.06717144881331916,
+        "ci95": [
+          -0.07997033297910025,
+          -0.054107996811902224
+        ]
+      },
+      "r3": {
+        "value": 0.015353790468203444,
+        "ci95": [
+          0.008027254019244014,
+          0.022712337167876177
+        ]
+      },
+      "r20": {
+        "value": 0.04820152922139876,
+        "ci95": [
+          0.03958702340677218,
+          0.056459680346331975
+        ]
+      }
+    }
+  },
+  "secs": 282.8,
+  "examples": [
+    {
+      "qid": "2hop__780238_110949",
+      "t": 1,
+      "remaining_gold": 1,
+      "B0": "Born date of Mauro Scocco",
+      "B1": "When was the composer of Till dom ensamma born? [SEP] Born date of Mauro Scocco",
+      "B2": "When was the composer of Till dom ensamma born? [SEP] Born date of Mauro Scocco [SEP] Now that I know the composer of \"Till dom ensamma\" is Mauro Scocco, I need to find out when he was born.",
+      "B3": "When was the composer of Till dom ensamma born? [SEP] Born date of Mauro Scocco [SEP] He worked in such diverse musical styles as jazz, classical, fusion, rock, prog rock and ethno. He composed for instance chamber music, symphonic works, concertos for various instruments and choirs as well as film scores for feature films and TV series in Scandinavia. J:son Lindh scored music for films such as \"Mannen på taket\", directed by Bo Widerberg and \"Jägarna\", directed by Kjell Sundvall. Now that I know the composer of \"Till dom ensamma\" is Mauro Scocco, I need to find out when he was born.",
+      "B4": "When was the composer of Till dom ensamma born? [SEP] Born date of Mauro Scocco [SEP] \"Till dom ensamma\" \"Jan Sandström (composer)\" Björn J:son Lindh (born Björn Lindh; 25 October 1944 – 21 December 2013) was a Swedish flautist, pianist, music arranger, composer and artist. J:son Lindh scored music for films such as \"Mannen på taket\", directed by Bo Widerberg and \"Jägarna\", directed by Kjell Sundvall. Now that I know the composer of \"Till dom ensamma\" is Mauro Scocco, I need to find out when he was born.",
+      "B5": "When was the composer of Till dom ensamma born? [SEP] Born date of Mauro Scocco [SEP] year Sundvall Mauro Scocco born",
+      "B6": "When was the composer of Till dom ensamma born? [SEP] Born date of Mauro Scocco [SEP] Space dagbok, and released as a single the same year. J:son Lindh scored music for films such as \"Mannen på taket\", directed by Bo Widerberg and \"Jägarna\", directed by Kjell Sundvall. Now that I know the composer of \"Till dom ensamma\" is Mauro Scocco, I need to find out when he was born.",
+      "B2q": "Born date of Mauro Scocco [SEP] Now that I know the composer of \"Till dom ensamma\" is Mauro Scocco, I need to find out when he was born.",
+      "B3q": "Born date of Mauro Scocco [SEP] He worked in such diverse musical styles as jazz, classical, fusion, rock, prog rock and ethno. He composed for instance chamber music, symphonic works, concertos for various instruments and choirs as well as film scores for feature films and TV series in Scandinavia. J:son Lindh scored music for films such as \"Mannen på taket\", directed by Bo Widerberg and \"Jägarna\", directed by Kjell Sundvall. Now that I know the composer of \"Till dom ensamma\" is Mauro Scocco, I need to find out when he was born.",
+      "B4q": "Born date of Mauro Scocco [SEP] \"Till dom ensamma\" \"Jan Sandström (composer)\" Björn J:son Lindh (born Björn Lindh; 25 October 1944 – 21 December 2013) was a Swedish flautist, pianist, music arranger, composer and artist. J:son Lindh scored music for films such as \"Mannen på taket\", directed by Bo Widerberg and \"Jägarna\", directed by Kjell Sundvall. Now that I know the composer of \"Till dom ensamma\" is Mauro Scocco, I need to find out when he was born.",
+      "B5q": "Born date of Mauro Scocco [SEP] year Sundvall Mauro Scocco born",
+      "B6q": "Born date of Mauro Scocco [SEP] Space dagbok, and released as a single the same year. J:son Lindh scored music for films such as \"Mannen på taket\", directed by Bo Widerberg and \"Jägarna\", directed by Kjell Sundvall. Now that I know the composer of \"Till dom ensamma\" is Mauro Scocco, I need to find out when he was born."
+    },
+    {
+      "qid": "3hop1__79039_131926_90707",
+      "t": 1,
+      "remaining_gold": 3,
+      "B0": "What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh?",
+      "B1": "Where does the body of water by the city home to the Juicy Lucy and the Ohio River meet? [SEP] What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh?",
+      "B2": "Where does the body of water by the city home to the Juicy Lucy and the Ohio River meet? [SEP] What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] From the search results, it seems the Juicy Lucy could refer to a location near the Ohio River, specifically Pittsburgh, where the Allegheny River joins the Ohio River. Therefore, we need to find out where the Ohio River meets another significant water body near Pittsburgh. Based on the information provided, the Ohio River joins with the Allegheny River at the 'Point' in Downtown Pittsburgh. Now, I will search for the body of water that meets the Ohio River at this point.",
+      "B3": "Where does the body of water by the city home to the Juicy Lucy and the Ohio River meet? [SEP] What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] \"Ohio River\" The river is commonly muddy after rains. \"Allegheny River\" The Allegheny River is, by volume, the main headstream of the Ohio River. From the search results, it seems the Juicy Lucy could refer to a location near the Ohio River, specifically Pittsburgh, where the Allegheny River joins the Ohio River. Therefore, we need to find out where the Ohio River meets another significant water body near Pittsburgh. Based on the information provided, the Ohio River joins with the Allegheny River at the 'Point' in Downtown Pittsburgh. Now, I will search for the body of water that meets the Ohio River at this point.",
+      "B4": "Where does the body of water by the city home to the Juicy Lucy and the Ohio River meet? [SEP] What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] However, the Juicy Lucy is not associated with any specific city or body of water, so there might be a misunderstanding in the question. \"Ohio River\" It is long and is a tributary of Lake Erie, draining an area of . The name alludes to the reddish clay that is the predominant local soil along its route. \"Allegheny River\" The Allegheny River is, by volume, the main headstream of the Ohio River. Therefore, we need to find out where the Ohio River meets another significant water body near Pittsburgh. Now, I will search for the body of water that meets the Ohio River at this point.",
+      "B5": "Where does the body of water by the city home to the Juicy Lucy and the Ohio River meet? [SEP] What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] Erie Pittsburgh Downtown body water meets River point",
+      "B6": "Where does the body of water by the city home to the Juicy Lucy and the Ohio River meet? [SEP] What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] The Allegheny River joins with the Monongahela River to form the Ohio River at the ``Point ''of Point State Park in Downtown Pittsburgh, Pennsylvania. From the search results, it seems the Juicy Lucy could refer to a location near the Ohio River, specifically Pittsburgh, where the Allegheny River joins the Ohio River. Therefore, we need to find out where the Ohio River meets another significant water body near Pittsburgh. Based on the information provided, the Ohio River joins with the Allegheny River at the 'Point' in Downtown Pittsburgh. Now, I will search for the body of water that meets the Ohio River at this point.",
+      "B2q": "What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] From the search results, it seems the Juicy Lucy could refer to a location near the Ohio River, specifically Pittsburgh, where the Allegheny River joins the Ohio River. Therefore, we need to find out where the Ohio River meets another significant water body near Pittsburgh. Based on the information provided, the Ohio River joins with the Allegheny River at the 'Point' in Downtown Pittsburgh. Now, I will search for the body of water that meets the Ohio River at this point.",
+      "B3q": "What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] \"Ohio River\" The river is commonly muddy after rains. \"Allegheny River\" The Allegheny River is, by volume, the main headstream of the Ohio River. From the search results, it seems the Juicy Lucy could refer to a location near the Ohio River, specifically Pittsburgh, where the Allegheny River joins the Ohio River. Therefore, we need to find out where the Ohio River meets another significant water body near Pittsburgh. Based on the information provided, the Ohio River joins with the Allegheny River at the 'Point' in Downtown Pittsburgh. Now, I will search for the body of water that meets the Ohio River at this point.",
+      "B4q": "What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] However, the Juicy Lucy is not associated with any specific city or body of water, so there might be a misunderstanding in the question. \"Ohio River\" It is long and is a tributary of Lake Erie, draining an area of . The name alludes to the reddish clay that is the predominant local soil along its route. \"Allegheny River\" The Allegheny River is, by volume, the main headstream of the Ohio River. Therefore, we need to find out where the Ohio River meets another significant water body near Pittsburgh. Now, I will search for the body of water that meets the Ohio River at this point.",
+      "B5q": "What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] Erie Pittsburgh Downtown body water meets River point",
+      "B6q": "What body of water meets the Ohio River at the 'Point' in Downtown Pittsburgh? [SEP] The Allegheny River joins with the Monongahela River to form the Ohio River at the ``Point ''of Point State Park in Downtown Pittsburgh, Pennsylvania. From the search results, it seems the Juicy Lucy could refer to a location near the Ohio River, specifically Pittsburgh, where the Allegheny River joins the Ohio River. Therefore, we need to find out where the Ohio River meets another significant water body near Pittsburgh. Based on the information provided, the Ohio River joins with the Allegheny River at the 'Point' in Downtown Pittsburgh. Now, I will search for the body of water that meets the Ohio River at this point."
+    },
+    {
+      "qid": "2hop__623931_656446",
+      "t": 0,
+      "remaining_gold": 2,
+      "B0": "Cast members of Secrets of a Windmill Girl and their spouses",
+      "B1": "Who is the spouse of a cast member of Secrets of a Windmill Girl? [SEP] Cast members of Secrets of a Windmill Girl and their spouses",
+      "B2": "Who is the spouse of a cast member of Secrets of a Windmill Girl? [SEP] Cast members of Secrets of a Windmill Girl and their spouses [SEP] To answer this question, I need to identify a cast member of \"Secrets of a Windmill Girl\" and then find out who their spouse is. However, the question lacks specific details about the cast member or the show. Without this crucial information, I cannot proceed with finding the correct answer. I will need to search for more details about the cast and the show.",
+      "B3": "Who is the spouse of a cast member of Secrets of a Windmill Girl? [SEP] Cast members of Secrets of a Windmill Girl and their spouses [SEP] To answer this question, I need to identify a cast member of \"Secrets of a Windmill Girl\" and then find out who their spouse is. However, the question lacks specific details about the cast member or the show. Without this crucial information, I cannot proceed with finding the correct answer. I will need to search for more details about the cast and the show.",
+      "B4": "Who is the spouse of a cast member of Secrets of a Windmill Girl? [SEP] Cast members of Secrets of a Windmill Girl and their spouses [SEP] To answer this question, I need to identify a cast member of \"Secrets of a Windmill Girl\" and then find out who their spouse is. However, the question lacks specific details about the cast member or the show. Without this crucial information, I cannot proceed with finding the correct answer. I will need to search for more details about the cast and the show.",
+      "B5": "Who is the spouse of a cast member of Secrets of a Windmill Girl? [SEP] Cast members of Secrets of a Windmill Girl and their spouses [SEP] Secrets Girl spouse show details cast",
+      "B6": "Who is the spouse of a cast member of Secrets of a Windmill Girl? [SEP] Cast members of Secrets of a Windmill Girl and their spouses [SEP] To answer this question, I need to identify a cast member of \"Secrets of a Windmill Girl\" and then find out who their spouse is. However, the question lacks specific details about the cast member or the show. I will need to search for more details about the cast and the show.",
+      "B2q": "Cast members of Secrets of a Windmill Girl and their spouses [SEP] To answer this question, I need to identify a cast member of \"Secrets of a Windmill Girl\" and then find out who their spouse is. However, the question lacks specific details about the cast member or the show. Without this crucial information, I cannot proceed with finding the correct answer. I will need to search for more details about the cast and the show.",
+      "B3q": "Cast members of Secrets of a Windmill Girl and their spouses [SEP] To answer this question, I need to identify a cast member of \"Secrets of a Windmill Girl\" and then find out who their spouse is. However, the question lacks specific details about the cast member or the show. Without this crucial information, I cannot proceed with finding the correct answer. I will need to search for more details about the cast and the show.",
+      "B4q": "Cast members of Secrets of a Windmill Girl and their spouses [SEP] To answer this question, I need to identify a cast member of \"Secrets of a Windmill Girl\" and then find out who their spouse is. However, the question lacks specific details about the cast member or the show. Without this crucial information, I cannot proceed with finding the correct answer. I will need to search for more details about the cast and the show.",
+      "B5q": "Cast members of Secrets of a Windmill Girl and their spouses [SEP] Secrets Girl spouse show details cast",
+      "B6q": "Cast members of Secrets of a Windmill Girl and their spouses [SEP] To answer this question, I need to identify a cast member of \"Secrets of a Windmill Girl\" and then find out who their spouse is. However, the question lacks specific details about the cast member or the show. I will need to search for more details about the cast and the show."
+    },
+    {
+      "qid": "3hop1__109196_720914_27537",
+      "t": 1,
+      "remaining_gold": 2,
+      "B0": "Where did Titian die and why did Roncali leave that place?",
+      "B1": "Why did Roncali leave the place of death of the creator of Malchiostro Annunciation? [SEP] Where did Titian die and why did Roncali leave that place?",
+      "B2": "Why did Roncali leave the place of death of the creator of Malchiostro Annunciation? [SEP] Where did Titian die and why did Roncali leave that place? [SEP] From the searches, we know that Titian created the painting \"Malchiostro Annunciation\". Now, let's find out where Titian died and if Roncali left the place of Titian's death.",
+      "B3": "Why did Roncali leave the place of death of the creator of Malchiostro Annunciation? [SEP] Where did Titian die and why did Roncali leave that place? [SEP] The altarpiece was painted for the Church of SS. The painting was removed to the Pinacoteca di Brera in Milan in 1811, but passed to Auguste-Louis de Sivry in 1820, and had reached England by the mid-19th century. It has been housed in the National Gallery in London since it was donated by Henry Labouchere, 1st Baron Taunton in 1864. From the searches, we know that Titian created the painting \"Malchiostro Annunciation\". Now, let's find out where Titian died and if Roncali left the place of Titian's death.",
+      "B4": "Why did Roncali leave the place of death of the creator of Malchiostro Annunciation? [SEP] Where did Titian die and why did Roncali leave that place? [SEP] \"Malchiostro Annunciation\" The Rondanini Pietà is a marble sculpture that Michelangelo worked on from 1552 until the last days of his life, in 1564. The name Rondanini refers to the fact that the sculpture stood for centuries in the courtyard at the Palazzo Rondanini in Rome. Certain sources point out that biographer Giorgio Vasari had referred to this Pietà in 1550, suggesting that the first version may already have been underway at that time. \"The Annunciation, with Saint Emidius\" From the searches, we know that Titian created the painting \"Malchiostro Annunciation\".",
+      "B5": "Why did Roncali leave the place of death of the creator of Malchiostro Annunciation? [SEP] Where did Titian die and why did Roncali leave that place? [SEP] 1564 1864 Annunciation Titian died Roncali left place death",
+      "B6": "Why did Roncali leave the place of death of the creator of Malchiostro Annunciation? [SEP] Where did Titian die and why did Roncali leave that place? [SEP] To answer this question, I need more context about who Roncali is, what \"Malchiostro Annunciation\" refers to, and where the creator of this work died. It has been housed in the National Gallery in London since it was donated by Henry Labouchere, 1st Baron Taunton in 1864. From the searches, we know that Titian created the painting \"Malchiostro Annunciation\". Now, let's find out where Titian died and if Roncali left the place of Titian's death.",
+      "B2q": "Where did Titian die and why did Roncali leave that place? [SEP] From the searches, we know that Titian created the painting \"Malchiostro Annunciation\". Now, let's find out where Titian died and if Roncali left the place of Titian's death.",
+      "B3q": "Where did Titian die and why did Roncali leave that place? [SEP] The altarpiece was painted for the Church of SS. The painting was removed to the Pinacoteca di Brera in Milan in 1811, but passed to Auguste-Louis de Sivry in 1820, and had reached England by the mid-19th century. It has been housed in the National Gallery in London since it was donated by Henry Labouchere, 1st Baron Taunton in 1864. From the searches, we know that Titian created the painting \"Malchiostro Annunciation\". Now, let's find out where Titian died and if Roncali left the place of Titian's death.",
+      "B4q": "Where did Titian die and why did Roncali leave that place? [SEP] \"Malchiostro Annunciation\" The Rondanini Pietà is a marble sculpture that Michelangelo worked on from 1552 until the last days of his life, in 1564. The name Rondanini refers to the fact that the sculpture stood for centuries in the courtyard at the Palazzo Rondanini in Rome. Certain sources point out that biographer Giorgio Vasari had referred to this Pietà in 1550, suggesting that the first version may already have been underway at that time. \"The Annunciation, with Saint Emidius\" From the searches, we know that Titian created the painting \"Malchiostro Annunciation\".",
+      "B5q": "Where did Titian die and why did Roncali leave that place? [SEP] 1564 1864 Annunciation Titian died Roncali left place death",
+      "B6q": "Where did Titian die and why did Roncali leave that place? [SEP] To answer this question, I need more context about who Roncali is, what \"Malchiostro Annunciation\" refers to, and where the creator of this work died. It has been housed in the National Gallery in London since it was donated by Henry Labouchere, 1st Baron Taunton in 1864. From the searches, we know that Titian created the painting \"Malchiostro Annunciation\". Now, let's find out where Titian died and if Roncali left the place of Titian's death."
+    },
+    {
+      "qid": "2hop__810411_159673",
+      "t": 2,
+      "remaining_gold": 1,
+      "B0": "What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series?",
+      "B1": "What other film is the cast member of Now You See Him, Now You Don't a character for? [SEP] What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series?",
+      "B2": "What other film is the cast member of Now You See Him, Now You Don't a character for? [SEP] What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] Jesse Eisenberg has starred in \"Now You See Me 2\", which is part of the \"Now You See Me\" film series. Now I need to find out what other films Jesse Eisenberg has been in apart from this series.",
+      "B3": "What other film is the cast member of Now You See Him, Now You Don't a character for? [SEP] What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] Now You See Me 2 is a 2016 American heist thriller film directed by Jon M. Chu and written by Ed Solomon. It is sequel to the 2013 film \"Now You See Me\" and follows the Four Horsemen who resurface and are forcibly recruited by a tech genius to pull off an almost impossible heist. This is the second installment of the film series. Jesse Eisenberg has starred in \"Now You See Me 2\", which is part of the \"Now You See Me\" film series. Now I need to find out what other films Jesse Eisenberg has been in apart from this series.",
+      "B4": "What other film is the cast member of Now You See Him, Now You Don't a character for? [SEP] What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] Who are the cast members of \"Now You See Me, Now You Don't\" and what other films have they appeared in? \"Now You See Me (film series)\" It is the sequel to the 1969 film \"The Computer Wore Tennis Shoes\" and was followed by 1975's \"The Strongest Man in the World\". The series features an ensemble cast which included Jesse Eisenberg, Mark Ruffalo, Woody Harrelson, Isla Fisher, Dave Franco, Lizzy Caplan, Michael Caine and Morgan Freeman. Now You See Me 2 is a 2016 American heist thriller film directed by Jon M.",
+      "B5": "What other film is the cast member of Now You See Him, Now You Don't a character for? [SEP] What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] 1975's World other Eisenberg apart series",
+      "B6": "What other film is the cast member of Now You See Him, Now You Don't a character for? [SEP] What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] It is the sequel to the 1969 film \"The Computer Wore Tennis Shoes\" and was followed by 1975's \"The Strongest Man in the World\". What other films has Jesse Eisenberg been in besides the \"Now You See Me\" series? This is the second installment of the film series. Jesse Eisenberg has starred in \"Now You See Me 2\", which is part of the \"Now You See Me\" film series. Now I need to find out what other films Jesse Eisenberg has been in apart from this series.",
+      "B2q": "What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] Jesse Eisenberg has starred in \"Now You See Me 2\", which is part of the \"Now You See Me\" film series. Now I need to find out what other films Jesse Eisenberg has been in apart from this series.",
+      "B3q": "What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] Now You See Me 2 is a 2016 American heist thriller film directed by Jon M. Chu and written by Ed Solomon. It is sequel to the 2013 film \"Now You See Me\" and follows the Four Horsemen who resurface and are forcibly recruited by a tech genius to pull off an almost impossible heist. This is the second installment of the film series. Jesse Eisenberg has starred in \"Now You See Me 2\", which is part of the \"Now You See Me\" film series. Now I need to find out what other films Jesse Eisenberg has been in apart from this series.",
+      "B4q": "What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] Who are the cast members of \"Now You See Me, Now You Don't\" and what other films have they appeared in? \"Now You See Me (film series)\" It is the sequel to the 1969 film \"The Computer Wore Tennis Shoes\" and was followed by 1975's \"The Strongest Man in the World\". The series features an ensemble cast which included Jesse Eisenberg, Mark Ruffalo, Woody Harrelson, Isla Fisher, Dave Franco, Lizzy Caplan, Michael Caine and Morgan Freeman. Now You See Me 2 is a 2016 American heist thriller film directed by Jon M.",
+      "B5q": "What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] 1975's World other Eisenberg apart series",
+      "B6q": "What other films has Jesse Eisenberg been in apart from the \"Now You See Me\" series? [SEP] It is the sequel to the 1969 film \"The Computer Wore Tennis Shoes\" and was followed by 1975's \"The Strongest Man in the World\". What other films has Jesse Eisenberg been in besides the \"Now You See Me\" series? This is the second installment of the film series. Jesse Eisenberg has starred in \"Now You See Me 2\", which is part of the \"Now You See Me\" film series. Now I need to find out what other films Jesse Eisenberg has been in apart from this series."
+    },
+    {
+      "qid": "3hop2__132957_295815_40768",
+      "t": 1,
+      "remaining_gold": 2,
+      "B0": "When did Honda, Toyota, and Nissan open their US assembly plants?",
+      "B1": "When did the maker of the Acura Legend, the manufacturer of Toyopet Master, and Nissan open US assembly plants? [SEP] When did Honda, Toyota, and Nissan open their US assembly plants?",
+      "B2": "When did the maker of the Acura Legend, the manufacturer of Toyopet Master, and Nissan open US assembly plants? [SEP] When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] From the searches, we identified that Acura Legend is made by Honda, Toyopet Master is made by Toyota, and Nissan is another manufacturer. Now, I need to find out when Honda, Toyota, and Nissan opened their US assembly plants.",
+      "B3": "When did the maker of the Acura Legend, the manufacturer of Toyopet Master, and Nissan open US assembly plants? [SEP] When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] \"Toyopet Master\" \"Acura Legend\" \"Honda Legend\" The Honda Legend is a V6-engined full-size car produced by the Japanese automaker Honda since 1985 that currently serves as its flagship vehicle and provides the basis for the Acura Legend, RL and RLX the flagship vehicle of Honda's luxury Acura division in North America. From the searches, we identified that Acura Legend is made by Honda, Toyopet Master is made by Toyota, and Nissan is another manufacturer. Now, I need to find out when Honda, Toyota, and Nissan opened their US assembly plants.",
+      "B4": "When did the maker of the Acura Legend, the manufacturer of Toyopet Master, and Nissan open US assembly plants? [SEP] When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] Then I will search for the opening dates of their US plants. As for its predecessor, it has a ladder frame with leaf sprung front and rear axles. The Toyopet Master was an evolution of an earlier Toyota sedan called the Toyota SF/RH model (also known as the Super), and was sold in parallel with the first Toyota Crown. The more conservative Master was introduced as a frugally equipped version meant for taxi usage. It was sold at a chain of Toyota Japan dealerships called \"Toyota Store\", next to the more upscale Crown, which was intended as a private purchase alternative to the Master.",
+      "B5": "When did the maker of the Acura Legend, the manufacturer of Toyopet Master, and Nissan open US assembly plants? [SEP] When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] manufacturer Honda Toyota opened US assembly plants",
+      "B6": "When did the maker of the Acura Legend, the manufacturer of Toyopet Master, and Nissan open US assembly plants? [SEP] When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] From the searches, we identified that Acura Legend is made by Honda, Toyopet Master is made by Toyota, and Nissan is another manufacturer. Now, I need to find out when Honda, Toyota, and Nissan opened their US assembly plants.",
+      "B2q": "When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] From the searches, we identified that Acura Legend is made by Honda, Toyopet Master is made by Toyota, and Nissan is another manufacturer. Now, I need to find out when Honda, Toyota, and Nissan opened their US assembly plants.",
+      "B3q": "When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] \"Toyopet Master\" \"Acura Legend\" \"Honda Legend\" The Honda Legend is a V6-engined full-size car produced by the Japanese automaker Honda since 1985 that currently serves as its flagship vehicle and provides the basis for the Acura Legend, RL and RLX the flagship vehicle of Honda's luxury Acura division in North America. From the searches, we identified that Acura Legend is made by Honda, Toyopet Master is made by Toyota, and Nissan is another manufacturer. Now, I need to find out when Honda, Toyota, and Nissan opened their US assembly plants.",
+      "B4q": "When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] Then I will search for the opening dates of their US plants. As for its predecessor, it has a ladder frame with leaf sprung front and rear axles. The Toyopet Master was an evolution of an earlier Toyota sedan called the Toyota SF/RH model (also known as the Super), and was sold in parallel with the first Toyota Crown. The more conservative Master was introduced as a frugally equipped version meant for taxi usage. It was sold at a chain of Toyota Japan dealerships called \"Toyota Store\", next to the more upscale Crown, which was intended as a private purchase alternative to the Master.",
+      "B5q": "When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] manufacturer Honda Toyota opened US assembly plants",
+      "B6q": "When did Honda, Toyota, and Nissan open their US assembly plants? [SEP] From the searches, we identified that Acura Legend is made by Honda, Toyopet Master is made by Toyota, and Nissan is another manufacturer. Now, I need to find out when Honda, Toyota, and Nissan opened their US assembly plants."
+    },
+    {
+      "qid": "2hop__609313_20273",
+      "t": 1,
+      "remaining_gold": 1,
+      "B0": "When did John Knox, the author of \"History of the Reformation in Scotland,\" die?",
+      "B1": "What year did the author of History of the Reformation in Scotland die? [SEP] When did John Knox, the author of \"History of the Reformation in Scotland,\" die?",
+      "B2": "What year did the author of History of the Reformation in Scotland die? [SEP] When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] From the search results, I identified that the author of \"History of the Reformation in Scotland\" is John Knox. Now, I need to find out the year John Knox died.",
+      "B3": "What year did the author of History of the Reformation in Scotland die? [SEP] When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] \"Reformation\" \"John Dury\" John Dury (1596 in Edinburgh – 1680 in Kassel) was a Scottish Calvinist minister and a significant intellectual of the English Civil War period. He made efforts to re-unite the Calvinist and Lutheran wings of Protestantism, hoping to succeed when he moved to Kassel in 1661, but he did not accomplish this. He was a prolific preacher, pamphleteer, and writer. From the search results, I identified that the author of \"History of the Reformation in Scotland\" is John Knox. Now, I need to find out the year John Knox died.",
+      "B4": "What year did the author of History of the Reformation in Scotland die? [SEP] When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] \"The History of the Reformation in Scotland\" \"Reformation\" It is usually considered to have started with the publication of the \"Ninety-five Theses\" by Luther in 1517 and lasting until the end of the Thirty Years' War with the Peace of Westphalia in 1648. \"John Dury\" He made efforts to re-unite the Calvinist and Lutheran wings of Protestantism, hoping to succeed when he moved to Kassel in 1661, but he did not accomplish this. From the search results, I identified that the author of \"History of the Reformation in Scotland\" is John Knox.",
+      "B5": "What year did the author of History of the Reformation in Scotland die? [SEP] When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] 1566 History Scotland Knox year John died",
+      "B6": "What year did the author of History of the Reformation in Scotland die? [SEP] When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] To answer this question, I need to know the name of the author of \"History of the Reformation in Scotland\" and the year they died. The History of the Reformation in Scotland is a five-volume book written by the Scottish reformer, John Knox, between 1559 and 1566. From the search results, I identified that the author of \"History of the Reformation in Scotland\" is John Knox. Now, I need to find out the year John Knox died.",
+      "B2q": "When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] From the search results, I identified that the author of \"History of the Reformation in Scotland\" is John Knox. Now, I need to find out the year John Knox died.",
+      "B3q": "When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] \"Reformation\" \"John Dury\" John Dury (1596 in Edinburgh – 1680 in Kassel) was a Scottish Calvinist minister and a significant intellectual of the English Civil War period. He made efforts to re-unite the Calvinist and Lutheran wings of Protestantism, hoping to succeed when he moved to Kassel in 1661, but he did not accomplish this. He was a prolific preacher, pamphleteer, and writer. From the search results, I identified that the author of \"History of the Reformation in Scotland\" is John Knox. Now, I need to find out the year John Knox died.",
+      "B4q": "When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] \"The History of the Reformation in Scotland\" \"Reformation\" It is usually considered to have started with the publication of the \"Ninety-five Theses\" by Luther in 1517 and lasting until the end of the Thirty Years' War with the Peace of Westphalia in 1648. \"John Dury\" He made efforts to re-unite the Calvinist and Lutheran wings of Protestantism, hoping to succeed when he moved to Kassel in 1661, but he did not accomplish this. From the search results, I identified that the author of \"History of the Reformation in Scotland\" is John Knox.",
+      "B5q": "When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] 1566 History Scotland Knox year John died",
+      "B6q": "When did John Knox, the author of \"History of the Reformation in Scotland,\" die? [SEP] To answer this question, I need to know the name of the author of \"History of the Reformation in Scotland\" and the year they died. The History of the Reformation in Scotland is a five-volume book written by the Scottish reformer, John Knox, between 1559 and 1566. From the search results, I identified that the author of \"History of the Reformation in Scotland\" is John Knox. Now, I need to find out the year John Knox died."
+    },
+    {
+      "qid": "3hop1__84887_538202_84283",
+      "t": 0,
+      "remaining_gold": 3,
+      "B0": "Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to?",
+      "B1": "Who is the owner of the record label that the singer of I just got started lovin you belongs to? [SEP] Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to?",
+      "B2": "Who is the owner of the record label that the singer of I just got started lovin you belongs to? [SEP] Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] To answer this question, I need to identify the singer of \"I Just Got Started Lovin' You\" and then find out which record label they are associated with, and finally determine who owns that record label. Let's start with identifying the singer and their record label.",
+      "B3": "Who is the owner of the record label that the singer of I just got started lovin you belongs to? [SEP] Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] To answer this question, I need to identify the singer of \"I Just Got Started Lovin' You\" and then find out which record label they are associated with, and finally determine who owns that record label. Let's start with identifying the singer and their record label.",
+      "B4": "Who is the owner of the record label that the singer of I just got started lovin you belongs to? [SEP] Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] To answer this question, I need to identify the singer of \"I Just Got Started Lovin' You\" and then find out which record label they are associated with, and finally determine who owns that record label. Let's start with identifying the singer and their record label.",
+      "B5": "Who is the owner of the record label that the singer of I just got started lovin you belongs to? [SEP] Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] singer Got Lovin Let's record label",
+      "B6": "Who is the owner of the record label that the singer of I just got started lovin you belongs to? [SEP] Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] To answer this question, I need to identify the singer of \"I Just Got Started Lovin' You\" and then find out which record label they are associated with, and finally determine who owns that record label. Let's start with identifying the singer and their record label.",
+      "B2q": "Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] To answer this question, I need to identify the singer of \"I Just Got Started Lovin' You\" and then find out which record label they are associated with, and finally determine who owns that record label. Let's start with identifying the singer and their record label.",
+      "B3q": "Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] To answer this question, I need to identify the singer of \"I Just Got Started Lovin' You\" and then find out which record label they are associated with, and finally determine who owns that record label. Let's start with identifying the singer and their record label.",
+      "B4q": "Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] To answer this question, I need to identify the singer of \"I Just Got Started Lovin' You\" and then find out which record label they are associated with, and finally determine who owns that record label. Let's start with identifying the singer and their record label.",
+      "B5q": "Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] singer Got Lovin Let's record label",
+      "B6q": "Who is the singer of \"I Just Got Started Lovin' You\" and which record label do they belong to? [SEP] To answer this question, I need to identify the singer of \"I Just Got Started Lovin' You\" and then find out which record label they are associated with, and finally determine who owns that record label. Let's start with identifying the singer and their record label."
+    },
+    {
+      "qid": "2hop__64323_55840",
+      "t": 1,
+      "remaining_gold": 1,
+      "B0": "Who played the king that was king of England in 1951?",
+      "B1": "Who played the king that was king of england in 1951 in the king's speech? [SEP] Who played the king that was king of England in 1951?",
+      "B2": "Who played the king that was king of england in 1951 in the king's speech? [SEP] Who played the king that was king of England in 1951? [SEP] Based on the search results, Colin Firth played the role of King George VI in the 2010 film \"The King's Speech\". Since the question asks about a film from 1951, and Colin Firth did not play King George VI in that film, I need to find out who played the king in 1951.",
+      "B3": "Who played the king that was king of england in 1951 in the king's speech? [SEP] Who played the king that was king of England in 1951? [SEP] \"The King's Speech\" \"The King's Speech\" Besides the four categories it won, the film received nominations for Best Cinematography (Danny Cohen) and two for the supporting actors (Bonham Carter and Rush), as well as two for its mise-en-scène: Art Direction and Costumes. Based on the search results, Colin Firth played the role of King George VI in the 2010 film \"The King's Speech\". Since the question asks about a film from 1951, and Colin Firth did not play King George VI in that film, I need to find out who played the king in 1951.",
+      "B4": "Who played the king that was king of england in 1951 in the king's speech? [SEP] Who played the king that was king of England in 1951? [SEP] However, since the question seems to be about a different film from 1951, I'll need to search for the correct actor for that specific role. Who played the king that was king of England in 1951 in the King's Speech? \"The King's Speech\" The film had received 12 Oscar nominations, more than any other film in that year. Besides the four categories it won, the film received nominations for Best Cinematography (Danny Cohen) and two for the supporting actors (Bonham Carter and Rush), as well as two for its mise-en-scène: Art Direction and Costumes.",
+      "B5": "Who played the king that was king of england in 1951 in the king's speech? [SEP] Who played the king that was king of England in 1951? [SEP] 2010 film played king 1951",
+      "B6": "Who played the king that was king of england in 1951 in the king's speech? [SEP] Who played the king that was king of England in 1951? [SEP] However, since the question seems to be about a different film from 1951, I'll need to search for the correct actor for that specific role. Based on the search results, Colin Firth played the role of King George VI in the 2010 film \"The King's Speech\". Since the question asks about a film from 1951, and Colin Firth did not play King George VI in that film, I need to find out who played the king in 1951.",
+      "B2q": "Who played the king that was king of England in 1951? [SEP] Based on the search results, Colin Firth played the role of King George VI in the 2010 film \"The King's Speech\". Since the question asks about a film from 1951, and Colin Firth did not play King George VI in that film, I need to find out who played the king in 1951.",
+      "B3q": "Who played the king that was king of England in 1951? [SEP] \"The King's Speech\" \"The King's Speech\" Besides the four categories it won, the film received nominations for Best Cinematography (Danny Cohen) and two for the supporting actors (Bonham Carter and Rush), as well as two for its mise-en-scène: Art Direction and Costumes. Based on the search results, Colin Firth played the role of King George VI in the 2010 film \"The King's Speech\". Since the question asks about a film from 1951, and Colin Firth did not play King George VI in that film, I need to find out who played the king in 1951.",
+      "B4q": "Who played the king that was king of England in 1951? [SEP] However, since the question seems to be about a different film from 1951, I'll need to search for the correct actor for that specific role. Who played the king that was king of England in 1951 in the King's Speech? \"The King's Speech\" The film had received 12 Oscar nominations, more than any other film in that year. Besides the four categories it won, the film received nominations for Best Cinematography (Danny Cohen) and two for the supporting actors (Bonham Carter and Rush), as well as two for its mise-en-scène: Art Direction and Costumes.",
+      "B5q": "Who played the king that was king of England in 1951? [SEP] 2010 film played king 1951",
+      "B6q": "Who played the king that was king of England in 1951? [SEP] However, since the question seems to be about a different film from 1951, I'll need to search for the correct actor for that specific role. Based on the search results, Colin Firth played the role of King George VI in the 2010 film \"The King's Speech\". Since the question asks about a film from 1951, and Colin Firth did not play King George VI in that film, I need to find out who played the king in 1951."
+    },
+    {
+      "qid": "2hop__135668_561444",
+      "t": 0,
+      "remaining_gold": 2,
+      "B0": "Third Rebbe of Chabad Lubavitch father's name",
+      "B1": "Who is daughter to the third Rebbe of Chabad Lubavitch, named after his father? [SEP] Third Rebbe of Chabad Lubavitch father's name",
+      "B2": "Who is daughter to the third Rebbe of Chabad Lubavitch, named after his father? [SEP] Third Rebbe of Chabad Lubavitch father's name [SEP] To answer this question, I need to identify the third Rebbe of Chabad Lubavitch and his father's name, and then find out who the daughter named after him was. Let's start with finding the third Rebbe of Chabad Lubavitch and his father's name.",
+      "B3": "Who is daughter to the third Rebbe of Chabad Lubavitch, named after his father? [SEP] Third Rebbe of Chabad Lubavitch father's name [SEP] To answer this question, I need to identify the third Rebbe of Chabad Lubavitch and his father's name, and then find out who the daughter named after him was. Let's start with finding the third Rebbe of Chabad Lubavitch and his father's name.",
+      "B4": "Who is daughter to the third Rebbe of Chabad Lubavitch, named after his father? [SEP] Third Rebbe of Chabad Lubavitch father's name [SEP] To answer this question, I need to identify the third Rebbe of Chabad Lubavitch and his father's name, and then find out who the daughter named after him was. Let's start with finding the third Rebbe of Chabad Lubavitch and his father's name.",
+      "B5": "Who is daughter to the third Rebbe of Chabad Lubavitch, named after his father? [SEP] Third Rebbe of Chabad Lubavitch father's name [SEP] third father's name Rebbe",
+      "B6": "Who is daughter to the third Rebbe of Chabad Lubavitch, named after his father? [SEP] Third Rebbe of Chabad Lubavitch father's name [SEP] To answer this question, I need to identify the third Rebbe of Chabad Lubavitch and his father's name, and then find out who the daughter named after him was. Let's start with finding the third Rebbe of Chabad Lubavitch and his father's name.",
+      "B2q": "Third Rebbe of Chabad Lubavitch father's name [SEP] To answer this question, I need to identify the third Rebbe of Chabad Lubavitch and his father's name, and then find out who the daughter named after him was. Let's start with finding the third Rebbe of Chabad Lubavitch and his father's name.",
+      "B3q": "Third Rebbe of Chabad Lubavitch father's name [SEP] To answer this question, I need to identify the third Rebbe of Chabad Lubavitch and his father's name, and then find out who the daughter named after him was. Let's start with finding the third Rebbe of Chabad Lubavitch and his father's name.",
+      "B4q": "Third Rebbe of Chabad Lubavitch father's name [SEP] To answer this question, I need to identify the third Rebbe of Chabad Lubavitch and his father's name, and then find out who the daughter named after him was. Let's start with finding the third Rebbe of Chabad Lubavitch and his father's name.",
+      "B5q": "Third Rebbe of Chabad Lubavitch father's name [SEP] third father's name Rebbe",
+      "B6q": "Third Rebbe of Chabad Lubavitch father's name [SEP] To answer this question, I need to identify the third Rebbe of Chabad Lubavitch and his father's name, and then find out who the daughter named after him was. Let's start with finding the third Rebbe of Chabad Lubavitch and his father's name."
+    },
+    {
+      "qid": "3hop1__222497_309482_41132",
+      "t": 0,
+      "remaining_gold": 3,
+      "B0": "composer of Al gran sole carico d'amore and their work location",
+      "B1": "How many times did plague occur in Al gran sole carico d'amore's composer's work location? [SEP] composer of Al gran sole carico d'amore and their work location",
+      "B2": "How many times did plague occur in Al gran sole carico d'amore's composer's work location? [SEP] composer of Al gran sole carico d'amore and their work location [SEP] To answer this question, I need to know the composer of \"Al gran sole carico d'amore\" and their work location. Let's start with identifying these details.",
+      "B3": "How many times did plague occur in Al gran sole carico d'amore's composer's work location? [SEP] composer of Al gran sole carico d'amore and their work location [SEP] To answer this question, I need to know the composer of \"Al gran sole carico d'amore\" and their work location. Let's start with identifying these details.",
+      "B4": "How many times did plague occur in Al gran sole carico d'amore's composer's work location? [SEP] composer of Al gran sole carico d'amore and their work location [SEP] To answer this question, I need to know the composer of \"Al gran sole carico d'amore\" and their work location. Let's start with identifying these details.",
+      "B5": "How many times did plague occur in Al gran sole carico d'amore's composer's work location? [SEP] composer of Al gran sole carico d'amore and their work location [SEP] composer Al gran d'amore work location details",
+      "B6": "How many times did plague occur in Al gran sole carico d'amore's composer's work location? [SEP] composer of Al gran sole carico d'amore and their work location [SEP] To answer this question, I need to know the composer of \"Al gran sole carico d'amore\" and their work location. Let's start with identifying these details.",
+      "B2q": "composer of Al gran sole carico d'amore and their work location [SEP] To answer this question, I need to know the composer of \"Al gran sole carico d'amore\" and their work location. Let's start with identifying these details.",
+      "B3q": "composer of Al gran sole carico d'amore and their work location [SEP] To answer this question, I need to know the composer of \"Al gran sole carico d'amore\" and their work location. Let's start with identifying these details.",
+      "B4q": "composer of Al gran sole carico d'amore and their work location [SEP] To answer this question, I need to know the composer of \"Al gran sole carico d'amore\" and their work location. Let's start with identifying these details.",
+      "B5q": "composer of Al gran sole carico d'amore and their work location [SEP] composer Al gran d'amore work location details",
+      "B6q": "composer of Al gran sole carico d'amore and their work location [SEP] To answer this question, I need to know the composer of \"Al gran sole carico d'amore\" and their work location. Let's start with identifying these details."
+    },
+    {
+      "qid": "4hop1__483807_508773_85832_745702",
+      "t": 1,
+      "remaining_gold": 2,
+      "B0": "Who was the son of the Italian navigator Christopher Columbus?",
+      "B1": "Who's the son of the Italian navigator who explored the eastern coast of the continent Hugo Casillas was born in? [SEP] Who was the son of the Italian navigator Christopher Columbus?",
+      "B2": "Who's the son of the Italian navigator who explored the eastern coast of the continent Hugo Casillas was born in? [SEP] Who was the son of the Italian navigator Christopher Columbus? [SEP] From the search results, we know that Christopher Columbus was the Italian navigator who explored the eastern coast of a continent. Now, we need to find out who his son was.",
+      "B3": "Who's the son of the Italian navigator who explored the eastern coast of the continent Hugo Casillas was born in? [SEP] Who was the son of the Italian navigator Christopher Columbus? [SEP] Let's start with identifying the navigator. \"Christopher Columbus\" \"Sebastian Cabot (explorer)\" \"John Cabot\" John Cabot (Italian: Giovanni Caboto; c. 1450 -- c. To mark the celebration of the 500th anniversary of Cabot's expedition, both the Canadian and British governments elected Cape Bonavista, Newfoundland, as representing Cabot's first landing site. However, alternative locations have also been proposed. From the search results, we know that Christopher Columbus was the Italian navigator who explored the eastern coast of a continent. Now, we need to find out who his son was.",
+      "B4": "Who's the son of the Italian navigator who explored the eastern coast of the continent Hugo Casillas was born in? [SEP] Who was the son of the Italian navigator Christopher Columbus? [SEP] Who was the Italian navigator who explored the eastern coast of a continent and what was his son's name? \"Christopher Columbus\" Christopher Columbus (Italian: \"Cristoforo Colombo\" ] ;  1451 20 May 1506) was an Italian explorer, navigator, and colonizer. Sebastian Cabot (Italian and , ; , \"Gaboto\" or \"Cabot\"; 1474 – December 1557) was an Italian explorer, likely born in the Venetian Republic. He was the son of Italian explorer John Cabot (Giovanni Caboto) and his Venetian wife Mattea. 1450 -- c.",
+      "B5": "Who's the son of the Italian navigator who explored the eastern coast of the continent Hugo Casillas was born in? [SEP] Who was the son of the Italian navigator Christopher Columbus? [SEP] father name Mattea Christopher Columbus continent son",
+      "B6": "Who's the son of the Italian navigator who explored the eastern coast of the continent Hugo Casillas was born in? [SEP] Who was the son of the Italian navigator Christopher Columbus? [SEP] To answer this question, I need to identify the Italian navigator whose eastern coast exploration is being referred to, and then find out Hugo Casillas' father, who is the son of that navigator. Who was the Italian navigator who explored the eastern coast of a continent and what was his son's name? He was the son of Italian explorer John Cabot (Giovanni Caboto) and his Venetian wife Mattea. From the search results, we know that Christopher Columbus was the Italian navigator who explored the eastern coast of a continent. Now, we need to find out who his son was.",
+      "B2q": "Who was the son of the Italian navigator Christopher Columbus? [SEP] From the search results, we know that Christopher Columbus was the Italian navigator who explored the eastern coast of a continent. Now, we need to find out who his son was.",
+      "B3q": "Who was the son of the Italian navigator Christopher Columbus? [SEP] Let's start with identifying the navigator. \"Christopher Columbus\" \"Sebastian Cabot (explorer)\" \"John Cabot\" John Cabot (Italian: Giovanni Caboto; c. 1450 -- c. To mark the celebration of the 500th anniversary of Cabot's expedition, both the Canadian and British governments elected Cape Bonavista, Newfoundland, as representing Cabot's first landing site. However, alternative locations have also been proposed. From the search results, we know that Christopher Columbus was the Italian navigator who explored the eastern coast of a continent. Now, we need to find out who his son was.",
+      "B4q": "Who was the son of the Italian navigator Christopher Columbus? [SEP] Who was the Italian navigator who explored the eastern coast of a continent and what was his son's name? \"Christopher Columbus\" Christopher Columbus (Italian: \"Cristoforo Colombo\" ] ;  1451 20 May 1506) was an Italian explorer, navigator, and colonizer. Sebastian Cabot (Italian and , ; , \"Gaboto\" or \"Cabot\"; 1474 – December 1557) was an Italian explorer, likely born in the Venetian Republic. He was the son of Italian explorer John Cabot (Giovanni Caboto) and his Venetian wife Mattea. 1450 -- c.",
+      "B5q": "Who was the son of the Italian navigator Christopher Columbus? [SEP] father name Mattea Christopher Columbus continent son",
+      "B6q": "Who was the son of the Italian navigator Christopher Columbus? [SEP] To answer this question, I need to identify the Italian navigator whose eastern coast exploration is being referred to, and then find out Hugo Casillas' father, who is the son of that navigator. Who was the Italian navigator who explored the eastern coast of a continent and what was his son's name? He was the son of Italian explorer John Cabot (Giovanni Caboto) and his Venetian wife Mattea. From the search results, we know that Christopher Columbus was the Italian navigator who explored the eastern coast of a continent. Now, we need to find out who his son was."
+    }
+  ]
+}

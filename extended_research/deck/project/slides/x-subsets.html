@@ -1,0 +1,9 @@
+<section id="x-subsets" data-transition="fade">
+<p class="eyebrow">RQ1 · SMALL DATA · FIVE RANDOM SUBSETS</p>
+<h2>The small-data advantage did not replicate</h2>
+<div class="cols">
+<img class="fig-sub" src="/_blob/6f7bc6e275671a090afd981f0c818007" alt="MuSiQue: C2 minus C1 in Recall@3 for five random training subsets at 10% and 25% of the data, with the adapter and with full fine-tuning, each with its 95% interval over test questions. The subset first used is positive in all four rows; the other four scatter on both sides of zero and the mean of the five is at zero.">
+<div class="card"><p class="tag">MUSIQUE, 10% OF THE TRAJECTORIES</p><p class="body">First subset: C2 ahead of C1 by +0.3 (adapter) and +0.4 (fine-tuning), both intervals excluding zero.</p><p class="body">Five subsets: mean +0.01 [−0.41, +0.42] and −0.04 [−0.56, +0.48].</p><p class="body">13 of the 20 runs have an interval excluding zero: 6 positive, 7 negative. Intervals over test questions do not cover the draw of the training set.</p></div>
+</div>
+<aside>This is the one place where our first extended run looked like a positive result, and we almost reported it. With one subset per share, filtering was ahead on MuSiQue with intervals that excluded zero. Four more random subsets per share put the mean at zero. The lesson for the whole project: a paired bootstrap over test questions says nothing about how much the result moves when the training set is redrawn, which here is about half a point.</aside>
+</section>

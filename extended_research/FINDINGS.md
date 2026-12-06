@@ -60,6 +60,7 @@ the adapter. I do not count this as an effect yet, for three reasons: the adapte
 single random subset; against size-matched C1 the two fine-tuning cells are +0.8 and +0.2, so they do not agree with
 each other; and the intervals cover the test questions only, not the draw of the subset or the seed. Job 04b repeats
 both cells on four more subsets (table 3b of the summary). Nothing of this appears on HotpotQA.
+*Closed 6 Dec:* it does not replicate; see point 11.
 
 **7. Read-passage demotion: large share of repeats, small gain, and it does not explain the MuSiQue loss.** (job 04,
 replay; the live run is job 05)
@@ -86,7 +87,7 @@ replay; the live run is job 05)
   demotion on both inputs, question + sub-query is still 4.2 EM points behind the sub-query [−5.9, −2.5]. On MuSiQue
   the extra gold passages are not what the agent is missing. In counts: correct answers 389 → 369, of which earned
   (all gold passages retrieved) 235 → 242 and lucky 154 → 127; the lucky share falls because lucky answers drop, with
-  almost no gain in earned ones. The two HotpotQA cells are still running.
+  almost no gain in earned ones. All four cells, and why EM does not follow the evidence: point 10.
 
 **8. One place where attention-selected history wins: a very tight budget on MuSiQue.** B6 − B2 on NewGoldRecall@3 per
 history budget:
@@ -104,6 +105,155 @@ use: every history input on MuSiQue is still about 5 points below the sub-query 
 +2.2 at the second) and hurts MuSiQue mostly at the second (−11.1; −2.5 at the first). The attention-against-recency
 tie holds at every turn; single cells that cross zero go in both directions.
 
+## 6 Dec, 11:15 — jobs 05, 04b, 10, 10b, 11 and 11b
+
+**10. Live demotion, all four cells: the agent finds more evidence and does not answer better; on HotpotQA it answers
+worse.** Each row is a run with read-passage demotion against the same input without it (2,000 questions, paired).
+
+| | EM | F1 | trajectory recall | all gold found | lucky share of correct | searches |
+|---|---|---|---|---|---|---|
+| HotpotQA, sub-query | −1.3 [−2.9, +0.4] | −1.8 [−3.4, −0.2] | +2.2 [+1.5, +3.0] | +3.5 [+2.1, +4.8] | 13.7 % → 12.0 % | 2.00 → 2.13 |
+| HotpotQA, question + sub-query | −3.4 [−5.1, −1.7] | −5.1 [−6.8, −3.5] | +4.5 [+3.7, +5.3] | +7.3 [+5.9, +8.7] | 13.0 % → 9.0 % | 1.92 → 2.11 |
+| MuSiQue, sub-query | −1.0 [−2.5, +0.5] | −1.1 [−2.6, +0.5] | +2.5 [+1.4, +3.4] | +3.0 [+1.7, +4.5] | 39.6 % → 34.4 % | 2.62 → 2.72 |
+| MuSiQue, question + sub-query | +0.4 [−1.0, +1.7] | −0.2 [−1.6, +1.1] | +5.8 [+5.0, +6.7] | +5.3 [+4.1, +6.6] | 48.2 % → 42.5 % | 2.63 → 2.78 |
+
+- Evidence coverage rises in every cell and EM rises in none. On HotpotQA with question + sub-query, EM falls by 3.4
+  points while 7.3 points more questions have every gold passage retrieved.
+- The loss is in the use of the evidence, not in finding it. Among the questions for which *both* runs retrieved every
+  gold passage, EM is lower with demotion: −2.6 [−4.5, −0.8] (HotpotQA sub-query, n = 1,369), −5.0 [−7.1, −3.0]
+  (HotpotQA question + sub-query, n = 1,396), −3.0 [−6.7, +0.9] (MuSiQue sub-query, n = 431), −6.8 [−11.7, −1.5]
+  (MuSiQue question + sub-query, n = 265). Earned answers that turn wrong although all gold passages are still
+  retrieved outnumber the reverse in all four cells: 100 against 64, 141 against 71, 43 against 30, 32 against 14.
+- What changes for the agent: it reads more distinct passages per question (HotpotQA 4.6 → 6.4 and 3.6 → 6.3; MuSiQue
+  5.9 → 8.2 and 4.5 → 8.3), and when it searches again for something it has already been shown, it now gets three
+  other passages. The replay table gives the size of that: with demotion the top 3 holds a gold passage 14 points less
+  often on HotpotQA (64.2 → 50.4) and 7 points less on MuSiQue (32.2 → 25.0), because a gold passage that was shown
+  once cannot come back.
+- My reading, not tested directly: for this agent a repeated passage is not pure waste. Seeing a gold passage again
+  next to its current reasoning helps it answer, and replacing it with new passages adds distractors. A direct test
+  would demote only the non-gold repeats; it is not in the queue.
+- For the framing of the project: the lucky share falls in all four cells without any gain in EM. A lower lucky share
+  is not by itself an improvement; it has to be read together with EM.
+- Demotion does not rescue the question + sub-query input. With demotion on both inputs it is 4.2 EM points behind the
+  sub-query on MuSiQue [−5.9, −2.5] and 1.5 behind on HotpotQA [−3.3, +0.3].
+- `results/aggregated/hotpotqa_test_e5_Qq_norepeat.jsonl.gz` and the three sister files hold the trajectories; the
+  per-question counts above come from a one-off script and are not yet part of `collect.py`.
+
+**11. The small-data advantage of filtered labels does not replicate (job 04b; closes point 6).** The 10 % and 25 %
+cells were repeated on four more random subsets of the training trajectories. C2 − C1 in Recall@3 points per subset
+(the first value is the subset of jobs 02 and 03), with a 95 % interval over the five subsets:
+
+| MuSiQue | C2 − C1 per subset | mean over subsets | C2 − size-matched C1 per subset | mean over subsets |
+|---|---|---|---|---|
+| 10 %, adapter | +0.3 +0.4 −0.2 −0.3 −0.2 | +0.01 [−0.41, +0.42] | +0.4 +0.6 −0.1 +0.3 +0.0 | +0.22 [−0.10, +0.55] |
+| 10 %, fine-tuning | +0.4 +0.1 +0.1 +0.0 −0.7 | −0.04 [−0.56, +0.48] | +0.8 +0.1 +0.0 +0.5 −0.2 | +0.25 [−0.29, +0.78] |
+| 25 %, adapter | +0.3 +0.1 +0.0 −0.5 +0.1 | +0.02 [−0.40, +0.43] | +0.3 −0.2 +0.3 −0.2 +0.1 | +0.08 [−0.22, +0.39] |
+| 25 %, fine-tuning | +0.6 +0.1 −0.4 −0.4 +0.3 | +0.02 [−0.54, +0.58] | +0.2 −0.0 −0.5 −0.1 +0.5 | −0.00 [−0.42, +0.41] |
+
+- The mean of C2 − C1 is zero to two decimals in all four rows. The subset used in jobs 02 and 03 was the most
+  favourable or second most favourable of the five in each row; what looked like a pattern was that draw.
+- Against size-matched C1 the 10 % rows average +0.2, with intervals that include zero. That is the largest hint left
+  in favour of filtering and it is not distinguishable from nothing with five subsets.
+- On HotpotQA every mean is within ±0.1 points.
+- A methods point that affects how every small number in this file and in the report should be read: the per-question
+  intervals excluded zero in 13 of the 20 MuSiQue C2 − C1 cells, 6 times on the positive side and 7 on the negative.
+  Those intervals cover the test questions, not the draw of the training set, and on MuSiQue that draw alone moves
+  C2 − C1 by ±0.3 to ±0.7 points. Differences of that size between two training conditions (the −0.2 [−0.5, −0.0] of
+  the report's Table 1b, the −0.6 with 4 negatives in point 3) are inside this noise.
+
+**12. A third dataset, 2WikiMultiHopQA: the three ties replicate, and two results get stronger** (job 10; 5,000 train
+and 2,000 test questions, its own corpus of 34,988 passages and its own index, the same pipeline end to end).
+
+- *Premises.* Test EM 45.1 %, every gold passage retrieved for 77.3 % of the questions, lucky share of correct answers
+  11.1 % (13.2 % on the training questions). The lucky answers sit almost entirely in one question type:
+  bridge-comparison questions (four gold passages, the answer is one of two named entities) have a lucky share of
+  47 % on test and 59 % on train; comparison and compositional questions have 1 to 2 %.
+- *Attention signal.* Within-step AUC 0.725 with the variant the 2Wiki development questions chose (all layers, no
+  length normalisation). The variant chosen on HotpotQA and MuSiQue (layer 24, attention density) reaches only 0.587
+  here, so the layer choice does not transfer between datasets. The retriever's own rank is at 0.918 (HotpotQA 0.880,
+  MuSiQue 0.841); attention is further below rank than on the other two datasets.
+- *RQ1, the tie replicates.* Adapter: C2 − C1 −0.0 [−0.2, +0.2], C2 − size-matched C1 +0.1 [−0.0, +0.3]. Full
+  fine-tuning (query side, two seeds): C1 +0.6, size-matched C1 +0.8, C2 +0.8, G1 +1.7 over the frozen 56.5;
+  C2 − C1 +0.2 [−0.0, +0.4], C2 − size-matched C1 −0.0 [−0.2, +0.2]. Gold labels are again worth about twice what
+  trajectory labels are worth.
+- *RQ3.* With the layer-24 variant (the weak one here, 0.587) attention weights are slightly worse than uniform
+  weights: −0.2 [−0.3, −0.1]. With the variant the 2Wiki development questions chose they are better. See point 14.
+- *RQ2, stronger than in the report.* NewGoldRecall@3: sub-query 68.5, question + sub-query 66.0 (−2.5 [−3.4, −1.6]),
+  latest reasoning 63.9, attention-selected history 62.9. The attention-selected history is 1.0 point *below* the
+  latest reasoning [−1.5, −0.5] (a tie on the other two datasets), and the sub-query alone is the best input on two
+  of the three datasets.
+- *Per search turn and per type.* The question helps at the first search (+6.4) and costs 11 points at every later
+  one. Unlike MuSiQue, most of that later loss is repeats: with demotion it shrinks to −2.8 at the second search, and
+  over all turns question + sub-query is then +1.0 ahead [+0.3, +1.8]. By type the question helps comparison questions
+  (+7.5) and hurts the three other types (−4.7 to −7.3).
+- *Train against test.* EM is 67.9 % on the training questions and 45.1 % on the test questions. This is how the
+  benchmark is built, not a fault of the pipeline: 34 % of the training questions have a yes/no answer against 10 % of
+  the development questions, and the same gap is in the other two datasets (HotpotQA 59.1 / 46.6, MuSiQue
+  29.0 / 19.2). The adapters and the attention analysis are fitted on training trajectories and evaluated on test
+  questions on all three datasets, so they all carry this shift.
+
+**13. A larger encoder (e5-large-v2, 335M parameters): the tie holds, and trajectory labels can hurt** (jobs 11 and
+11b; query side fine-tuned with the same recipe, index frozen, two seeds). Recall@3 against the frozen e5-large:
+
+| | frozen | C1 | size-matched C1 | C2 | G1 (gold) | C2 − C1 | C2 − size-matched C1 |
+|---|---|---|---|---|---|---|---|
+| HotpotQA | 66.0 | −1.2 [−1.7, −0.7] | −0.9 [−1.4, −0.5] | −1.2 [−1.7, −0.7] | +0.3 [−0.2, +0.8] | −0.0 [−0.3, +0.3] | −0.3 [−0.6, +0.1] |
+| MuSiQue | 33.1 | +1.6 [+1.1, +2.1] | +1.3 [+0.9, +1.8] | +1.6 [+1.1, +2.1] | +4.6 [+4.0, +5.2] | +0.0 [−0.3, +0.3] | +0.3 [−0.0, +0.6] |
+
+- C2 and C1 are indistinguishable with the larger encoder too, on both datasets. On MuSiQue the larger encoder gains
+  what the smaller one gained (+1.6 from trajectory labels, +4.6 from gold; E5-base: +1.8 and +4.1).
+- New: on HotpotQA, training on trajectory labels makes the larger encoder *worse* by about one point, whichever
+  filter is used, while gold labels leave it where it was.
+- A likely reason, which I have not tested: every trajectory was logged with E5-base, so the positives are passages
+  E5-base returned. The frozen e5-large agrees with the logged top 3 on only 25 % of the HotpotQA test states (99.5 %
+  for E5-base). Training on these labels pulls the larger encoder towards the smaller one's ranking; its 64.8 after
+  training is close to where the fine-tuned E5-base sits (64.3). A clean test needs rollouts logged with e5-large,
+  which were not run. Until then this cell says "the tie survives a larger encoder", not "trajectory labels hurt large
+  encoders".
+
+**14. A first positive sign for RQ3: attention-weighted positives help on 2Wiki, with the right attention variant**
+(job 10b, 6 Dec 11:06; rank-16 adapter, sub-query input, replay Recall@3, three seeds, the same 5,899 training steps
+in every row).
+
+| training weights on a step's positives | Recall@3 | against uniform | per seed |
+|---|---|---|---|
+| uniform (C2-matched) | 56.46 | | 55.96, 56.88, 56.55 |
+| shuffled attention (R3-C) | 56.46 | −0.00 [−0.11, +0.11] | 56.21, 56.76, 56.42 |
+| rank weights (R3-B) | 56.68 | +0.21 [+0.11, +0.32] | 56.44, 57.01, 56.58 |
+| half attention, half uniform (R3-A-mixed) | 57.07 | **+0.60 [+0.46, +0.75]** | 56.93, 57.25, 57.03 |
+| attention only (R3-A-full) | 57.32 | **+0.85 [+0.65, +1.07]** | 57.28, 57.58, 57.09 |
+
+- Attention beats uniform weights, beats its shuffled control by the same margin (+0.61 [+0.45, +0.76]) and beats
+  rank weights (+0.39 [+0.27, +0.51]). More attention in the mixture gives more gain. Every attention seed is above
+  every uniform seed for the attention-only row.
+- The same conditions with the layer-24 variant give the opposite sign with the same dose pattern: −0.23 [−0.34, −0.11]
+  for the mixture and −0.49 [−0.64, −0.34] for attention only. The quality of the attention signal on the dataset at
+  hand decides the direction; job 10 used the wrong variant by default, which is how this was found.
+- In absolute terms it is small, and it is the largest thing the adapter does on 2Wiki: the attention-only adapter is
+  +0.8 [+0.3, +1.3] over the frozen retriever, where plain C1 is +0.2 [−0.2, +0.6] and the gold-label adapter +0.4
+  [−0.1, +0.9]. Full fine-tuning with gold labels reaches +1.7.
+- Why I do not call it a result yet. (1) Three seeds: paired by seed the differences are +0.97, +0.37, +0.48 (mixture)
+  and +1.32, +0.70, +0.54 (attention only), all positive, but an interval over three seeds still includes zero.
+  (2) One dataset: on HotpotQA and MuSiQue the variant their development questions chose gave −0.0 and −0.1, with
+  *higher* attention AUCs (0.754, 0.713) than 2Wiki's 0.725, so "a good enough signal helps" does not explain all
+  three; the other variant was never tried there. (3) Replay only. (4) Point 11 of this file is a warning about
+  exactly this kind of small difference, although here the training set is identical across rows and only the
+  weights differ.
+- Queued: job 10c (ten seeds, both variants, all three datasets, 25 minutes) and job 32c (the uniform-weight and the
+  attention-weight adapter live on the 2,000 2Wiki test questions).
+- The combination of retriever rank and attention still adds nothing to rank alone on 2Wiki (0.917 both): the fitted
+  weights never change the order within a step.
+
+**15. Where this leaves the three research questions.** Unchanged in direction, broader in support:
+- RQ1 (filter training labels by evidence): a tie in the adapter at five ranks, in full fine-tuning, with a larger
+  encoder, on three datasets, and at 10 / 25 / 50 / 100 % of the data once the subset draw is accounted for.
+- RQ2 (attention-selected history): a tie on two datasets, a small loss on the third, one win at a 32-token budget on
+  MuSiQue (point 8). The sub-query alone remains the best or near-best input.
+- RQ3 (attention as soft labels): a tie on two datasets, and a small gain on 2Wiki that is being replicated (point 14).
+- New and not in the report: demotion raises evidence coverage and lowers answer quality (point 10); the per-question
+  intervals understate the noise of training-set comparisons (point 11); lucky answers concentrate in bridge-comparison
+  questions (point 12).
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about
@@ -113,4 +263,23 @@ and stopped it; my 3-hour estimate came from a 300-trajectory smoke run that was
 `finetune.py` caps its GPU memory, prints seconds per update, never changes the batch by itself, keeps finished
 conditions on a rerun, and can abort a crawling run; both-tower runs use a batch of 8 and moved to the end of the
 queue (jobs 33 to 35, about 13 hours), so they no longer block anything.
+
+## What went wrong on 6 Dec (and what it cost)
+
+- **Job 11 lost its MuSiQue half.** The larger encoder peaked at 6.25 GB under a 6.4 GB cap; the second run on MuSiQue
+  went over it and the job stopped (HotpotQA finished). Job 11b reran MuSiQue with the cap at 92 % and the same recipe;
+  `finetune.py` now also clears the previous run's optimizer state before it starts the next one, and prints the
+  memory peak and the seconds per update for every run. Cost: 20 minutes.
+- **Job 12 held the queue for three hours with the GPU idle** (07:46 to 10:50). It downloads the 7B agent before it
+  starts; the checkpoint is 30.5 GB, not the 15 GB I had written in the job, and the connection crawled and then
+  stalled at 21.6 GB. I only saw it at 10:47. The job was stopped by hand, the download was restarted in its own tmux
+  session (it then ran at about 30 MB/s), and the job comes back later as `32b_bigger_agent`, where a missing file
+  can cost at most 30 minutes. A job that needs a large download should never sit in front of GPU jobs.
+- **The Mac went to sleep at 02:30** (on battery) and the keep-alive connection dropped. The queue kept running: the
+  laptop does not need the connection once the jobs are inside tmux. Only the watcher that should have told me about
+  job 12 was lost with it.
+- **Job 10 ran its attention conditions with the other datasets' layer choice**, a default I had not overridden for
+  the new dataset. Job 10b repeated them with the variant 2Wiki's development questions chose, and the sign of the
+  RQ3 result changed (point 14). Had the first cell been reported as it was, it would have read "attention weights
+  hurt on a third dataset".
 

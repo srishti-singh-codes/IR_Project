@@ -1,0 +1,9 @@
+<section id="x-turns" data-transition="fade">
+<p class="eyebrow">RETRIEVER INPUT · BY SEARCH TURN · REPLAY</p>
+<h2>The question helps the first search only</h2>
+<div class="cols">
+<img class="fig-turn" src="/_blob/d6f078a77441b192e98010557c00ebb4" alt="Question + sub-query minus sub-query in NewGoldRecall@3, by search turn, as logged and with read-passage demotion. HotpotQA: about +9 at the first search, +2 at the second as logged and +7 with demotion. MuSiQue: about −3 at the first search, −11 at the second as logged and −9 with demotion. 2Wiki: about +6 at the first search, −11 at later searches as logged and −3 with demotion.">
+<div class="card"><p class="tag">QUESTION + SUB-QUERY MINUS SUB-QUERY</p><p class="body">First search: +8.8 on HotpotQA, +6.4 on 2Wiki.</p><p class="body">Later searches: about −11 on MuSiQue and 2Wiki.</p><p class="body">Demotion removes most of that cost on 2Wiki. On MuSiQue it stays: −11.1 becomes −9.0.</p></div>
+</div>
+<aside>The single number per dataset in the report hides a pattern by turn. The original question pulls the retriever back to passages about the question as a whole. That is right for the first search and wrong later, when the agent needs the next hop. On 2Wiki the later cost is mostly the same passages coming back, so demotion fixes it. On MuSiQue it is not repeats: the question already costs 2.5 points at the first search, where nothing can repeat.</aside>
+</section>

@@ -1,0 +1,11 @@
+<section id="x-demotion" data-transition="fade">
+<p class="eyebrow">READ-PASSAGE DEMOTION · LIVE · 2,000 QUESTIONS PER CELL</p>
+<h2>Demotion buys evidence, not answers</h2>
+<div class="cols">
+<img class="fig-dem" src="/_blob/42b198833627d084215b9de84bb0dcf9" alt="Paired change with read-passage demotion in four cells (HotpotQA and MuSiQue, sub-query and question + sub-query). The share of questions with all gold passages retrieved rises by 3.0 to 7.3 points in every cell; exact match changes by −3.4 to +0.4 points.">
+<div class="card"><p class="tag">AGAINST THE SAME INPUT WITHOUT IT</p><p class="body">All gold passages retrieved: +3.0 to +7.3 points.</p><p class="body">Exact match: −3.4 to +0.4 points.</p><p class="body">Lucky share falls in all four cells, for example 13.0% to 9.0%.</p></div>
+</div>
+<p class="verdict">The agent sees more of the evidence and answers no better.</p>
+<p class="verdict-sub">Among questions with every gold passage retrieved in both runs, exact match drops by 2.6 to 6.8 points. Our reading, not yet tested: a repeated gold passage is not wasted on this agent, and a lower lucky share is not by itself an improvement.</p>
+<aside>Demotion means a passage the agent has already been shown is never returned again. In replay this looked like a free gain. Live, evidence coverage goes up in all four cells and exact match does not follow; in the HotpotQA question + sub-query cell it falls by 3.4 points with an interval that excludes zero. The agent makes more distinct retrievals, about 6 to 8 passages per question instead of 4 to 6. Repeats also do not explain the input effect: with demotion on both inputs, question + sub-query is still 4.2 exact-match points behind the sub-query on MuSiQue.</aside>
+</section>
