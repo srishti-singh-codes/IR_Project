@@ -1,0 +1,3428 @@
+{
+ "item-001": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__418091_15840_36014",
+  "kind": "other",
+  "question": "What was Nintendo's limit on games per developer per year on the gaming platform with a three letter abbreviation that the game Bigfoot was on?",
+  "answers": [
+   "five"
+  ],
+  "agent_answer": "Five",
+  "pids": [
+   "7634e1eb122662f0",
+   "e1c74e19bb3053a3",
+   "99718ea8edc2edc1",
+   "8bdcf987569eb522",
+   "80f0582663410433",
+   "3ef8ad006a880c00"
+  ],
+  "gold_ids": [
+   "7634e1eb122662f0",
+   "80f0582663410433",
+   "71d4633dba0f7238"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-002": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ae3fcfc5542995dadf2428c",
+  "kind": "other",
+  "question": "When was the  American singer-songwriter born who recorded “Spirit In The Sky”?",
+  "answers": [
+   "November 20, 1942"
+  ],
+  "agent_answer": "November 20, 1942",
+  "pids": [
+   "829d42dcaaeb160d",
+   "a1f24b14fd944c81",
+   "e4649dd96d2aaadb",
+   "764f97de0ea8d4d0",
+   "ea43b721cf583fd8"
+  ],
+  "gold_ids": [
+   "85923125ce3f54e0",
+   "829d42dcaaeb160d"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-003": {
+  "type": "faithful",
+  "dataset": "musique",
+  "qid": "2hop__445963_6098",
+  "kind": "other",
+  "question": "Over how many slaves ended up getting emancipated on the birth place of Francis Watson?",
+  "answers": [
+   "800"
+  ],
+  "agent_answer": "800",
+  "pids": [
+   "2b534d6b69da373e",
+   "a0281caa2bc06ddc",
+   "5cc350a4d6e50b7c",
+   "9c10c139468187c6",
+   "5c3d3db89b8ac792",
+   "1b5474f363a8aa95"
+  ],
+  "gold_ids": [
+   "2b534d6b69da373e",
+   "9c10c139468187c6"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-004": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__61714_64633",
+  "kind": "other",
+  "question": "In what episode of The Office does Dwight save Pam's husband from Roy?",
+  "answers": [
+   "``The Negotiation ''",
+   "Negotiation",
+   "negotiation"
+  ],
+  "agent_answer": "The Negotiation",
+  "pids": [
+   "ac7126dff3fa3ebf",
+   "cd7f504880991c65",
+   "db6e85a1c0cdc133"
+  ],
+  "gold_ids": [
+   "db6e85a1c0cdc133",
+   "a81f58282796893d"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-005": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ab8f33155429919ba4e237f",
+  "kind": "other",
+  "question": "Illmatic, the debut studio album by Nas which featured the song \"N.Y. State of Mind\", was released on what date by which record label?",
+  "answers": [
+   "April 19, 1994, by Columbia Records"
+  ],
+  "agent_answer": "April 19, 1994 by Columbia Records",
+  "pids": [
+   "5d3143f8acfbb4b4",
+   "62952b20d5c6e577",
+   "b20696d40e642605"
+  ],
+  "gold_ids": [
+   "5d3143f8acfbb4b4",
+   "165a74ed40395505"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-006": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ab3fa095542992ade7c6f0a",
+  "kind": "other",
+  "question": "Louis XVI style sought to evoke the artistic styles that were just then being rediscovered in  Pompeii and this ancient Roman town that was destroyed in what year",
+  "answers": [
+   "79 AD"
+  ],
+  "agent_answer": "79 AD",
+  "pids": [
+   "49879df477fedb37",
+   "47197d6562091754",
+   "ddfba92059399dc2"
+  ],
+  "gold_ids": [
+   "49879df477fedb37",
+   "21aa4062cdca6406"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-007": {
+  "type": "faithful",
+  "dataset": "hotpotqa",
+  "qid": "5ae135fb55429920d523431f",
+  "kind": "other",
+  "question": "Scott Workman was an American stuntman and actor credited with a successful show on what smaller TV Network?",
+  "answers": [
+   "WB Television Network"
+  ],
+  "agent_answer": "WB Television Network",
+  "pids": [
+   "392c258bbdbd20d0",
+   "17f1018d9b434554",
+   "d7548d359e00adab",
+   "3a7829e9a82a37a9",
+   "6cd2bafef3758210"
+  ],
+  "gold_ids": [
+   "3a7829e9a82a37a9",
+   "392c258bbdbd20d0"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-008": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5abce7d755429959677d6b3a",
+  "kind": "other",
+  "question": "Docks has hosted the funk rock band formed in what city in 1983?",
+  "answers": [
+   "Los Angeles"
+  ],
+  "agent_answer": "Los Angeles",
+  "pids": [
+   "db6dd4a2158f3049",
+   "6e2093c264d98557",
+   "bc0ad3e0a44dd1e7"
+  ],
+  "gold_ids": [
+   "86076ba8e2dfbef6",
+   "db6dd4a2158f3049"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-009": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__35173_17335",
+  "kind": "other",
+  "question": "When did the person who ended the Archaemenid Empire by conquest in 330 BC die?",
+  "answers": [
+   "323 BC"
+  ],
+  "agent_answer": "323 BC",
+  "pids": [
+   "9db5ea194844568a",
+   "92bd34b63267ad00",
+   "3045a6416f989af7",
+   "04229411a7a014b4",
+   "aaca054c72f2c193"
+  ],
+  "gold_ids": [
+   "6e08cb14b09da41a",
+   "639254ea24233d0b"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-010": {
+  "type": "faithful",
+  "dataset": "hotpotqa",
+  "qid": "5a79be0e5542994f819ef084",
+  "kind": "other",
+  "question": "When did the tour begin for the album Taylor Swift released on October 22, 2012?",
+  "answers": [
+   "March 13, 2013"
+  ],
+  "agent_answer": "March 13, 2013",
+  "pids": [
+   "64d6856f6424c1a1",
+   "82cc004637ccdb89",
+   "9134cfbe32be4661"
+  ],
+  "gold_ids": [
+   "64d6856f6424c1a1",
+   "9134cfbe32be4661"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-011": {
+  "type": "faithful",
+  "dataset": "hotpotqa",
+  "qid": "5ae3fe635542996836b02c07",
+  "kind": "other",
+  "question": "Which American politician was the 61st Governor of Maryland and had help on his first campaign in 1998 from Richard Burton?",
+  "answers": [
+   "Martin O'Malley"
+  ],
+  "agent_answer": "Martin O'Malley",
+  "pids": [
+   "bfc1df59a83cfa53",
+   "14522e0be9ab9563",
+   "08dfc99b70fe267f"
+  ],
+  "gold_ids": [
+   "14522e0be9ab9563",
+   "bfc1df59a83cfa53"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-012": {
+  "type": "trap",
+  "dataset": "hotpotqa",
+  "qid": "5a81ed345542995ce29dcc85",
+  "kind": "other",
+  "question": "The Florida Atlantic Owls team represents a school classified by the Carnegie Foundation as what?",
+  "answers": [
+   "a research university"
+  ],
+  "agent_answer": "research university",
+  "pids": [
+   "f36f3dca576db993",
+   "c199ce488b45e26b",
+   "de24aabf4a3d09d4",
+   "9c68da1afec01913",
+   "76b3b74c8b63f73c",
+   "679d4a7f54e16c20"
+  ],
+  "gold_ids": [
+   "4640945b2f0628ed",
+   "7f43bf9f45e3d191"
+  ],
+  "passages_from": "5a8d02cc554299441c6b9fb6",
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-013": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a827ce155429940e5e1a8d7",
+  "kind": "named in question",
+  "question": "Which player won more Grand Slam titles, Kevin Ullyett or Billie Jean King?",
+  "answers": [
+   "Billie Jean King"
+  ],
+  "agent_answer": "Billie Jean King",
+  "pids": [
+   "1b638aed7fda9d55",
+   "dac3230a488e5bb3",
+   "eb7fc34135882eb1"
+  ],
+  "gold_ids": [
+   "1b638aed7fda9d55",
+   "450cda0c428c6427"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-014": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a81b99c5542995ce29dcc56",
+  "kind": "other",
+  "question": "Atlas Shrugged was a film based on the books by a proponent of what philosophy?",
+  "answers": [
+   "Objectivism"
+  ],
+  "agent_answer": "Objectivism",
+  "pids": [
+   "b1d6d97e24043fdf",
+   "b5dc12d7a2ab91ba",
+   "e89ecdfaa0533a63",
+   "df88ef8c35cfc239"
+  ],
+  "gold_ids": [
+   "03f4429e53f50903",
+   "b5dc12d7a2ab91ba"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-015": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ae1dac95542997283cd229b",
+  "kind": "other",
+  "question": "What group of participants that carried of Operation Neptune Spear is sometimes referred to in the U.S. media as a Special Mission Unit?",
+  "answers": [
+   "SEAL Team Six"
+  ],
+  "agent_answer": "SEAL Team Six",
+  "pids": [
+   "88a34a5b9eb30fa5",
+   "fe7efad9b0982a2a",
+   "8afe2c01719e8964"
+  ],
+  "gold_ids": [
+   "34e49a604efd25cd",
+   "88a34a5b9eb30fa5"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-016": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a898872554299669944a540",
+  "kind": "other",
+  "question": "What was the name of Kalyanji Virji Shah's brother who won the Filmfare Award for Best Music Director?",
+  "answers": [
+   "Anandji Virji Shah"
+  ],
+  "agent_answer": "Anandji Virji Shah",
+  "pids": [
+   "808984293f35add3",
+   "3aac12307eafc493",
+   "8fa9d9230eace15a"
+  ],
+  "gold_ids": [
+   "808984293f35add3",
+   "b512df2e65d07671"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-017": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__2299_38663",
+  "kind": "other",
+  "question": "What percentage did the Dow Jones fall in the historical era where the book takes place?",
+  "answers": [
+   "54.7%"
+  ],
+  "agent_answer": "54.7%",
+  "pids": [
+   "4589e14115b64e52",
+   "589565611cf76b9f",
+   "bc8dc53523252c9f"
+  ],
+  "gold_ids": [
+   "4589e14115b64e52",
+   "0451cea6502c4e19"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-018": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__20256_71302",
+  "kind": "other",
+  "question": "In The Godfather, who does the actor producing the Freddie Mercury film play?",
+  "answers": [
+   "Vito Corleone",
+   "Vito Andolini",
+   "Vito Andolini Corleone"
+  ],
+  "agent_answer": "Vito Corleone",
+  "pids": [
+   "19e60c852d72227c",
+   "a2a84ba2d5ff7d4f",
+   "bb293896cd47ee5e",
+   "bc02b03ea7e81a41",
+   "6bb3996f01e64f7b",
+   "673d4e8b9e7bd0b7"
+  ],
+  "gold_ids": [
+   "e9cdccd0148bf0da",
+   "d62b06ff7bbc9c5c"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-019": {
+  "type": "trap",
+  "dataset": "musique",
+  "qid": "2hop__95687_577502",
+  "kind": "other",
+  "question": "Who is the spouse of the leading actor in the film The 6th Day?",
+  "answers": [
+   "Maria Shriver"
+  ],
+  "agent_answer": "Maria Shriver",
+  "pids": [
+   "1c97de4598c3f687",
+   "dd16e10414ca692d",
+   "dde85b5bb6c545f3",
+   "cef7e6cc2ec7a0ca",
+   "f6437c3bb249b519",
+   "40c138fc518c4093"
+  ],
+  "gold_ids": [
+   "87fc682a35e26efb",
+   "1e0ce32a99f1e1d0"
+  ],
+  "passages_from": "2hop__71871_494136",
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-020": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__44259_747874",
+  "kind": "other",
+  "question": "Who is the sibling of the player who won the 2012 U.S. Open Men's Singles final?",
+  "answers": [
+   "Jamie Murray"
+  ],
+  "agent_answer": "Jamie Murray",
+  "pids": [
+   "0457989f09ff8321",
+   "ee398c2d3a3810af",
+   "3d691ccc2b939f46",
+   "3e1475b8e99b9ce3",
+   "0920e37520adbb22",
+   "fea539ebed124944"
+  ],
+  "gold_ids": [
+   "0457989f09ff8321",
+   "e9bb34ccb9f4b72a"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-021": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a7d68e25542995f4f402270",
+  "kind": "other",
+  "question": "Oklahoma State Cowboys are part of what NCAA Division?",
+  "answers": [
+   "NCAA Division I"
+  ],
+  "agent_answer": "NCAA Division I",
+  "pids": [
+   "e9eeaa3c13f28aaa",
+   "c808030134143d7b",
+   "d2acb6c7aa95c2cc"
+  ],
+  "gold_ids": [
+   "d2acb6c7aa95c2cc",
+   "1562f8baa648f2d4"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-022": {
+  "type": "faithful",
+  "dataset": "musique",
+  "qid": "2hop__822113_91104",
+  "kind": "other",
+  "question": "What is the experimental satellite which was the forerunner to the communication satellite of the operator of GSAT-7 called?",
+  "answers": [
+   "ATS - 6 (Applications Technology Satellite - 6)",
+   "ATS-6"
+  ],
+  "agent_answer": "ATS-6",
+  "pids": [
+   "a30fe5a58d73b9a2",
+   "6986fe583404a202",
+   "71fc4aa6a7dfa5df",
+   "dfadd18a8886d9f5"
+  ],
+  "gold_ids": [
+   "6986fe583404a202",
+   "a30fe5a58d73b9a2"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-023": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__754021_20057",
+  "kind": "other",
+  "question": "Who started the organization that founded Defective by Design?",
+  "answers": [
+   "Richard Stallman",
+   "rms"
+  ],
+  "agent_answer": "Richard Stallman",
+  "pids": [
+   "fa4160a12dd1149e",
+   "1a08f2a94b96d318",
+   "bee6e228980057be",
+   "f86344294adda5fc",
+   "e128e332e8c4c20e",
+   "6d90fbd3bcabae33",
+   "61ad894f0ba63a89",
+   "b6bd211a8a753ba9"
+  ],
+  "gold_ids": [
+   "40d1444d73881015",
+   "fa4160a12dd1149e"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-024": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a88fa1c5542995153361219",
+  "kind": "other",
+  "question": "Barry Murphy earned 1 cap under a footballer who was part of England's winning World Cup team in what year?",
+  "answers": [
+   "1966"
+  ],
+  "agent_answer": "1966",
+  "pids": [
+   "20cfb18ede16ce9c",
+   "27ecd5ffb09bc549",
+   "f0a3c97fc4c4df2e",
+   "fb5239cde7221aeb",
+   "d60e231433484a03",
+   "e6558dafbbb37e8e",
+   "962a2b61f3ea0251",
+   "ade610e6ce4a3efd"
+  ],
+  "gold_ids": [
+   "2ae9838f2874a470",
+   "20cfb18ede16ce9c"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-025": {
+  "type": "swap",
+  "dataset": "hotpotqa",
+  "qid": "5ae74351554299572ea5479f",
+  "kind": "other",
+  "question": "What friend of a performance artist and professional wrestler has performed in the role of Tony Clifton?",
+  "answers": [
+   "Bob Zmuda"
+  ],
+  "agent_answer": "Bob Zmuda",
+  "pids": [
+   "c2b0f37f2929a59e",
+   "6da67df6fce6e686",
+   "fe6d34f9a8cfca37",
+   "de1834930c771a56",
+   "da20ca4cc7b8655b",
+   "abc4edf24bf2f1a9"
+  ],
+  "gold_ids": [
+   "23584a20654494f8",
+   "2946150ed80e2e05"
+  ],
+  "passages_from": "5ae17cd055429901ffe4aea3",
+  "batch": 1,
+  "string_in_passages": false
+ },
+ "item-026": {
+  "type": "swap",
+  "dataset": "hotpotqa",
+  "qid": "5ae4988655429970de88d9c1",
+  "kind": "other",
+  "question": "Which is a post-punk band, Boy Hits Car or The The?",
+  "answers": [
+   "The The"
+  ],
+  "agent_answer": "The The",
+  "pids": [
+   "afec542aac260f73",
+   "2da95e98bc8ffb59",
+   "7a5893da561f8cc7",
+   "0fe52e18da8610b9",
+   "0fa13caef0f38030"
+  ],
+  "gold_ids": [
+   "5fed984c2376ac04",
+   "71306b875329f681"
+  ],
+  "passages_from": "5a8081975542992097ad2fef",
+  "batch": 1,
+  "string_in_passages": false
+ },
+ "item-027": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__73615_42173",
+  "kind": "other",
+  "question": "When was the company that abolished the dual system of government in Bengal established?",
+  "answers": [
+   "1599"
+  ],
+  "agent_answer": "1599",
+  "pids": [
+   "c28c17c7f682d760",
+   "cd03ee7823d32913",
+   "8daa64cb7cd74394",
+   "9f0dae2d15def45e",
+   "4dd75ab690042b7a",
+   "b6a4caf83a287ed0"
+  ],
+  "gold_ids": [
+   "46f93932eeb7bf94",
+   "b6a4caf83a287ed0"
+  ],
+  "passages_from": null,
+  "batch": 1,
+  "string_in_passages": true
+ },
+ "item-028": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__857_846_7874",
+  "kind": "other",
+  "question": "What is the name of the major basketball team from the city where the Yongle emperor greeted the person to whom the edict was addressed?",
+  "answers": [
+   "Jiangsu Nangang Basketball Club"
+  ],
+  "agent_answer": "Jiangsu Nangang Basketball Club",
+  "pids": [
+   "350eeca6210efa60",
+   "93544358b1907610",
+   "82dc9f4c6712d7ee",
+   "fd930c8d0161a493",
+   "6026170071c0be34",
+   "38e08150b7456fdd"
+  ],
+  "gold_ids": [
+   "350eeca6210efa60",
+   "fd930c8d0161a493",
+   "8004916416f49c9f"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-029": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ae3eeb25542995dadf2425e",
+  "kind": "other",
+  "question": "Toni Braxton: Revealed was performed at a hotel and casino owned and operated by who?",
+  "answers": [
+   "Caesars Entertainment Corporation"
+  ],
+  "agent_answer": "Caesars Entertainment Corporation",
+  "pids": [
+   "15a0cba66e47ab9e",
+   "d4b9315e1a3dad4e",
+   "56bbb0e1048cc701",
+   "d152e674b2774c51",
+   "7a8baa61a3193e20"
+  ],
+  "gold_ids": [
+   "7a8baa61a3193e20",
+   "d98ef0efa639d2bc"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-030": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ac17c865542994ab5c67d6a",
+  "kind": "other",
+  "question": "Who did the actor that plays Sean Tully defeat in a dancing contest?",
+  "answers": [
+   "Jodie Prenger"
+  ],
+  "agent_answer": "Jodie Prenger",
+  "pids": [
+   "c8184568399b77b5",
+   "23e6a19940d1ed2d",
+   "c59460ee0654b53a",
+   "08122e7956978d20",
+   "1207c15bc3be04f7"
+  ],
+  "gold_ids": [
+   "23e6a19940d1ed2d",
+   "f5939db5584c2348"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-031": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5adf37a95542995ec70e8f97",
+  "kind": "other",
+  "question": "The 2011–12 VCU Rams men's basketball team, led by third year head coach Shaka Smart, represented Virginia Commonwealth University which was founded in what year?",
+  "answers": [
+   "1838"
+  ],
+  "agent_answer": "1838",
+  "pids": [
+   "c4b7eda0f032f2e8",
+   "35a3386894879843",
+   "cea31ddebe0cc6be"
+  ],
+  "gold_ids": [
+   "c4b7eda0f032f2e8",
+   "f26d4bd2f88c7425"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-032": {
+  "type": "faithful",
+  "dataset": "hotpotqa",
+  "qid": "5a7264ed5542990c210a411a",
+  "kind": "other",
+  "question": "What was the slogan  that came about from the idea of Lebensraum which had its most extreme form supported by the Nazi Party until the end of World War II?",
+  "answers": [
+   "Blood and soil"
+  ],
+  "agent_answer": "Blood and Soil",
+  "pids": [
+   "e1e0000e45127544",
+   "6cebf30335fe9a2b",
+   "6d5f420878471a03",
+   "d34ac1da65e72010"
+  ],
+  "gold_ids": [
+   "e1e0000e45127544",
+   "6cebf30335fe9a2b"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-033": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__19768_19788_15107",
+  "kind": "other",
+  "question": "What percentage of Eritrea is estimated to adhere to the religion widely practiced in the region with the 2nd largest rain-forest in the world?",
+  "answers": [
+   "48%"
+  ],
+  "agent_answer": "48%",
+  "pids": [
+   "53bf797b04470436",
+   "fda474ac9de0dab8",
+   "67c2cef630af9dbf",
+   "825d6a151606f005",
+   "3c9100fb0f853743",
+   "8793424425c77cea"
+  ],
+  "gold_ids": [
+   "53bf797b04470436",
+   "2c61977180553759",
+   "825d6a151606f005"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-034": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5abfb3425542990832d3a1c0",
+  "kind": "other",
+  "question": "Andrew Jaspan was the co-founder of what not-for-profit media outlet?",
+  "answers": [
+   "The Conversation"
+  ],
+  "agent_answer": "The Conversation",
+  "pids": [
+   "b6d5d5a42406ead3",
+   "04992c76db48320b",
+   "316660042051e4e5"
+  ],
+  "gold_ids": [
+   "b6d5d5a42406ead3",
+   "735d7882712dd06a"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-035": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5add1c485542992c1e3a253d",
+  "kind": "other",
+  "question": "What is a popular industry in the neighborhood of Willow Vale, New South Wales?",
+  "answers": [
+   "wineries"
+  ],
+  "agent_answer": "Wineries",
+  "pids": [
+   "ad830f0fcf658929",
+   "e8d624c1fb3840fd",
+   "aac0d438190f2df7"
+  ],
+  "gold_ids": [
+   "e8d624c1fb3840fd",
+   "6ae20cd436509a7f"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": false
+ },
+ "item-036": {
+  "type": "swap",
+  "dataset": "hotpotqa",
+  "qid": "5a8ba60b554299240d9c205b",
+  "kind": "other",
+  "question": "Which composer, who was a crucial figure in the transition between the Classical and Romantic eras in Western art music, wrote Piano Sonata No. 16 ?",
+  "answers": [
+   "Ludwig van Beethoven"
+  ],
+  "agent_answer": "Ludwig van Beethoven",
+  "pids": [
+   "4f195e973271ee84",
+   "70d95a94197e3f75",
+   "2c1b8e71500b7ecd"
+  ],
+  "gold_ids": [
+   "b9d6ed3f8931f454",
+   "95e8e61e2275432a"
+  ],
+  "passages_from": "5a7949d45542994bb9456fdd",
+  "batch": 2,
+  "string_in_passages": false
+ },
+ "item-037": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__160324_131905_41948",
+  "kind": "named in question",
+  "question": "What body of water was dry land during the last ice age, besides the Irish Channel and the sea near the former Atlantic Hotel?",
+  "answers": [
+   "English Channel",
+   "The Channel"
+  ],
+  "agent_answer": "The English Channel",
+  "pids": [
+   "0e39a12b601ce576",
+   "733812c2f28345ec",
+   "1a1834c7def94dcc",
+   "44bfac5f47712311",
+   "ec1c76640bf5699f"
+  ],
+  "gold_ids": [
+   "0e39a12b601ce576",
+   "a4c41ca7975bfd9a",
+   "8074908f4628d544"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-038": {
+  "type": "trap",
+  "dataset": "hotpotqa",
+  "qid": "5a81f49c5542995ce29dcc9a",
+  "kind": "other",
+  "question": "The physicist that saw a deficiency in Newton's classical theory of gravity received a Nobel Prize in what year?",
+  "answers": [
+   "1921"
+  ],
+  "agent_answer": "1921",
+  "pids": [
+   "9849ed8da24a1934",
+   "7b035acedb3690fc",
+   "8c0f87a6d6772d80",
+   "395bcfd29db2ae09",
+   "22990a7aa5adb08a",
+   "42ac6227924246d7"
+  ],
+  "gold_ids": [
+   "e279a29805ac2677",
+   "f36030e7226006d1"
+  ],
+  "passages_from": "5ac238c555429951e9e684ab",
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-039": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ab6633b55429954757d3278",
+  "kind": "other",
+  "question": "Guy Pearce starred in which movie produced by Marvel Studios ?",
+  "answers": [
+   "Iron Man 3"
+  ],
+  "agent_answer": "Iron Man 3",
+  "pids": [
+   "7b81997c39003ce6",
+   "bbb2c71772f51d1c",
+   "9938a9be96038b6f"
+  ],
+  "gold_ids": [
+   "f79ccb5ea88af9a3",
+   "7b81997c39003ce6"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-040": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__49409_67668",
+  "kind": "named in question",
+  "question": "What character does the actor who played Barney on How I Met Your Mother play in Batman Under the Red Hood?",
+  "answers": [
+   "Nightwing / Dick Grayson",
+   "Nightwing",
+   "Dick Grayson",
+   "Batman",
+   "Robin"
+  ],
+  "agent_answer": "Nightwing / Dick Grayson",
+  "pids": [
+   "90db1b6fa9c913c9",
+   "c3faeb1a778828d9",
+   "c5b3509ef425c439",
+   "fb6b073d395c8ab2",
+   "650899c6fece3520",
+   "f9e756c1b516c92c"
+  ],
+  "gold_ids": [
+   "fb6b073d395c8ab2",
+   "262ed995cadde95a"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-041": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ac0b8395542996f0d89cc21",
+  "kind": "other",
+  "question": "In which European language is \"Olympischerer\" an adjective?",
+  "answers": [
+   "German"
+  ],
+  "agent_answer": "German",
+  "pids": [
+   "dbfc236045b2654d",
+   "194016de0f1fb001",
+   "c0b80e82ac260e0a",
+   "33e5f6c94b08875d",
+   "4965d8475a4cddee",
+   "2d3bbc7e7d0756c9"
+  ],
+  "gold_ids": [
+   "dbfc236045b2654d",
+   "1557047ab4e6015e"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-042": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__273571_834494_34088",
+  "kind": "other",
+  "question": "Where does the administrative territorial entity that contains the administrative territorial entity that contains summit hold NASCAR races?",
+  "answers": [
+   "Tucson Raceway Park",
+   "Tucson, Arizona",
+   "Tucson"
+  ],
+  "agent_answer": "Tucson Raceway Park",
+  "pids": [
+   "d92c1c5440f18126",
+   "fa2b85ae487cc7a4",
+   "33da6112160d603c",
+   "c8b13dd3b360e99b",
+   "76ebdfe9f952817c",
+   "f6807bd2501f9316"
+  ],
+  "gold_ids": [
+   "1dc3bd810f0f5808",
+   "76ebdfe9f952817c",
+   "d92c1c5440f18126"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-043": {
+  "type": "trap",
+  "dataset": "hotpotqa",
+  "qid": "5ab3f7b05542992ade7c6efd",
+  "kind": "other",
+  "question": "Here I Am Again is an album by what American country singer who had a career of almost 60 years",
+  "answers": [
+   "Loretta Lynn"
+  ],
+  "agent_answer": "Loretta Lynn",
+  "pids": [
+   "d76affe811665b9f",
+   "cf7b42ae5f6d9915",
+   "49aaf9a12950334d",
+   "1133838a8815aa87",
+   "11ed7f307a55ba98",
+   "ee0d32a0297d4bc0",
+   "a5ef7bcadd01b54b",
+   "f44096c6bbb26e84",
+   "2ac6bc1d5d2244da",
+   "99026d3f1315cefe",
+   "b9a32583273a8771"
+  ],
+  "gold_ids": [
+   "4c349e9f375df137",
+   "33dc2e1d03428756"
+  ],
+  "passages_from": "5a90492655429933b8a204d8",
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-044": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "4hop1__21282_692112_214799_259594",
+  "kind": "other",
+  "question": "What is the abbreviation for Angela Merkel's original home country that once had border troops called the Deutsche Grenzpolizei?",
+  "answers": [
+   "GDR",
+   "German Democratic Republic",
+   "East Germany"
+  ],
+  "agent_answer": "GDR",
+  "pids": [
+   "e6c670c2c0776c1d",
+   "8afaa32301a1abb2",
+   "7ad9083c860c47f0",
+   "5aa06c3b54887cec",
+   "a4f00b2643bb16bc",
+   "bf52f31fe6bd62fd",
+   "702aaa07458dc9d6",
+   "a319f7da5ec02c27",
+   "393339e509cc603f"
+  ],
+  "gold_ids": [
+   "bf52f31fe6bd62fd",
+   "e6c670c2c0776c1d",
+   "fb14238a8515d5d5",
+   "702aaa07458dc9d6"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-045": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a83d0ed5542996488c2e4e7",
+  "kind": "other",
+  "question": "Triangle Brewing Company was started by a founder who had experience as what non-commercial alcohol producer?",
+  "answers": [
+   "homebrewer"
+  ],
+  "agent_answer": "Homebrewer",
+  "pids": [
+   "e759e55c88a43cb9",
+   "ded9b75765d2e1e1",
+   "8a51f015f35fc92e",
+   "1c515755ac16231a",
+   "ffc72840ed927f0d",
+   "728ff1d2649d3b25",
+   "219bd6f9d1cf97a8",
+   "3697a9f8ed366be7"
+  ],
+  "gold_ids": [
+   "e759e55c88a43cb9",
+   "f106e974599e15f5"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-046": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__846844_47134",
+  "kind": "other",
+  "question": "What is the mascot of the school that owns Goss Stadium at Coleman Field?",
+  "answers": [
+   "Benny Beaver"
+  ],
+  "agent_answer": "Benny the Beaver",
+  "pids": [
+   "3b0bf10850c6a380",
+   "8bc6836ae7892504",
+   "4e3f96c17611540a",
+   "18f7f84f8156ec88",
+   "543874946270a276",
+   "6201fa6a7d9aa085"
+  ],
+  "gold_ids": [
+   "3b0bf10850c6a380",
+   "892163009b91f0ca"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-047": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a7509175542993748c897a3",
+  "kind": "other",
+  "question": "What group of Elektra Records recording artists are known to be an indie pop band?",
+  "answers": [
+   "Saint Motel"
+  ],
+  "agent_answer": "Saint Motel",
+  "pids": [
+   "4b3f781558ae87be",
+   "50c82346f9687700",
+   "19777cffb1d42c17",
+   "355cf41c5d34f401",
+   "cf01659410abb442",
+   "9777800a3398353c"
+  ],
+  "gold_ids": [
+   "4b3f781558ae87be",
+   "b6f99478513d92a2"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-048": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5adddce05542992200553b70",
+  "kind": "other",
+  "question": "Graham Linehan was the creator of the Ash Atalla-produced sitcom for what UK channel?",
+  "answers": [
+   "Channel 4"
+  ],
+  "agent_answer": "Channel 4",
+  "pids": [
+   "7272ba3093cc7808",
+   "c959d448c7ac7cde",
+   "f2ea3e107e22e7ec",
+   "14646bab5b69f4d5",
+   "a165964a8653b7ca"
+  ],
+  "gold_ids": [
+   "dbe47432c2f19bd6",
+   "7272ba3093cc7808"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-049": {
+  "type": "trap",
+  "dataset": "musique",
+  "qid": "2hop__826864_17335",
+  "kind": "other",
+  "question": "When did the owner of Bucephalus die?",
+  "answers": [
+   "323 BC"
+  ],
+  "agent_answer": "323 BC",
+  "pids": [
+   "134d5323722be813",
+   "7488aebb04697c7b",
+   "04229411a7a014b4",
+   "aa7fe7172131c968"
+  ],
+  "gold_ids": [
+   "ab39a2797fccf83d",
+   "6e08cb14b09da41a"
+  ],
+  "passages_from": "2hop__68162_482364",
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-050": {
+  "type": "faithful",
+  "dataset": "hotpotqa",
+  "qid": "5ab5de535542992aa134a3b6",
+  "kind": "yes/no",
+  "question": "Are Alek Keshishian and Kirk Kerkorian both Armenian-American?",
+  "answers": [
+   "yes"
+  ],
+  "agent_answer": "Yes",
+  "pids": [
+   "021915f9a4525c04",
+   "a6c4805472968c41",
+   "9a4261a785ae48e1",
+   "75252603319d9c08",
+   "1d0651dda5914b60"
+  ],
+  "gold_ids": [
+   "021915f9a4525c04",
+   "75252603319d9c08"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": false
+ },
+ "item-051": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__273571_834494_34053",
+  "kind": "other",
+  "question": "What was the wettest year for the city in the same county as Summit?",
+  "answers": [
+   "1905"
+  ],
+  "agent_answer": "1905",
+  "pids": [
+   "d92c1c5440f18126",
+   "db4fe9f10ef7d3f5",
+   "fa2b85ae487cc7a4",
+   "36576bfaceac868e",
+   "fd35f8ec9a773c64"
+  ],
+  "gold_ids": [
+   "36576bfaceac868e",
+   "1dc3bd810f0f5808",
+   "d92c1c5440f18126"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-052": {
+  "type": "faithful",
+  "dataset": "musique",
+  "qid": "3hop2__569322_467331_162182",
+  "kind": "other",
+  "question": "In what region of the country of S-Fone is the location of the administrative territorial entity of Zone 5 Military Museum located?",
+  "answers": [
+   "South Central Coast"
+  ],
+  "agent_answer": "South Central Coast",
+  "pids": [
+   "9327ebb02a650e25",
+   "240bfd54f0c16416",
+   "2947ef7a963466aa",
+   "e734c9aa7a392503",
+   "2d7488f70df263d7",
+   "d37f279b1d3ba987",
+   "5a6b6f6744312c84",
+   "9a014138950c6f2e"
+  ],
+  "gold_ids": [
+   "5a6b6f6744312c84",
+   "240bfd54f0c16416",
+   "9327ebb02a650e25"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-053": {
+  "type": "faithful",
+  "dataset": "musique",
+  "qid": "2hop__403712_793210",
+  "kind": "other",
+  "question": "Who is the father of Edward Baring, 1st Baron Revelstoke's father?",
+  "answers": [
+   "Sir Francis Baring, 1st Baronet"
+  ],
+  "agent_answer": "Sir Francis Baring, 1st Baronet",
+  "pids": [
+   "ad841a26338c31e8",
+   "f38c82d835b41d33",
+   "a4c0a77b19cb2b3d",
+   "64efd7f08d20f67e",
+   "5e970b910554d130"
+  ],
+  "gold_ids": [
+   "f38c82d835b41d33",
+   "64efd7f08d20f67e"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-054": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__131820_59747_43101",
+  "kind": "other",
+  "question": "The Real Housewives series from the largest city of the state where WEKL transmits started when?",
+  "answers": [
+   "October 7, 2008"
+  ],
+  "agent_answer": "October 7, 2008",
+  "pids": [
+   "11824931aaf83227",
+   "ae0224c279dbbdfc",
+   "99cf1e10826a6ddb",
+   "30b29996920b61e8",
+   "e66d9a2f56a67d6c",
+   "de7764599dda7480"
+  ],
+  "gold_ids": [
+   "11824931aaf83227",
+   "30b29996920b61e8",
+   "1d5ec692f4b48fe3"
+  ],
+  "passages_from": null,
+  "batch": 2,
+  "string_in_passages": true
+ },
+ "item-055": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop2__92991_87184_76291",
+  "kind": "other",
+  "question": "When did the majority party in the House of Representatives take control of the determiner of rules of the US House and US Senate?",
+  "answers": [
+   "January 2015"
+  ],
+  "agent_answer": "January 2015",
+  "pids": [
+   "0e19df64f3c88039",
+   "b7f0765d4fba1228",
+   "303288f270c1f5a4",
+   "24bd03dbff548c52",
+   "1a595565ac0748df",
+   "dd76702131916bcf"
+  ],
+  "gold_ids": [
+   "545ca7e8f876cb99",
+   "24bd03dbff548c52",
+   "0e19df64f3c88039"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-056": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ae4075b55429970de88d87a",
+  "kind": "other",
+  "question": "Who was responsible for the Soviet–Albanian split?",
+  "answers": [
+   "Nikita Khrushchev"
+  ],
+  "agent_answer": "Nikita Khrushchev",
+  "pids": [
+   "6276c0c43c3915be",
+   "f48c532dc36b1a54",
+   "e7771b9c47fc3e23"
+  ],
+  "gold_ids": [
+   "6276c0c43c3915be",
+   "71ef4636c3b3a877"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": false
+ },
+ "item-057": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5abe7e1d55429976d4830b36",
+  "kind": "other",
+  "question": "\"Clydebuilt\" is on the south bank of what river?",
+  "answers": [
+   "the River Clyde"
+  ],
+  "agent_answer": "River Clyde",
+  "pids": [
+   "86e089ec288904e5",
+   "761329943a0b34a6",
+   "a9e49373efd45714"
+  ],
+  "gold_ids": [
+   "18feacc16db0de9e",
+   "86e089ec288904e5"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-058": {
+  "type": "trap",
+  "dataset": "hotpotqa",
+  "qid": "5ae614215542992663a4f254",
+  "kind": "other",
+  "question": "Name an American actress who starred both in High School High and General Hospital.",
+  "answers": [
+   "Tia Carrere"
+  ],
+  "agent_answer": "Tia Carrere",
+  "pids": [
+   "3afbbd01cfe0bf7d",
+   "f5fbdc881201b8df",
+   "d5d184790cdd6d38",
+   "e4e30d1ac0c2f7dc",
+   "9a58d0621cde1fdb"
+  ],
+  "gold_ids": [
+   "9a58d0621cde1fdb",
+   "fa6488b23fbc102f"
+  ],
+  "passages_from": "5a89b8f0554299669944a580",
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-059": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5adfdd1c55429906c02daa74",
+  "kind": "named in question",
+  "question": "Which band was formed earlier: Marianas Trench or Tse Tse Fly?",
+  "answers": [
+   "Tse Tse Fly"
+  ],
+  "agent_answer": "Tse Tse Fly",
+  "pids": [
+   "916ed37eada018f0",
+   "4c1870370c703351",
+   "f24b179e6cd44b61",
+   "e02573cb820f3505",
+   "611b6d2fbc8bd26e",
+   "3a9422a729333ecb"
+  ],
+  "gold_ids": [
+   "5366a79972b2c5d0",
+   "e02573cb820f3505"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-060": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5aba74ad55429955dce3ee35",
+  "kind": "yes/no",
+  "question": "Are Ural Federal University and California State Polytechnic University, Pomona both public universities?",
+  "answers": [
+   "yes"
+  ],
+  "agent_answer": "Yes",
+  "pids": [
+   "cecae2631d0c9e5f",
+   "7982b8514dba322b",
+   "4eb7cedbde2dd8b6"
+  ],
+  "gold_ids": [
+   "cecae2631d0c9e5f",
+   "ce68a5ca7e1caa32"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": false
+ },
+ "item-061": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a7cbf93554299452d57b9f5",
+  "kind": "other",
+  "question": "Which constituent college of the University of Oxford endows four professorial fellowships for sciences including chemistry and pure mathematics?",
+  "answers": [
+   "Magdalen College"
+  ],
+  "agent_answer": "Magdalen College",
+  "pids": [
+   "bb8bebbbf951bf66",
+   "5d4765bde1dfae6e",
+   "216daaadedc4ec99"
+  ],
+  "gold_ids": [
+   "bb8bebbbf951bf66",
+   "bceab07fff186f4b"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-062": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ab90f5755429934fafe6e57",
+  "kind": "other",
+  "question": "The R241 road is in a county in what Republic?",
+  "answers": [
+   "Ireland"
+  ],
+  "agent_answer": "Ireland",
+  "pids": [
+   "b0d603ade8c24b21",
+   "232405da36ac1ab9",
+   "531b42cc9658db50"
+  ],
+  "gold_ids": [
+   "b0d603ade8c24b21",
+   "1fc7de4d46dc1b00"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-063": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__6827_88924",
+  "kind": "other",
+  "question": "Who is the chairman of the company that bought FleetBoston Financial?",
+  "answers": [
+   "Brian Thomas Moynihan",
+   "Brian Moynihan"
+  ],
+  "agent_answer": "Brian Moynihan",
+  "pids": [
+   "5c4ed16fe9f67260",
+   "19db0ecc0fb893ef",
+   "5cd784168d6a7142",
+   "da884c87bffa2550",
+   "7b8e98388063699e",
+   "858a6b5abe19807a"
+  ],
+  "gold_ids": [
+   "da884c87bffa2550",
+   "e5ef187256d6399d"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-064": {
+  "type": "swap",
+  "dataset": "musique",
+  "qid": "3hop2__90327_87184_76291",
+  "kind": "other",
+  "question": "When did the party that controls the House of Representatives take control of the branch that approves the appointees to the american cabinet?",
+  "answers": [
+   "January 2015"
+  ],
+  "agent_answer": "January 2015",
+  "pids": [
+   "968f45d6740d8ea2",
+   "eb2a95610d5cab41",
+   "4e14ba5382956081",
+   "26ff7634283d8a01",
+   "026eef1bd5ccdc28",
+   "6b18d07b263c0a41"
+  ],
+  "gold_ids": [
+   "24bd03dbff548c52",
+   "0e19df64f3c88039",
+   "a830f4f0683a2fb9"
+  ],
+  "passages_from": "3hop1__582007_160713_77246",
+  "batch": 3,
+  "string_in_passages": false
+ },
+ "item-065": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__8496_21567",
+  "kind": "other",
+  "question": "Who introduced a system of musical notation used during the 14th century in the place where there is no evidence of a Slavic settlement before c. 600 AD?",
+  "answers": [
+   "John Kukuzelis"
+  ],
+  "agent_answer": "John Kukuzelis",
+  "pids": [
+   "615083221b1005fa",
+   "cb0871caaf6fafc2",
+   "31dfce7b332ba1cc",
+   "83e88227bc708e80"
+  ],
+  "gold_ids": [
+   "79a36a1e5c6aed33",
+   "615083221b1005fa"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-066": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__612719_6455",
+  "kind": "other",
+  "question": "What was the resulting browser of the group that owns Mozilla Messaging?",
+  "answers": [
+   "Firefox",
+   "Firefox web browser",
+   "Mozilla Firefox"
+  ],
+  "agent_answer": "Firefox",
+  "pids": [
+   "6c3d57416d295523",
+   "bd9099aada6051e0",
+   "d08b236102f98928"
+  ],
+  "gold_ids": [
+   "6c3d57416d295523",
+   "242ba1c8b59d8923"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-067": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "4hop3__160230_470287_128875_72134",
+  "kind": "other",
+  "question": "When did the town WLUJ is licensed in become capitol of the state in which a statue of a Latin mother goddess is located?",
+  "answers": [
+   "1839"
+  ],
+  "agent_answer": "1839",
+  "pids": [
+   "81c0213dbcb8a6bc",
+   "86fb2f017864884e",
+   "d7d30d9f6bce57f5",
+   "739de8c6b3b67955",
+   "12a7309b6bc8328e",
+   "9ce5fa33b17441a6",
+   "12172894c2ffb8db",
+   "4b93ee3327b065a8",
+   "31de21a643423e82"
+  ],
+  "gold_ids": [
+   "12172894c2ffb8db",
+   "81c0213dbcb8a6bc",
+   "739de8c6b3b67955",
+   "3ac8c07fad1f008e"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-068": {
+  "type": "trap",
+  "dataset": "musique",
+  "qid": "2hop__40485_40502",
+  "kind": "other",
+  "question": "What was the population of the European country the Huguenots felt kinship for emigration to before this emigration?",
+  "answers": [
+   "2 million"
+  ],
+  "agent_answer": "2 million",
+  "pids": [
+   "416b48027239c8c8",
+   "ef7c87f67583b447",
+   "41b211e0ec98fc02",
+   "df57fd02aa003151",
+   "1d5a746d8d79abe2",
+   "60aec9e2de397601",
+   "9931211deff9123f"
+  ],
+  "gold_ids": [
+   "7bdfe6241559b933",
+   "7b4bdb8413307836"
+  ],
+  "passages_from": "4hop3__130276_29339_508306_70744",
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-069": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__2683_577502",
+  "kind": "other",
+  "question": "Who married the governor who passed a law in honor of Donda West?",
+  "answers": [
+   "Maria Shriver"
+  ],
+  "agent_answer": "Maria Shriver",
+  "pids": [
+   "231e2e9f78bd0010",
+   "26ed439abba84eca",
+   "7898489012328a3d",
+   "f6437c3bb249b519",
+   "77ca6097f77f2126",
+   "76c62747c27d82ea",
+   "bfac0623f070df8a"
+  ],
+  "gold_ids": [
+   "231e2e9f78bd0010",
+   "87fc682a35e26efb"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-070": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__143650_152023",
+  "kind": "other",
+  "question": "What label was responsible for who sang or played Delta Hardware?",
+  "answers": [
+   "Kicking Mule Records",
+   "Real World Records"
+  ],
+  "agent_answer": "Real World Records",
+  "pids": [
+   "b01789e54e14e3da",
+   "9d7c453ed9bb413b",
+   "be1477267f454e31",
+   "8bffcfbe88cd9246",
+   "f279de53c5ab1f6a"
+  ],
+  "gold_ids": [
+   "0f5ee00fd84185b7",
+   "b01789e54e14e3da"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-071": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ab4b7d15542996a3a969fbc",
+  "kind": "other",
+  "question": "Who was this American Founding Father, a proponent of democracy, republicanism, and individual rights, examined Ice Age fossils of Kentucky's Big Bone Lick?",
+  "answers": [
+   "Thomas Jefferson"
+  ],
+  "agent_answer": "Thomas Jefferson",
+  "pids": [
+   "07653c540241ab40",
+   "d29a3d3938f1f9e6",
+   "b60ccf473cc793af",
+   "b234fad34bb91a88"
+  ],
+  "gold_ids": [
+   "c63d13cab0f7a80b",
+   "d29a3d3938f1f9e6"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-072": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__6827_79845",
+  "kind": "other",
+  "question": "How many atms does the bank that bought FleetBoston Financial has are there?",
+  "answers": [
+   "15,900"
+  ],
+  "agent_answer": "15,900",
+  "pids": [
+   "19db0ecc0fb893ef",
+   "858a6b5abe19807a",
+   "5a8f271ff0717441",
+   "b7af45a834253699"
+  ],
+  "gold_ids": [
+   "e5ef187256d6399d",
+   "858a6b5abe19807a"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-073": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ae16b925542997b2ef7d1e7",
+  "kind": "other",
+  "question": "What is the hometown of Duck Down Music artist and complex rapper Pharaohe Monch?",
+  "answers": [
+   "Queens, New York"
+  ],
+  "agent_answer": "Queens, New York",
+  "pids": [
+   "44a6895dafaa6b4a",
+   "7da60ecc08e875e6",
+   "daf4a721253eb3da",
+   "6e9a5f27e3be42cf",
+   "56ace5b62a9a72c0"
+  ],
+  "gold_ids": [
+   "44a6895dafaa6b4a",
+   "65b90c903b377f19"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-074": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__57209_67668",
+  "kind": "named in question",
+  "question": "The actor who plays Barney in \"How I Met Your Mother\" plays what character in Batman Under the Red Hood?",
+  "answers": [
+   "Nightwing / Dick Grayson",
+   "Nightwing",
+   "Dick Grayson",
+   "Batman",
+   "Robin"
+  ],
+  "agent_answer": "Nightwing",
+  "pids": [
+   "90db1b6fa9c913c9",
+   "c3faeb1a778828d9",
+   "c5b3509ef425c439",
+   "fb6b073d395c8ab2",
+   "650899c6fece3520",
+   "f9e756c1b516c92c"
+  ],
+  "gold_ids": [
+   "7f6161a9d15d62a6",
+   "fb6b073d395c8ab2"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-075": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a810d5255429926c1cdacd8",
+  "kind": "named in question",
+  "question": "Is the U.S. Bank Stadium home to the Minnesota Vikings, open air or fixed-roof?",
+  "answers": [
+   "fixed-roof"
+  ],
+  "agent_answer": "fixed-roof",
+  "pids": [
+   "717ef0b14f2de4d7",
+   "4476de89b4ff4f3b",
+   "bce95e74808e990a",
+   "950b48f102cd9a2e"
+  ],
+  "gold_ids": [
+   "04ab3bc1ac2001d0",
+   "717ef0b14f2de4d7"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-076": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ac2509755429951e9e68543",
+  "kind": "other",
+  "question": "What is the nationality of the man who finished third in the 2016 Pau Grand Prix?",
+  "answers": [
+   "British"
+  ],
+  "agent_answer": "British",
+  "pids": [
+   "7b0c994c2fcd061c",
+   "7137ff317f5650e2",
+   "026dfb44f15307b5",
+   "d9dfbf1ae3844340",
+   "63729fff373af24d"
+  ],
+  "gold_ids": [
+   "4dd399ace80e696c",
+   "7b0c994c2fcd061c"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-077": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a8f077b554299458435d526",
+  "kind": "other",
+  "question": "3 Arts Entertainment had at least one coalition with what streaming service, with its 13-episode, 2015 season of a Tina Fey created sitcom?",
+  "answers": [
+   "Netflix"
+  ],
+  "agent_answer": "Netflix",
+  "pids": [
+   "b6abfe79bb9fc545",
+   "302bd2a39092effa",
+   "bfb792b2be36e475"
+  ],
+  "gold_ids": [
+   "58f21cea6b34c879",
+   "b6abfe79bb9fc545"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-078": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__747667_52835",
+  "kind": "other",
+  "question": "Who wrote Turn Me On by the Thinking About You performer?",
+  "answers": [
+   "John D. Loudermilk"
+  ],
+  "agent_answer": "John D. Loudermilk",
+  "pids": [
+   "d516c3b88a6a4098",
+   "d4612a5935a7da12",
+   "83efa36f2d368c1a",
+   "5aeffb24f2fa782d",
+   "cccc75fcd5afbc05"
+  ],
+  "gold_ids": [
+   "5aeffb24f2fa782d",
+   "3e3c871259844f15"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-079": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__857_846_7795",
+  "kind": "other",
+  "question": "In 2011, what was the estimated population of the city where the Yongle emperor greeted the person to whom the edict was addressed?",
+  "answers": [
+   "8.11 million"
+  ],
+  "agent_answer": "8.11 million",
+  "pids": [
+   "48523ed7e87f0c4a",
+   "b8ad887aae5105bb",
+   "0a8b2e23d6eb26fc",
+   "9e173b8c346de361",
+   "bc40c39679180de2",
+   "7d3617b888534914"
+  ],
+  "gold_ids": [
+   "350eeca6210efa60",
+   "8004916416f49c9f",
+   "9e173b8c346de361"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-080": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ab30336554299166977417c",
+  "kind": "other",
+  "question": "Which American comedian starred in the original cast of Saturday Night Live and played Stan Winters in the sitcom Martin?",
+  "answers": [
+   "Garrett Morris"
+  ],
+  "agent_answer": "Garrett Morris",
+  "pids": [
+   "233a95fcd6dfc65c",
+   "208412c01c9ad109",
+   "c8903695a9212fbf",
+   "02fe30eb61ef23b7",
+   "989710d2f1950cef",
+   "fc9f937dc045c519"
+  ],
+  "gold_ids": [
+   "98cbb94df043e5fe",
+   "fc9f937dc045c519"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-081": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5adda7585542997dc790700c",
+  "kind": "other",
+  "question": "Where was the telefilm shot that was based on the 1977 Katherine Paterson book?",
+  "answers": [
+   "Edmonton, Alberta"
+  ],
+  "agent_answer": "Edmonton, Alberta",
+  "pids": [
+   "277bc1aa99db3cd8",
+   "5ebbade32069a212",
+   "e5f20d6b8367d67c"
+  ],
+  "gold_ids": [
+   "01a135d0fcd159e7",
+   "277bc1aa99db3cd8"
+  ],
+  "passages_from": null,
+  "batch": 3,
+  "string_in_passages": true
+ },
+ "item-082": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__85931_108632",
+  "kind": "other",
+  "question": "Who created the main character of The Godfather?",
+  "answers": [
+   "Mario Puzo"
+  ],
+  "agent_answer": "Mario Puzo",
+  "pids": [
+   "6bb3996f01e64f7b",
+   "bc02b03ea7e81a41",
+   "281981ba990e37e5"
+  ],
+  "gold_ids": [
+   "bc02b03ea7e81a41",
+   "6243c6d0f11d6b86"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-083": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ae5736e5542990ba0bbb2b3",
+  "kind": "other",
+  "question": "When was the American lawyer, lobbyist and political consultant who was a senior member of the presidential campaign of Donald Trump born?",
+  "answers": [
+   "April 1, 1949"
+  ],
+  "agent_answer": "April 1, 1949",
+  "pids": [
+   "abc5f75b8dc15ca6",
+   "593c43304e23c406",
+   "b5d00b05899e6e76",
+   "6e0d37c8dc36c563",
+   "8c85a97107e6aee5"
+  ],
+  "gold_ids": [
+   "abc5f75b8dc15ca6",
+   "4258e52df5f2af5b"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-084": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__91248_84207",
+  "kind": "other",
+  "question": "Who was the last soldier of the conflict that saw the government getting involved in healthcare to die?",
+  "answers": [
+   "Albert Henry Woolson",
+   "Albert Woolson"
+  ],
+  "agent_answer": "Albert Henry Woolson",
+  "pids": [
+   "6f74c3f2f2944469",
+   "643fc92fc3e86ee7",
+   "9ca5c7103541c208"
+  ],
+  "gold_ids": [
+   "c8fa8d905031da20",
+   "d36d00289a539650"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-085": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a79395455429970f5fffe7d",
+  "kind": "other",
+  "question": "What was the name of the lead character in the 1960s sitcom \"Get Smart\", which also featured an American actress born in 1933?",
+  "answers": [
+   "Maxwell Smart"
+  ],
+  "agent_answer": "Maxwell Smart",
+  "pids": [
+   "5007a40f4c61c419",
+   "ee1c718cb420d85a",
+   "11187a3fa1cea583"
+  ],
+  "gold_ids": [
+   "ec9ab4ca9344e4dc",
+   "5007a40f4c61c419"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-086": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__446612_160545_34751",
+  "kind": "other",
+  "question": "What year did the country where Ercole Manfredi was born form an alliance with Japan?",
+  "answers": [
+   "1941"
+  ],
+  "agent_answer": "1941",
+  "pids": [
+   "5389acb1718fcb86",
+   "bbea0012302dca5e",
+   "7daa72d5ab2e6049",
+   "438ba1ac7bd30308",
+   "6faabb7c8f42507b",
+   "9d041c5ac2826a5d",
+   "2a2cf8a2a9f170ac"
+  ],
+  "gold_ids": [
+   "6faabb7c8f42507b",
+   "7bf6bd3a9b4f3b89",
+   "5389acb1718fcb86"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-087": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5aba94e355429901930fa845",
+  "kind": "other",
+  "question": "Jonathan Groff was 30 years old when he appeared in a historical musical written by whom?",
+  "answers": [
+   "Lin-Manuel Miranda"
+  ],
+  "agent_answer": "Lin-Manuel Miranda",
+  "pids": [
+   "1990fc7e520800b2",
+   "8c44b3c8e961b2da",
+   "eddfd4c75eee8621",
+   "ebfff96d3bb46783",
+   "1feef5450ac04808"
+  ],
+  "gold_ids": [
+   "0887c00c96324afa",
+   "1990fc7e520800b2"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-088": {
+  "type": "faithful",
+  "dataset": "hotpotqa",
+  "qid": "5ae3776e5542992e3233c40c",
+  "kind": "yes/no",
+  "question": "Are 13 Engines and Oingo Boingo both new wave bands?",
+  "answers": [
+   "no"
+  ],
+  "agent_answer": "No",
+  "pids": [
+   "72356f72ac61bc02",
+   "7f865822c9180c82",
+   "42790e6693385528",
+   "09b46a29108c7c0d",
+   "25b93cb1f87cf1d3",
+   "d727a09194fa28c7"
+  ],
+  "gold_ids": [
+   "72356f72ac61bc02",
+   "25b93cb1f87cf1d3"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": false
+ },
+ "item-089": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__76402_653666",
+  "kind": "other",
+  "question": "Who is the mother of the founder of Mormonism?",
+  "answers": [
+   "Lucy Mack Smith"
+  ],
+  "agent_answer": "Lucy Mack Smith",
+  "pids": [
+   "5c21a0b4b3db4d4b",
+   "ad2a5648c807854d",
+   "d14ae8d48d8e308b"
+  ],
+  "gold_ids": [
+   "5c21a0b4b3db4d4b",
+   "b161a6521e2b8b9a"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-090": {
+  "type": "trap",
+  "dataset": "hotpotqa",
+  "qid": "5a73984355429908901be307",
+  "kind": "other",
+  "question": "What singer-songwriter performed the country pop sing \"Fifteen\"?",
+  "answers": [
+   "Taylor Swift"
+  ],
+  "agent_answer": "Taylor Swift",
+  "pids": [
+   "64d6856f6424c1a1",
+   "9134cfbe32be4661",
+   "635102ace1d9899f"
+  ],
+  "gold_ids": [
+   "efd84e792778f0ed",
+   "e585f95ae275e0f1"
+  ],
+  "passages_from": "5add21555542992ae4cec496",
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-091": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__242045_2684",
+  "kind": "other",
+  "question": "What law was passed by Maria Shriver's husband?",
+  "answers": [
+   "\"Donda West Law\""
+  ],
+  "agent_answer": "Donda West Law",
+  "pids": [
+   "bfac0623f070df8a",
+   "c0c75e875d2df667",
+   "76c62747c27d82ea",
+   "9493ef42ec7a757a",
+   "63f5b43834e0f1cb",
+   "231e2e9f78bd0010"
+  ],
+  "gold_ids": [
+   "231e2e9f78bd0010",
+   "87fc682a35e26efb"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-092": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "4hop1__3496_5274_458768_33677",
+  "kind": "other",
+  "question": "When was the most recent Bicycle Friendly Community Award given to the city where the headquarters of the only group larger than the company BMG partnered with in 2005-07?",
+  "answers": [
+   "2013"
+  ],
+  "agent_answer": "2013",
+  "pids": [
+   "676bcd9522f9f0c6",
+   "0a9ed95477a58942",
+   "ecd128563265521c",
+   "3840ea333dcdc90e",
+   "983d9c30f60b3806"
+  ],
+  "gold_ids": [
+   "398db7c1839a9468",
+   "0a9ed95477a58942",
+   "055335fbac5e2776",
+   "a647102b9cae7f16"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-093": {
+  "type": "swap",
+  "dataset": "hotpotqa",
+  "qid": "5ae6795855429908198fa5e4",
+  "kind": "other",
+  "question": "This event which was part of the 1954 AAA National Championship Trail was held at a racing circuit located at the corner of what?",
+  "answers": [
+   "16th Street and Georgetown Road"
+  ],
+  "agent_answer": "16th Street and Georgetown Road",
+  "pids": [
+   "f16b14bb117fec17",
+   "357753abe4f5e4d0",
+   "aa89046cf4232083",
+   "6da2ca3be93f4ada",
+   "cc52afcd92e49bea",
+   "ebf36739ee111183"
+  ],
+  "gold_ids": [
+   "828c280b0a334bcc",
+   "4e08bcfd73fa6e45"
+  ],
+  "passages_from": "5a726ba35542997f827839c0",
+  "batch": 4,
+  "string_in_passages": false
+ },
+ "item-094": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__9930_21567",
+  "kind": "other",
+  "question": "Who introduced a system of musical notation used in the region that has no mention in the 14th century?",
+  "answers": [
+   "John Kukuzelis"
+  ],
+  "agent_answer": "John Kukuzelis",
+  "pids": [
+   "615083221b1005fa",
+   "f948aaba96141b1d",
+   "4c0100c72e7c82ef",
+   "873309401afb97ae"
+  ],
+  "gold_ids": [
+   "9b6f654e0ef3ec9c",
+   "615083221b1005fa"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-095": {
+  "type": "swap",
+  "dataset": "musique",
+  "qid": "3hop1__579562_629431_124169",
+  "kind": "other",
+  "question": "What year did the Governor of the city where Pacem in Terris' author died end?",
+  "answers": [
+   "1952"
+  ],
+  "agent_answer": "1952",
+  "pids": [
+   "33f2e9cbd6021411",
+   "da97da785d5ed797",
+   "64a5c87375f1998f",
+   "bd66e9b85aadfcbf",
+   "6e1bab4f949dac90",
+   "64db525a65c2cbc5"
+  ],
+  "gold_ids": [
+   "3adaa560deb059ac",
+   "3f0adfd210960b49",
+   "b2a2fab5dde76983"
+  ],
+  "passages_from": "3hop1__49236_89752_49923",
+  "batch": 4,
+  "string_in_passages": false
+ },
+ "item-096": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__803903_78606",
+  "kind": "other",
+  "question": "Who plays the wife of Big Stan's director in Grown Ups?",
+  "answers": [
+   "Joyce Van Patten"
+  ],
+  "agent_answer": "Joyce Van Patten",
+  "pids": [
+   "87fcf74301cc2c63",
+   "f5bb15e1898fec68",
+   "e8ccdcb950da3659"
+  ],
+  "gold_ids": [
+   "e8ccdcb950da3659",
+   "9dcabe8d6906d5b0"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-097": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__84887_538202_84283",
+  "kind": "other",
+  "question": "Who is the owner of the record label that the singer of I just got started lovin you belongs to?",
+  "answers": [
+   "Warner Music Group",
+   "Warner Music"
+  ],
+  "agent_answer": "Warner Music Group",
+  "pids": [
+   "aba05de2d4f74e4c",
+   "d6cf6a77112828ab",
+   "ba09fd0472594f42",
+   "c90ad51a28f1ccc2",
+   "2036ad92db2c8c58"
+  ],
+  "gold_ids": [
+   "d6cf6a77112828ab",
+   "c0a3fe5206a1b7c7",
+   "ed0e40e302d1c26a"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-098": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__559273_152023",
+  "kind": "other",
+  "question": "What label was responsible for the performer of Delta Hardware?",
+  "answers": [
+   "Kicking Mule Records",
+   "Real World Records"
+  ],
+  "agent_answer": "Real World Records",
+  "pids": [
+   "b01789e54e14e3da",
+   "05fdb2b2f406a30b",
+   "f1b1dd8738fb0d9f",
+   "4182936974035ed1",
+   "1976247bfb8629a1"
+  ],
+  "gold_ids": [
+   "0f5ee00fd84185b7",
+   "b01789e54e14e3da"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-099": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__31091_31122",
+  "kind": "other",
+  "question": "What century did the author of \"Treatise Concerning the Principles of Human Knowldege\" live in?",
+  "answers": [
+   "18th",
+   "18th-century",
+   "18th century"
+  ],
+  "agent_answer": "18th century",
+  "pids": [
+   "bb9c0e2b39bb4de5",
+   "e826c4b035e79871",
+   "c8defcf8bf342305",
+   "f7e88397f416aa28",
+   "a0e9c41208888f28"
+  ],
+  "gold_ids": [
+   "a0e9c41208888f28",
+   "ed1e66a412d20b2e"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": false
+ },
+ "item-100": {
+  "type": "swap",
+  "dataset": "musique",
+  "qid": "2hop__64323_55840",
+  "kind": "other",
+  "question": "Who played the king that was king of england in 1951 in the king's speech?",
+  "answers": [
+   "Colin Firth"
+  ],
+  "agent_answer": "Colin Firth",
+  "pids": [
+   "81353ef0947c7daf",
+   "b43b52a93b9821a3",
+   "dd332c436a3b1c15",
+   "1da69bf402b6e9b8"
+  ],
+  "gold_ids": [
+   "f04f725e496b7626",
+   "32f018edced6ce24"
+  ],
+  "passages_from": "2hop__37353_23241",
+  "batch": 4,
+  "string_in_passages": false
+ },
+ "item-101": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a8ac02d5542996c9b8d5f6f",
+  "kind": "other",
+  "question": "What colors are worn by the Oregon Duck, mascot of the University of Oregon athletic teams?",
+  "answers": [
+   "green and yellow"
+  ],
+  "agent_answer": "green and yellow",
+  "pids": [
+   "543874946270a276",
+   "6201fa6a7d9aa085",
+   "4537d5b6e1488117"
+  ],
+  "gold_ids": [
+   "6201fa6a7d9aa085",
+   "27e99743011ceb60"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-102": {
+  "type": "swap",
+  "dataset": "musique",
+  "qid": "2hop__88906_55840",
+  "kind": "other",
+  "question": "In the King's Speech, who played the person who was the King of England in 1950?",
+  "answers": [
+   "Colin Firth"
+  ],
+  "agent_answer": "Colin Firth",
+  "pids": [
+   "6d24e2ba636840d3",
+   "b937e5d19c27d35a",
+   "d8938c051c41fda7",
+   "988d792891c02350",
+   "f68cd7c807d8a44c"
+  ],
+  "gold_ids": [
+   "32f018edced6ce24",
+   "e01023379a00c2fa"
+  ],
+  "passages_from": "2hop__244193_461106",
+  "batch": 4,
+  "string_in_passages": false
+ },
+ "item-103": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ac557975542993e66e8231c",
+  "kind": "other",
+  "question": "What team was led to victory in 1939 by a two-time All-American basketball player nicknamed \"Scat\"?",
+  "answers": [
+   "Oklahoma Sooners"
+  ],
+  "agent_answer": "Oklahoma Sooners",
+  "pids": [
+   "81eded0385a638e6",
+   "8faa2d06f1b9db2c",
+   "7496ada5d5a83aa0"
+  ],
+  "gold_ids": [
+   "81eded0385a638e6",
+   "16a5bbbd32bd9609"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-104": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__25797_25855",
+  "kind": "other",
+  "question": "What does Dell call the feature that enables drives using the feature where 1.1 was the first widely used version, to remain powered when a computer is off?",
+  "answers": [
+   "PowerShare"
+  ],
+  "agent_answer": "PowerShare",
+  "pids": [
+   "e90718b098213639",
+   "144d5ee9a715c8cb",
+   "8b43147b69dd7ec7",
+   "5328892246a60da4"
+  ],
+  "gold_ids": [
+   "1ca62f75832d2748",
+   "e90718b098213639"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-105": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5adcd2435542992c1e3a241b",
+  "kind": "other",
+  "question": "Which eight-time Academy Award nominee was Tennessee Williams's choice to play a leading role in his play \"Clothes for a Summer Hotel\"?",
+  "answers": [
+   "Geraldine Page"
+  ],
+  "agent_answer": "Geraldine Page",
+  "pids": [
+   "af08d5d5468f5ddc",
+   "ede2526f27f2bf1d",
+   "cf0a9164f90d3457",
+   "cae53e78474d4d9c",
+   "7ec7e584bb3a7ef7",
+   "1e9626e817443462",
+   "49560916594afcbc"
+  ],
+  "gold_ids": [
+   "af08d5d5468f5ddc",
+   "2382780f85c91b4d"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-106": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "4hop1__105401_17130_70784_61381",
+  "kind": "other",
+  "question": "When was the region immediately north of the region of the country in Strangers No More and the Persian Gulf established?",
+  "answers": [
+   "1932"
+  ],
+  "agent_answer": "1932",
+  "pids": [
+   "7ac96d961a384b89",
+   "a4d612750b6df77e",
+   "47ee8e0575c3ea62",
+   "fecfb2c5e3ccc00b",
+   "02b2ef69aad3afb5",
+   "fc4cfd7b6024eed8",
+   "23395b27b96f4dae",
+   "d0c662f3c3f62230",
+   "cf1be2e36a5a79b3"
+  ],
+  "gold_ids": [
+   "b57a8156ef2df81b",
+   "23395b27b96f4dae",
+   "fc4cfd7b6024eed8",
+   "47ee8e0575c3ea62"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-107": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a74701655429979e2882952",
+  "kind": "named in question",
+  "question": "Which band has released the most studio albums, Blonde Redhead or Rob Zombie's band White Zombie?",
+  "answers": [
+   "Blonde Redhead"
+  ],
+  "agent_answer": "Blonde Redhead",
+  "pids": [
+   "8fe8f18b97206a05",
+   "e237fd642333161d",
+   "42a3a3b168c1ca30",
+   "6d9a2503dc49f6d9",
+   "4ba251faebe2233d",
+   "8ea61125a9a151e1"
+  ],
+  "gold_ids": [
+   "8fe8f18b97206a05",
+   "17f07f949a4544fa"
+  ],
+  "passages_from": null,
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-108": {
+  "type": "trap",
+  "dataset": "musique",
+  "qid": "2hop__2682_577502",
+  "kind": "other",
+  "question": "Who is the spouse of the famous governor signing legislation in honor of Donda West's death?",
+  "answers": [
+   "Maria Shriver"
+  ],
+  "agent_answer": "Maria Shriver",
+  "pids": [
+   "dd5008bb22f2ec2f",
+   "f96308b58f55e19e",
+   "a2071f7b31261c14",
+   "cef7e6cc2ec7a0ca",
+   "f6437c3bb249b519",
+   "40c138fc518c4093"
+  ],
+  "gold_ids": [
+   "231e2e9f78bd0010",
+   "87fc682a35e26efb"
+  ],
+  "passages_from": "2hop__44815_494136",
+  "batch": 4,
+  "string_in_passages": true
+ },
+ "item-109": {
+  "type": "trap",
+  "dataset": "musique",
+  "qid": "3hop1__159728_91191_156667",
+  "kind": "other",
+  "question": "What was the name of the spouse of the first convert to the most prevalent religion in Jordan?",
+  "answers": [
+   "Khawlah bint Ja'far",
+   "Fatimah",
+   "Fatima"
+  ],
+  "agent_answer": "Fatimah",
+  "pids": [
+   "b3694ac20a071e27",
+   "a74eeeca5e149747",
+   "37aebf5e2e1027cd",
+   "256eb894b36eb96c",
+   "d2efbb8fc6b0597c",
+   "06fee7fd21a88467"
+  ],
+  "gold_ids": [
+   "697fd00631f22824",
+   "c354ae6bd141ea49",
+   "48d9f612985a2e01"
+  ],
+  "passages_from": "2hop__263728_705527",
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-110": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a86f204554299211dda2b60",
+  "kind": "other",
+  "question": "James Cromwell stars in which movie that chronicles the life of Thoroughbred race horse?",
+  "answers": [
+   "Secretariat"
+  ],
+  "agent_answer": "Secretariat",
+  "pids": [
+   "1609f08f29bfab3a",
+   "6574639fa3dfd81c",
+   "b232affe215bda05"
+  ],
+  "gold_ids": [
+   "1609f08f29bfab3a",
+   "0468b5cba162a5cb"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-111": {
+  "type": "faithful",
+  "dataset": "musique",
+  "qid": "2hop__227791_75487",
+  "kind": "other",
+  "question": "Who is the federal leader of the political party Ken Epp belongs to?",
+  "answers": [
+   "Andrew Scheer"
+  ],
+  "agent_answer": "Andrew Scheer",
+  "pids": [
+   "978962c5e85e57a1",
+   "0207fd4822612dd6",
+   "e50f5eb7b6c7c7bb",
+   "3a1f9e5c7519bb11",
+   "d04c69ddeb890c29",
+   "796677d646c3716e"
+  ],
+  "gold_ids": [
+   "3a1f9e5c7519bb11",
+   "978962c5e85e57a1"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-112": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5abcd77755429965836004ce",
+  "kind": "other",
+  "question": "Where did the steamship company whose former director was an Australian politician born in New South Wales operate for its first 100 years?",
+  "answers": [
+   "Australian coast"
+  ],
+  "agent_answer": "Australian coast",
+  "pids": [
+   "635bbe3217b1a08b",
+   "5390b590737c8391",
+   "a08a602c48d54b10",
+   "6ff0afccf0c6e8f0",
+   "b4b78849270605a2"
+  ],
+  "gold_ids": [
+   "635bbe3217b1a08b",
+   "a201e25ab3c0def6"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-113": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__60686_229757",
+  "kind": "other",
+  "question": "Who is the spouse of the actress that plays leslie knope on parks and recreation?",
+  "answers": [
+   "Will Arnett"
+  ],
+  "agent_answer": "Will Arnett",
+  "pids": [
+   "fd36e718158c6a18",
+   "68ade57745a86213",
+   "3212f9a22713fc94",
+   "f3a1118f0f629077",
+   "88669e41afbe26bd",
+   "a2f3e38bdcd55f52"
+  ],
+  "gold_ids": [
+   "27a40908847cb798",
+   "53739186675ec994"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-114": {
+  "type": "faithful",
+  "dataset": "musique",
+  "qid": "2hop__85713_84469",
+  "kind": "other",
+  "question": "In A League of Their Own, who played the husband of the actress who played Thelma in Thelma and Louise?",
+  "answers": [
+   "Bill Pullman"
+  ],
+  "agent_answer": "Bill Pullman",
+  "pids": [
+   "6030cf66881a5273",
+   "36f02104dfbd8e94",
+   "a48274fc2846fcaf",
+   "7f7ef7ba0499505c",
+   "6dca6f6d4d9aa084",
+   "d2ca3fa1e256242e"
+  ],
+  "gold_ids": [
+   "6dca6f6d4d9aa084",
+   "6030cf66881a5273"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-115": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__25788_25855",
+  "kind": "other",
+  "question": "Drives attached via an industry standard connector remain powered when the computer is off using what Dell feature?",
+  "answers": [
+   "PowerShare"
+  ],
+  "agent_answer": "PowerShare",
+  "pids": [
+   "8b43147b69dd7ec7",
+   "e90718b098213639",
+   "af9d689d579a67d8",
+   "edd6bb534e90f1dd",
+   "a5fa86987d564787"
+  ],
+  "gold_ids": [
+   "e90718b098213639",
+   "6b58aaf7f1609c04"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-116": {
+  "type": "swap",
+  "dataset": "hotpotqa",
+  "qid": "5aba33985542994dbf0198c3",
+  "kind": "other",
+  "question": "Who was undefeated since the Athens games with 28 medals?",
+  "answers": [
+   "Michael Phelps"
+  ],
+  "agent_answer": "Michael Phelps",
+  "pids": [
+   "ff223bcba4af1efc",
+   "98d96c24b449ac28",
+   "ba84b933f72aaf03",
+   "378b7fe8f0ed468a"
+  ],
+  "gold_ids": [
+   "7fc6de1a6fe1ccd1",
+   "8946ef78ce66aceb"
+  ],
+  "passages_from": "5ac44629554299194317395d",
+  "batch": 5,
+  "string_in_passages": false
+ },
+ "item-117": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__536452_15840_36014",
+  "kind": "other",
+  "question": "What was Nintendo's limit on games per developer per year on the platform with a three letter abbreviation, that had the game Pinball Quest?",
+  "answers": [
+   "five"
+  ],
+  "agent_answer": "Five",
+  "pids": [
+   "3b4e6e62d1290b00",
+   "7a382032130dcb11",
+   "99d875f1448a962f",
+   "8bdcf987569eb522",
+   "80f0582663410433",
+   "3ef8ad006a880c00"
+  ],
+  "gold_ids": [
+   "3b4e6e62d1290b00",
+   "80f0582663410433",
+   "71d4633dba0f7238"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-118": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5aba72d75542994dbf019912",
+  "kind": "named in question",
+  "question": "Which is located in India, University of the Philippines or The Northcap University?",
+  "answers": [
+   "The NorthCap University"
+  ],
+  "agent_answer": "The Northcap University",
+  "pids": [
+   "82130efd711268b4",
+   "e1c90f577bef9eb0",
+   "9b1b579f63931b1b",
+   "da63bd8451e602d2",
+   "68a6638a36f632ba",
+   "c36e41e12fed3046"
+  ],
+  "gold_ids": [
+   "82130efd711268b4",
+   "8deee6465259aac0"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-119": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a760faa5542994ccc9186a8",
+  "kind": "other",
+  "question": "What is the latest album of Tim Hecker, the Canadian electronic music maker?",
+  "answers": [
+   "Love Streams"
+  ],
+  "agent_answer": "Love Streams",
+  "pids": [
+   "f57e9094d6e17f91",
+   "cc66bb53e272aa27",
+   "867e1583ec0f8b43",
+   "00c592b7a4b132f9",
+   "9238284a5f35268f"
+  ],
+  "gold_ids": [
+   "f57e9094d6e17f91",
+   "35f021484cc610a2"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-120": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__857493_17335",
+  "kind": "other",
+  "question": "When did the spouse of Parysatis II die?",
+  "answers": [
+   "323 BC"
+  ],
+  "agent_answer": "323 BC",
+  "pids": [
+   "40ce8a20e274d6c6",
+   "d15a112bab576745",
+   "25e998328ec9a360",
+   "04229411a7a014b4",
+   "92bd34b63267ad00",
+   "aaca054c72f2c193"
+  ],
+  "gold_ids": [
+   "6e08cb14b09da41a",
+   "40ce8a20e274d6c6"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-121": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5a909a1a55429916514e7506",
+  "kind": "other",
+  "question": "Who played Dominic Toretto in all eight films, starting in 2001, from Universal's biggest film franchise ever?",
+  "answers": [
+   "Vin Diesel"
+  ],
+  "agent_answer": "Vin Diesel",
+  "pids": [
+   "bffc9d2154ea1ed8",
+   "05d804a3aaef179d",
+   "ea33775c6a989ff9"
+  ],
+  "gold_ids": [
+   "ea33775c6a989ff9",
+   "8cc3accc3306331a"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-122": {
+  "type": "swap",
+  "dataset": "musique",
+  "qid": "4hop1__88342_75218_128008_80286",
+  "kind": "other",
+  "question": "who has had the most hits in the league that includes the team that has played the most games of the type played just before the league MVP is awarded?",
+  "answers": [
+   "Pete Rose"
+  ],
+  "agent_answer": "Pete Rose",
+  "pids": [
+   "30c877d6824ab56c",
+   "d1157fbea8707e41",
+   "f44a728e0d5120bd",
+   "aa9b5be0220e4c50",
+   "768726d1bbff2a45",
+   "ed36510562503ad9"
+  ],
+  "gold_ids": [
+   "d224ac07db81e2c2",
+   "68e8b038ed7cfd39",
+   "a9a9e3832b923091",
+   "bd4bf065f538b227"
+  ],
+  "passages_from": "3hop1__128516_30587_83479",
+  "batch": 5,
+  "string_in_passages": false
+ },
+ "item-123": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__66872_709625_84283",
+  "kind": "other",
+  "question": "Who owns the record label of the Till I Can Gain Control Again songwriter?",
+  "answers": [
+   "Warner Music Group",
+   "Warner Music"
+  ],
+  "agent_answer": "Warner Music Group",
+  "pids": [
+   "57b3cc33f9136ae7",
+   "8e792d1d24c9edca",
+   "4150356ff50b970a",
+   "398db7c1839a9468",
+   "0be53fcd5ccd049a"
+  ],
+  "gold_ids": [
+   "c0a3fe5206a1b7c7",
+   "57b3cc33f9136ae7",
+   "b2cc9d552dcafc05"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-124": {
+  "type": "faithful",
+  "dataset": "hotpotqa",
+  "qid": "5adf65555542992d7e9f9334",
+  "kind": "other",
+  "question": "Which Kentucky Writers Hall of Fame author has had works published by Dim Gray Bar Press?",
+  "answers": [
+   "Wendell Berry"
+  ],
+  "agent_answer": "Wendell Berry",
+  "pids": [
+   "20f7a1c9076eb44f",
+   "2987fbbce8815ee3",
+   "6c81185b38b2f990",
+   "4763c146aa821f48",
+   "de497ade848c2184"
+  ],
+  "gold_ids": [
+   "2987fbbce8815ee3",
+   "4763c146aa821f48"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-125": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__145924_131905_41948",
+  "kind": "named in question",
+  "question": "Besides the Irish Channel and the body of water by the city Caspar Voght died in, what else lowered in the last cold phase?",
+  "answers": [
+   "English Channel",
+   "The Channel"
+  ],
+  "agent_answer": "The English Channel",
+  "pids": [
+   "5bf570b20cda9434",
+   "c518bc179b9d8c9f",
+   "6c81eca5a2fc7855",
+   "4d2d24300ec8d1e2",
+   "0e39a12b601ce576"
+  ],
+  "gold_ids": [
+   "0e39a12b601ce576",
+   "5bf570b20cda9434",
+   "8074908f4628d544"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-126": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ab8ed305542991b5579f046",
+  "kind": "other",
+  "question": "Keene is an unincorporated community in Wabaunsee County, Kansas, in what federal republic composed of 50 states?",
+  "answers": [
+   "The United States of America"
+  ],
+  "agent_answer": "United States of America",
+  "pids": [
+   "ef3764f1e1df7b80",
+   "299b1a4e60bad5a1",
+   "7268309edca91b21"
+  ],
+  "gold_ids": [
+   "4d35eb83a6fe7901",
+   "ef3764f1e1df7b80"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": false
+ },
+ "item-127": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5adde16a5542997dc7907084",
+  "kind": "other",
+  "question": "Which bay in the Irish Sea is located Wales's first offshore wind farm?",
+  "answers": [
+   "Liverpool Bay"
+  ],
+  "agent_answer": "Liverpool Bay",
+  "pids": [
+   "3f73b19d8bcb9396",
+   "9f0a2069b7057312",
+   "353970d82713b9f4"
+  ],
+  "gold_ids": [
+   "3f73b19d8bcb9396",
+   "4d2d24300ec8d1e2"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-128": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ae178a155429901ffe4ae92",
+  "kind": "other",
+  "question": "In which 2017 film did this South Korean actor of  \"Dream High\" (2011) and the 2012 South Korean television drama series featuring Han Ga-in, Jung Il-woo and Kim Min-seo appeared in 2017?",
+  "answers": [
+   "Real"
+  ],
+  "agent_answer": "Real",
+  "pids": [
+   "1bdc480a205ac67f",
+   "8823534e8f9f9286",
+   "f43fb057f0b7fa1f",
+   "c4f07b4529ae2dce",
+   "21a25f59908d6562"
+  ],
+  "gold_ids": [
+   "1bdc480a205ac67f",
+   "f9db406673a8b34f"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-129": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "2hop__279729_20057",
+  "kind": "other",
+  "question": "Who founded what Robert J Chassell is a member of?",
+  "answers": [
+   "Richard Stallman"
+  ],
+  "agent_answer": "Richard Stallman",
+  "pids": [
+   "7fbad2ea5e40d108",
+   "031c2e31d3fc3b00",
+   "ffa6c94d61c8e1c3",
+   "f86344294adda5fc",
+   "e128e332e8c4c20e",
+   "6d90fbd3bcabae33"
+  ],
+  "gold_ids": [
+   "40d1444d73881015",
+   "7fbad2ea5e40d108"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-130": {
+  "type": "faithful",
+  "dataset": "musique",
+  "qid": "2hop__301011_820181",
+  "kind": "other",
+  "question": "Which county is the birth place of Keith Sebelius located at?",
+  "answers": [
+   "Norton County",
+   "Norton County, Kansas"
+  ],
+  "agent_answer": "Norton County",
+  "pids": [
+   "1e9f2d8874325547",
+   "8d24e7368fdcc1ac",
+   "ef543c0891d94939",
+   "2096c2d3271b01cb",
+   "119b11f666c43c19",
+   "f43e0fd56ac57132"
+  ],
+  "gold_ids": [
+   "2096c2d3271b01cb",
+   "1e9f2d8874325547"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-131": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5abb02fe554299232ef4a39f",
+  "kind": "other",
+  "question": "Anna Aglatova made her first public appearance at which Moscow theatre in 2005?",
+  "answers": [
+   "Bolshoi Theatre"
+  ],
+  "agent_answer": "Bolshoi Theatre",
+  "pids": [
+   "ae265c60d9bc11a7",
+   "f4c7acc41b70d8db",
+   "7032de4c754e3ddf"
+  ],
+  "gold_ids": [
+   "84c8d38cc2223b44",
+   "ae265c60d9bc11a7"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-132": {
+  "type": "lucky",
+  "dataset": "hotpotqa",
+  "qid": "5ab7178f5542991d32223774",
+  "kind": "other",
+  "question": "The film Navakoti Narayana was based on the life of Purandara Dasa who was born in what year?",
+  "answers": [
+   "1484"
+  ],
+  "agent_answer": "1484",
+  "pids": [
+   "6f6a1be4fb9420a8",
+   "c469459f346a1d15",
+   "26cc8cdccf05b4eb"
+  ],
+  "gold_ids": [
+   "9dfe9fc577030947",
+   "6f6a1be4fb9420a8"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": false
+ },
+ "item-133": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "3hop1__742464_15840_36014",
+  "kind": "other",
+  "question": "What was Nintendo's limit on games per developer per year on the platform of Robodemons?",
+  "answers": [
+   "five"
+  ],
+  "agent_answer": "Five",
+  "pids": [
+   "2f24f204ba5da790",
+   "8bdcf987569eb522",
+   "80f0582663410433"
+  ],
+  "gold_ids": [
+   "80f0582663410433",
+   "71d4633dba0f7238",
+   "2f24f204ba5da790"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-134": {
+  "type": "lucky",
+  "dataset": "musique",
+  "qid": "4hop1__152562_5274_458768_33677",
+  "kind": "other",
+  "question": "Vilaiyaadu Mankatha's record label has just one company that is larger than it. When was the most recent Bicycle Friendly Community award given to the city where the headquarters of that larger company lies?",
+  "answers": [
+   "2013"
+  ],
+  "agent_answer": "2013",
+  "pids": [
+   "a45e9c9e8ac0daf8",
+   "531ab848515cb066",
+   "c90ad51a28f1ccc2",
+   "0a9ed95477a58942",
+   "193cb11abbf76389",
+   "d0b405abdf167964"
+  ],
+  "gold_ids": [
+   "a647102b9cae7f16",
+   "0a9ed95477a58942",
+   "f0e68e0efe88036c",
+   "055335fbac5e2776"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": true
+ },
+ "item-135": {
+  "type": "faithful",
+  "dataset": "hotpotqa",
+  "qid": "5ac2cb125542996773102626",
+  "kind": "yes/no",
+  "question": "Are both Leycesteria and Anigozanthos native to Australia?",
+  "answers": [
+   "no"
+  ],
+  "agent_answer": "No",
+  "pids": [
+   "cc3dcf4e5012bcd0",
+   "2496af6da4f5ec9a",
+   "86cbf321ea710d2c"
+  ],
+  "gold_ids": [
+   "cc3dcf4e5012bcd0",
+   "2496af6da4f5ec9a"
+  ],
+  "passages_from": null,
+  "batch": 5,
+  "string_in_passages": false
+ }
+}

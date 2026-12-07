@@ -5,6 +5,8 @@ Registry keys (use with --retriever):
   agentic-r     liuwenhan/Agentic-R_e5        E5 fine-tune; query = "query: <Q> [SEP] <sub-query>" (Agentic-R [7])
   critic-embed  zarif98sjs/Critic-Embed       stella_en_400M_v5 fine-tune; s2p_query prompt      (Critic-R [1])
   agentir       Tevatron/AgentIR-4B           Qwen3-based, last-token pooling, reasoning+query   (Phase 2 only)
+  qwen3-0.6b    Qwen/Qwen3-Embedding-0.6B     untuned instruction-following embedder, last-token pooling (extended research)
+A query that already starts with "Instruct: " brings its own instruction and is not given the default prefix.
 """
 from __future__ import annotations
 
@@ -57,6 +59,12 @@ REGISTRY: dict[str, EncoderSpec] = {
     "iter-4b": EncoderSpec("ielabgroup/ITER-Qwen3-Embedding-4B", "last",
                            "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
                            "", 2048),
+    # The untuned backbone family of LRAT / ITER / AgentIR, smallest size.  Format of its model card:
+    # 'Instruct: {task}\nQuery:{query}' (no space after "Query:"), documents without instruction, last-token pooling
+    # with left padding, L2-normalised; the tokenizer appends the end-of-text token itself.
+    "qwen3-0.6b": EncoderSpec("Qwen/Qwen3-Embedding-0.6B", "last",
+                              "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
+                              "", 512),
     "agentir": EncoderSpec(
         "Tevatron/AgentIR-4B", "last",
         "Instruct: Given a user's reasoning followed by a web search query, retrieve relevant passages that "
@@ -152,7 +160,8 @@ class DenseEncoder:
         for n, i in enumerate(tqdm(rng, desc=f"encode[{self.name}]", disable=len(texts) < 1000)):
             if n and n % 50 == 0:
                 empty_cache(self.device)  # MPS allocator fragments on varying shapes and slows down over a long run
-            batch = self.tok([prefix + t for t in texts[i:i + self.batch_size]], padding=True, truncation=True,
+            batch = self.tok([t if (is_query and t.startswith("Instruct: ")) else prefix + t for t in texts[i:i + self.batch_size]],
+                             padding=True, truncation=True,
                              max_length=self.spec.max_length, return_tensors="pt",
                              pad_to_multiple_of=self.pad_multiple).to(self.device)
             h = self.model(**batch, return_dict=True).last_hidden_state

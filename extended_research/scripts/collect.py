@@ -593,6 +593,54 @@ section("12. Closed-book rollouts", closed_book(),
         "Job 30c: every search returns nothing, the loop is otherwise unchanged. A correct answer can only come from the agent's own weights or from a guess. "
         "Paired with the laptop baseline and with the evidence-blocked run of the same questions.")
 
+# ------------------------------------------------------------------ 13. lucky answers read in full (no job; lucky_sheet.py)
+def judged() -> list[str] | None:
+    f = OUT / "lucky_judged.md"
+    if not f.exists():
+        return None
+    t = f.read_text(encoding="utf-8").splitlines()
+    a, b = t.index("## The judges on the control items"), t.index("## The sheet")
+    return [("###" + l[2:]) if l.startswith("## ") else l for l in t[a:b]] + ["The sheet itself, one row per answer: `extended_research/results/lucky_judged.md`."]
+
+
+section("13. Lucky answers read in full by two model judges", judged(),
+        "100 lucky answers of the laptop baseline (50 per dataset), read by two language models with blind control items; no person checked the labels. "
+        "FULL = the passages state every fact needed; PARTIAL = the fact that gives the answer is there, an earlier step is not; MENTION = the answer "
+        "text occurs in another context; read = FULL or PARTIAL. Written by `extended_research/scripts/lucky_sheet.py score`.")
+
+
+# ------------------------------------------------------------------ 14. RQ2 with a modern embedder (job 30d)
+def modern(retr: str = "qwen3-0.6b") -> list[str] | None:
+    body, dss = [], ("hotpotqa", "musique", "twowiki")
+    e5 = {64: {x: J(ROOT / f"results/ours/e3/e3_{x}.json") or e3(x, x) for x in dss}, 256: {x: e3("budget256", x) for x in dss}}
+    for B in (64, 256):
+        v = {x: e3(f"qwen3_b{B}", x, retr) for x in dss}
+        have = [x for x in dss if v[x]]
+        if not have:
+            continue
+        cell = lambda r, c: (f"{pts(r['conditions'][c]['ngr3']['value'])} | {pts(r['conditions'][c]['r3']['value'])}"  # noqa: E731
+                             if r and c in r["conditions"] else "— | —")
+        body += [f"**{B} history tokens.** NewGoldRecall@3 / Recall@3 in %. The `r` rows put the same history in the instruction and format AgentIR trains with.", "",
+                 "| input | " + " | ".join(f"{NAME[x]} NGR | R@3" for x in have) + " |", "|---|" + "---|" * (2 * len(have))]
+        for c in ("B0", "B1"):
+            body.append(f"| E5, {c} | " + " | ".join(cell(e5[B][x], c) for x in have) + " |")
+        for c in ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B2q", "B4q", "B6q", "B2r", "B3r", "B4r", "B5r", "B6r"):
+            body.append(f"| {c} | " + " | ".join(cell(v[x], c) for x in have) + " |")
+        body += ["", "| contrast | " + " | ".join(f"{NAME[x]} NGR | R@3" for x in have) + " |", "|---|" + "---|" * (2 * len(have))]
+        for k, what in (("B1 - B0", "the question"), ("B2 - B1", "current reasoning, on top of the question"), ("B6 - B2", "attention sentences against current reasoning"),
+                        ("B2q - B0", "current reasoning, no question"), ("B2q - B4q", "current reasoning against random sentences"),
+                        ("B2r - B0", "current reasoning in the reasoning format"), ("B2r - B2q", "the format alone"),
+                        ("B2r - B4r", "current reasoning against random sentences, reasoning format"), ("B6r - B2r", "attention sentences against current reasoning, reasoning format")):
+            body.append(f"| {k} ({what}) | " + " | ".join(f"{d(v[x]['contrasts'].get(k, {}).get('ngr3'))} | {d(v[x]['contrasts'].get(k, {}).get('r3'))}" for x in have) + " |")
+        body.append("")
+    return body or None
+
+
+section("14. RQ2 with a modern embedder", modern(),
+        "Job 30d: the search states of Table 1c replayed with the untuned Qwen/Qwen3-Embedding-0.6B (instruction-following, last-token pooling), "
+        "the family AgentIR, ITER and LRAT build on. The history budget is counted with this embedder's tokenizer. E5 rows are the report's runs at the same budget.")
+
+
 if pending:
     L += ["## Not finished yet", ""] + [f"- {p}" for p in pending] + [""]
 OUT.mkdir(parents=True, exist_ok=True)

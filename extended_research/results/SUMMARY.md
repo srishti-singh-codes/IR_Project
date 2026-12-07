@@ -224,10 +224,68 @@ Replay Recall@3 against uniform weights on the same steps (sub-query input). Fir
 | HotpotQA | +0.09 [-0.10, +0.27]; 7 of 10 seeds up | **+0.29 [+0.04, +0.54]**; 8 of 10 seeds up | **+0.59 [+0.41, +0.78]**; 10 of 10 seeds up |
 | MuSiQue | -0.00 [-0.36, +0.35]; 6 of 10 seeds up | -0.09 [-0.32, +0.14]; 3 of 10 seeds up | **+0.43 [+0.01, +0.85]**; 8 of 10 seeds up |
 
+## 13. Lucky answers read in full by two model judges
+
+100 lucky answers of the laptop baseline (50 per dataset), read by two language models with blind control items; no person checked the labels. FULL = the passages state every fact needed; PARTIAL = the fact that gives the answer is there, an earlier step is not; MENTION = the answer text occurs in another context; read = FULL or PARTIAL. Written by `extended_research/scripts/lucky_sheet.py score`.
+
+### The judges on the control items
+
+| judge | items judged | faithful answers: FULL | faithful answers: FULL or PARTIAL | passages of another question: ABSENT | passages of another question that contain the answer string: FULL (should be 0) | … their labels | quotes found word for word in the passages |
+|---|---|---|---|---|---|---|---|
+| Claude Sonnet | 135 of 135 | 14 of 15 | 15 of 15 | 10 of 10 | 0 of 10 | 5 PARTIAL, 5 MENTION | 124 of 125 |
+| Claude Haiku | 135 of 135 | 14 of 15 | 15 of 15 | 10 of 10 | 0 of 10 | 5 PARTIAL, 5 MENTION | 125 of 125 |
+
+The third control was meant as a pure coincidence: a question shown the passages of another question that happen to contain its answer string. On reading them, 5 of these items (item-019, item-049, item-058, item-108, item-109) are not coincidences: the two questions end in the same step (the same person's spouse, the same year of death), so the borrowed passages do state the last fact and PARTIAL is the correct label. The rest are coincidences and every judge labelled them MENTION. What this control tests is therefore that such an item is never called FULL.
+
+### The lucky answers, judge by judge
+
+| judge | dataset | n | FULL | PARTIAL | MENTION | ABSENT | read (FULL or PARTIAL) |
+|---|---|---|---|---|---|---|---|
+| Claude Sonnet | HotpotQA | 50 | 36 | 11 | 3 | 0 | 47 (94 %) |
+| Claude Sonnet | MuSiQue | 50 | 24 | 23 | 3 | 0 | 47 (94 %) |
+| Claude Sonnet | both | 100 | 60 | 34 | 6 | 0 | 94 (94 %) |
+| Claude Haiku | HotpotQA | 50 | 33 | 12 | 5 | 0 | 45 (90 %) |
+| Claude Haiku | MuSiQue | 50 | 26 | 16 | 8 | 0 | 42 (84 %) |
+| Claude Haiku | both | 100 | 59 | 28 | 13 | 0 | 87 (87 %) |
+
+**Agreement** of the two judges on all 135 items: the same label on 119 (88 %); the same side of read / not read on 128 (95 %, Cohen's kappa 0.83). Every disagreement on read / not read is a lucky answer that one judge called PARTIAL and the other MENTION.
+
+### The lucky answers, combined
+
+Four grades. *Fully supported*: both judges say FULL. *Full or a step missing*: one says FULL, the other PARTIAL. *Last fact read, a step missing*: both say PARTIAL, or they disagreed and the item was decided as PARTIAL. *Not read*: both say MENTION, or decided so. Intervals are 95 % Wilson intervals for this sample of 100.
+
+| dataset | n | fully supported | full or a step missing | last fact read, a step missing | not read | read in all | fully supported, interval | read in all, interval |
+|---|---|---|---|---|---|---|---|---|
+| HotpotQA | 50 | 32 | 5 | 10 | 3 | 47 | 50 to 76 % | 84 to 98 % |
+| MuSiQue | 50 | 23 | 4 | 19 | 4 | 46 | 33 to 60 % | 81 to 97 % |
+| both | 100 | 55 | 9 | 29 | 7 | 93 | 45 to 64 % | 86 to 97 % |
+
+By kind of question (job 21), read: named in question 9 of 9, other 83 of 90, yes/no 1 of 1.
+
+**What PARTIAL does and does not mean.** The sentence that gives the answer was on the page, and the step that ties it to the question was not, so the agent supplied that step itself: from what it knows, or by a guess. In item-029 the guess was wrong and the answer still right: the agent placed a show in the wrong Las Vegas hotel, and both hotels have the same owner. PARTIAL is support for "the agent answered by reading", not for "the answer was earned".
+
+### Where the support sits
+
+For each judge, the passages its label rests on: are they annotated evidence of the question? This is the check of the earlier reading that lucky answers rest on text the annotation does not list.
+
+| judge | label | n | annotated passages only | annotated and other passages | other passages only | none cited |
+|---|---|---|---|---|---|---|
+| Claude Sonnet | FULL | 60 | 23 | 31 | 6 | 0 |
+| Claude Sonnet | PARTIAL | 34 | 28 | 2 | 4 | 0 |
+| Claude Haiku | FULL | 59 | 21 | 31 | 7 | 0 |
+| Claude Haiku | PARTIAL | 28 | 21 | 6 | 1 | 0 |
+
+Annotated passages the trajectory retrieved, in the sample: HotpotQA 1 of 2: 50; MuSiQue 0 of 2: 4, 1 of 2: 26, 1 of 3: 4, 1 of 4: 2, 2 of 3: 11, 3 of 4: 3.
+
+**Against the string test of job 21** (answer string, whole words, in a passage shown): string present and read 87, string present and not read 7, string absent and read 6, string absent and not read 0.
+
+The sheet itself, one row per answer: `extended_research/results/lucky_judged.md`.
+
 ## Not finished yet
 
 - 7. Larger agent (Search-R1 7B, 4-bit)
 - 10. Attention-weighted adapter on 2Wiki, live
 - 11. Which labels carry the training signal
 - 12. Closed-book rollouts
+- 14. RQ2 with a modern embedder
 

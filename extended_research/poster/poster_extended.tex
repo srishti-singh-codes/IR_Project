@@ -154,13 +154,13 @@ Question + sub-query \textminus{} sub-query & \textbf{+4.8} & \textbf{\textminus
 
 \begin{darkcard}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries WHAT THIS ADDS\par}\vspace{8pt}
-{\color{white}\fontsize{29}{38}\selectfont The report's conclusions keep their direction with broader support: evidence filtering ties answer filtering at every adapter rank, under full fine-tuning, with a larger encoder and on a third dataset. New: demotion buys evidence and not answers; comparisons between training sets are noisier than their intervals say; attention weights gain 0.4 points on 2Wiki in ten of ten seeds; a few selected attention heads identify evidence better than retriever rank (AUC 0.90 and 0.85) and help neither use; with the gold passages blocked the agent keeps 32\% and 24\% of its exact match: two-option choices and answers read from other passages, not recall.\par}
+{\color{white}\fontsize{29}{38}\selectfont The report's conclusions keep their direction with broader support: evidence filtering ties answer filtering at every adapter rank, under full fine-tuning, with a larger encoder and on a third dataset. New: demotion buys evidence and not answers; comparisons between training sets are noisier than their intervals say; attention weights gain 0.4 points on 2Wiki in ten of ten seeds; selected attention heads identify evidence better than retriever rank (AUC 0.90, 0.85) and help neither use; with the gold passages blocked the agent keeps 32\% and 24\% of its exact match: by choosing between two options and by reading, not from recall; of 100 lucky answers read by two model judges, 55 were fully supported by what the agent read and 7 were unsupported.\par}
 \vspace{12pt}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries STILL RUNNING\par}\vspace{6pt}
-{\color{white}\fontsize{24}{31}\selectfont The two 2Wiki adapters live; blocked-evidence runs on 2Wiki and with a 7B agent; adapter seeds live; BM25, Agentic-R and Critic-Embed on the same states; a 7B agent (4-bit); fine-tuning with the corpus re-encoded.\par}
+{\color{white}\fontsize{24}{31}\selectfont Label ablations; closed-book rollouts; RQ2 with a modern embedder; 2Wiki adapters and seeds live; blocked evidence on 2Wiki and with a 7B agent; other retrievers; both-tower fine-tuning.\par}
 \vspace{12pt}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries LIMITS\par}\vspace{6pt}
-{\color{white}\fontsize{24}{31}\selectfont Passage side frozen in every fine-tuning run so far. Larger-encoder runs use trajectories logged with the smaller one. The reading of the demotion result is from per-question counts, not a controlled test.\par}
+{\color{white}\fontsize{24}{31}\selectfont Passage side frozen in every fine-tuning run so far. Larger-encoder runs reuse trajectories logged with the smaller one. Lucky answers were judged by language models, not by people.\par}
 \end{darkcard}
 \end{minipage}
 \end{posterpage}

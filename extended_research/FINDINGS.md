@@ -381,6 +381,8 @@ attention variant its own development questions chose.
       annotation does not list, or a choice between two options (point 12 for 2Wiki), not a recalled fact. That would
       explain the RQ1 tie: the passages retrieved in lucky trajectories were useful to the agent, so filtering those
       trajectories out removes usable training signal and little noise. This link is not tested.
+      **Corrected in point 21:** "supported by text the annotation does not list" was more than the string test
+      showed. Read in full, the support sits mostly in the annotated passages the agent did retrieve.
     - **Limits.** The string test is a normalised substring match: it can match by accident and does not show that the
       passage supports the answer. There is no closed-book condition (the agent decides by itself when to search), so
       "EM when the string is never shown" is the nearest thing we have to one. LiveBrowseComp reports the opposite for
@@ -399,7 +401,7 @@ attention variant its own development questions chose.
       dataset, paired with that agent's own baseline). 2Wiki asks how much is two-option choice where such questions
       are common; the 7B run asks whether a larger agent recalls more.
 
-## 6 Dec, 19:30 — the ten papers of the literature survey, read in full
+## 6 Dec, 18:15 — the ten papers of the literature survey, read in full
 
 20. **No paper tests evidence filtering, one leans against our demotion result, and one assumes what job 21 tests.**
     (No experiment; the reading is in RESEARCH_NOTES section 7, with page numbers. Until now the notes on related
@@ -447,6 +449,81 @@ attention variant its own development questions chose.
       23, 115 and 30 of 2,000 trajectories, and none of them is scored correct, so no reported
       exact match changes. The summaries of the new runs count an answer from the generated text (`stopped == "eos"`).
 
+## 6 Dec, 19:10 — 100 lucky answers read in full by two model judges
+
+21. **Of 100 lucky answers, 93 were read in a passage: 55 are fully supported by what the agent read, 29 rest on a
+    step that is not in the passages, 9 lie between, and 7 are not supported. The support is mostly the annotated
+    passages the agent did retrieve.** (No job. Script `extended_research/scripts/lucky_sheet.py`; the items, the
+    instructions, every label and the seven decisions are in `extended_research/results/lucky_judged/`; tables and
+    the sheet in `results/lucky_judged.md`.)
+    - **Why.** Point 19 rests on a string test, which can match by accident and does not show support. The plan was
+      a sheet for the team to annotate; nobody is free to do it (the user, 6 Dec), so language models judged it.
+    - **What was done.** 50 lucky answers of HotpotQA (of 126) and 50 of MuSiQue (of 154), seeded sample of the
+      laptop baseline. Two judges, Claude Sonnet and Claude Haiku, each run as separate agents that got the
+      instructions and the items and nothing else. An item is the question, the reference answer and the distinct
+      passages of the trajectory. A judge did not see the agent's reasoning or answer, the dataset, which passages
+      are annotated, or which items are controls. Labels: FULL (every needed fact is in the passages), PARTIAL (the
+      fact that gives the answer is there, an earlier step is not), MENTION (the answer text occurs in another
+      context), ABSENT. *Read* means FULL or PARTIAL. Each label comes with the passages it rests on and a quote.
+    - **Controls, 35 unmarked items.** Both judges: 14 of 15 faithful answers FULL and 15 of 15 read; 10 of 10
+      questions shown another question's passages ABSENT; 0 of 10 questions shown another question's passages *that
+      contain the answer string* FULL. Quotes found word for word in the passages: 124 of 125 and 125 of 125.
+    - **The judges.** Sonnet: 60 FULL, 34 PARTIAL, 6 MENTION, 0 ABSENT (94 read). Haiku: 59, 28, 13, 0 (87 read).
+      Same label on 119 of all 135 items (88 %); same side of read / not read on 128 (95 %, Cohen's kappa 0.83).
+      All seven disagreements are lucky answers that one judge called PARTIAL and the other MENTION.
+    - **Combined.** Both FULL: **55** (HotpotQA 32, MuSiQue 23; 95 % interval for the share 45 to 64 %). One FULL,
+      one PARTIAL: 9. PARTIAL: 29 (10 and 19; six of them decided by me). Not read: 7 (3 and 4; one decided by me).
+      Read in all: **93** (interval 86 to 97 %). I decided the seven disagreements by reading the items; reasons in
+      `adjudicated.json`. Six are PARTIAL by the rubric (the fact that gives the answer is stated, the link to the
+      question is not); in item-020 no passage says that the two players are brothers.
+    - **Where the support sits.** For Sonnet's 60 FULL labels: annotated passages only 23, annotated and other
+      passages 31, other passages only 6 (Haiku: 21, 31, 7). For PARTIAL: 28, 2, 4 (Haiku 21, 6, 1). Every HotpotQA
+      trajectory in the sample had retrieved one of its two annotated passages; MuSiQue: none of two in 4 cases, one
+      of two in 26, and part of a longer chain in 20.
+    - **What this corrects.** Point 19, the supplement and a slide said that lucky answers are mostly "supported by
+      text the annotation does not list", and I told the user "another passage that nobody annotated". The string
+      test only showed that the string was in *a* passage the agent read. Read in full: of about 60 fully supported
+      answers, unannotated text alone carries 6 or 7, an unannotated passage is part of the support in 31, and for
+      the rest the annotated passages that were retrieved are enough. What the sheet does confirm is the first half
+      of that reading: this agent answers by reading (93 of 100; string test 94 % and 96 %).
+    - **What "lucky" then is, for this agent.** Three different things: (a) about half are answers the passages read
+      support in full although an annotated passage is missing, so the annotation lists more than the answer needs or
+      another passage stands in; (b) about a third rest on a step the agent supplied itself, from what it knows or by
+      a guess; (c) choices between two options (points 12 and 19). Unsupported answers are 7 in 100.
+    - **PARTIAL is not "earned".** In item-029 the agent placed a show in the wrong Las Vegas hotel; both hotels
+      have the same owner, so the answer is right and the sentence it read does give it. The judges did not see the
+      agent's reasoning, so the sheet cannot say how often the missing step was a wrong guess.
+    - **Limits.** No person checked a label. Judges and adjudicator are language models of one family, the same as
+      the assistant that ran the experiments; shared blind spots would not show up as disagreement. The controls show
+      the judges can tell a supported answer from a coincidence, not that they grade FULL against PARTIAL well:
+      the two judges split 9 answers that way, and both called one faithful answer PARTIAL. The sample is 100 of 280,
+      from one seed and one agent. Five of the ten string-coincidence controls were not coincidences (the two
+      questions end in the same step); both judges labelled those PARTIAL, which is right, and the other five MENTION.
+    - **For RQ1 (reading, mine; not tested).** It fits the tie better than point 19 did: in a lucky trajectory the
+      retrieved passages are mostly annotated evidence or enough to answer, so its positives are no worse than a
+      faithful trajectory's. Job 30b's four-cell comparison tests this directly.
+
+22. **Queued: RQ2 with a modern embedder (job `30d_modern_embedder`, after 30c).** No result yet.
+    - **Why.** Every retriever in RQ2 so far (E5, and Agentic-R and Critic-Embed in job 31) is a BERT-size encoder
+      that reads its input as one string. The papers that report a gain from the agent's reasoning (AgentIR, ITER,
+      LRAT) build on Qwen3-Embedding, and AgentIR's own table has the untuned 4B model gaining from the reasoning
+      (point 20). Our "history adds nothing" may be a statement about E5.
+    - **What runs.** The same search states replayed with the untuned Qwen/Qwen3-Embedding-0.6B (2025, 1.2 GB,
+      downloaded to the laptop on 6 Dec), three datasets, 64 and 256 history tokens. Inputs B0 to B6 and B2q to B6q
+      with the embedder's default instruction, and B2r to B6r: the same selected history in the instruction and
+      format AgentIR trains with ("Given a user's reasoning followed by a web search query, …", "Reasoning: … Query:
+      …"). B2r − B2q isolates the format; B2r − B0 and B6r − B2r are the RQ2 questions for this embedder.
+    - **What it cannot show.** The embedder is not fine-tuned on trajectories, so this is not AgentIR; the 4B and 8B
+      sizes do not fit the laptop next to anything else; the corpus is still 122,003 passages.
+    - **Checked before queuing** (laptop CPU, in a separate clone, so the checkout of the running job was not
+      touched): the encoder reproduces the example scores of the model card (0.7646, 0.1414, 0.1355, 0.6000); a query
+      that brings its own instruction is not given a second one; a replay of four trajectories on a 191-passage corpus
+      ran through all 17 inputs with the model loaded offline. Not checked: speed and memory on the GPU, which job 30
+      was using. The estimate of 1.5 to 3 hours is arithmetic (about 80,000 inputs per dataset and budget), not a
+      measurement.
+    - **Not done.** The LRAT and ITER fine-tunes of the same 0.6B model are in the retriever registry but not
+      downloaded; they would be two more downloads from other groups, to be asked first.
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about
@@ -481,4 +558,13 @@ queue (jobs 33 to 35, about 13 hours), so they no longer block anything.
   the new dataset. Job 10b repeated them with the variant 2Wiki's development questions chose, and the sign of the
   RQ3 result changed (point 14). Had the first cell been reported as it was, it would have read "attention weights
   hurt on a third dataset".
-
+- **I read more into the string test of job 21 than it showed** (point 19, written 17:30, committed and pushed in
+  1f3c43a). "The answer string is in a passage the agent read" became "the answer is supported by text the annotation
+  does not list" in FINDINGS, in the supplement, in a slide note and in an answer to the user. The second half was
+  never measured for the normal run. Found two hours later by the judged sheet (point 21) and corrected in all four
+  places. A reading that goes beyond the measurement should say which half is measured.
+- **A wrong time in a heading.** The entry for point 20 was headed 19:30; it was written and committed at 18:15.
+- **A check of mine took 6.4 GB of the laptop's 11 GB while job 30 was running** (19:00, for a few minutes): the smoke
+  test of the new embedder loaded the whole corpus and the training trajectories next to the model, and the queue's
+  processes were partly swapped out. The chunk that overlapped took 4.4 minutes, against 3.9 to 4.3 for the twelve
+  before it; no result depends on timing. A check on the queue's machine should load only what it needs.

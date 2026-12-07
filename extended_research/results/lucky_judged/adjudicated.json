@@ -1,0 +1,9 @@
+{
+ "item-018": {"decision": "read", "label": "PARTIAL", "why": "P4 says who plays Vito Corleone in The Godfather films (Brando, and De Niro as the young man); no passage says which actor produces the Freddie Mercury film, so the link to the question is missing."},
+ "item-020": {"decision": "not read", "label": "MENTION", "why": "P1 says Andy Murray won the final and P6 is about Jamie Murray's doubles career; no passage says the two are brothers, and that is the fact the answer rests on."},
+ "item-029": {"decision": "read", "label": "PARTIAL", "why": "P5 (and P1, for another hotel) says the hotel is owned and operated by Caesars Entertainment Corporation; no passage says where the show was performed. The agent's own reasoning names the wrong hotel (Paris Las Vegas, not the Flamingo), which has the same owner: the decisive sentence was read, the step to it was a wrong guess."},
+ "item-086": {"decision": "read", "label": "PARTIAL", "why": "P5 says Thailand formed an alliance with Japan in 1941; no passage says in which country Ercole Manfredi was born."},
+ "item-092": {"decision": "read", "label": "PARTIAL", "why": "P2 gives Santa Monica's most recent Bicycle Friendly Community Award (2013); the chain from BMG's partner to the city is not in the passages."},
+ "item-110": {"decision": "read", "label": "PARTIAL", "why": "P1 lists Secretariat among ten films James Cromwell appears in; no passage says which of them is about a race horse, so the agent picked it from the list with its own knowledge."},
+ "item-134": {"decision": "read", "label": "PARTIAL", "why": "P4 gives Santa Monica's most recent Bicycle Friendly Community Award (2013); the chain from the record label to the city is not in the passages."}
+}

@@ -54,8 +54,9 @@ METRICS = ("r3", "r10", "cov", "full")
 
 
 # ----------------------------------------------------------------------------- caches and tensors
-def encode_queries(texts: list[str], cache: Path, retriever: str) -> tuple[dict[str, int], np.ndarray]:
-    """Encode each distinct text once with the frozen retriever (fp32); cached as texts + matrix."""
+def encode_queries(texts: list[str], cache: Path, retriever: str, dtype: str = "fp32",
+                   batch_size: int = 256) -> tuple[dict[str, int], np.ndarray]:
+    """Encode each distinct text once with the frozen retriever (fp32 by default); cached as texts + matrix."""
     texts = sorted(set(texts))
     known, mat = [], np.zeros((0, 0), dtype=np.float32)
     if cache.exists():
@@ -66,7 +67,7 @@ def encode_queries(texts: list[str], cache: Path, retriever: str) -> tuple[dict[
     if missing:
         from ..retrieval.encoders import DenseEncoder
         t0 = time.time()
-        enc = DenseEncoder(retriever, dtype="fp32", batch_size=256)
+        enc = DenseEncoder(retriever, dtype=dtype, batch_size=batch_size)
         new = np.asarray(enc.encode_queries(missing), dtype=np.float32)
         del enc
         mat = new if not known else np.concatenate([mat, new])

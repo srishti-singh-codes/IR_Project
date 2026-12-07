@@ -29,6 +29,11 @@ Extensions (extended_research/, none changes the default run):
                                             mechanically from the freed slots, so read it next to Recall@3)
   --rerank MODEL                            adds RR-q(X) / RR-Qq(X): top-20 of input X re-ranked to top-3 by a cross-
                                             encoder given the sub-query (q) or question + sub-query (Qq)
+  --instructed                              for an instruction-following retriever (qwen3-0.6b): adds B2r..B6r, the same
+                                            selected history as B2q..B6q in the format and with the instruction AgentIR
+                                            trains with ("Instruct: Given a user's reasoning followed by a web search
+                                            query, ...\nQuery:Reasoning: <history>\n\nQuery: <q>").  The other conditions
+                                            keep the retriever's default instruction, so B2r - B2q isolates the format.
 Every run also writes per-state scores (per_state_<dataset>.npz) for the per-hop / per-turn breakdown.
 """
 from __future__ import annotations
@@ -52,13 +57,16 @@ from .sources import clean_word, segments, sentences
 
 ROOT = Path(__file__).resolve().parents[3]
 CONDS = ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B2q", "B3q", "B4q", "B5q", "B6q")   # "q" suffix: same history, without Q
+INSTRUCTED = ("B2r", "B3r", "B4r", "B5r", "B6r")                                          # "r" suffix: as "q", in AgentIR's reasoning format
 DEMOTED = ("B0", "B1", "B2", "B6")
 METRICS = ("ngr3", "ngh3", "r3", "r20")
 CONTRASTS = [("B2", "B6"), ("B3", "B6"), ("B4", "B6"), ("B5", "B6"), ("B1", "B6"), ("B0", "B1"), ("B1", "B2"), ("B1", "B3"), ("B1", "B4"),
              ("B2q", "B6q"), ("B3q", "B6q"), ("B4q", "B6q"), ("B0", "B2q"), ("B0", "B3q"), ("B0", "B5q"), ("B0", "B6q"),
              ("B0", "B0+D"), ("B1", "B1+D"), ("B0+D", "B1+D"), ("B2+D", "B6+D"), ("B0", "B1+D"),
              ("B0", "RR-q(B0)"), ("RR-q(B0)", "RR-q(B2)"), ("RR-q(B0)", "RR-q(B6)"), ("RR-q(B2)", "RR-q(B6)"),
-             ("RR-q(B0)", "RR-q(B1)"), ("RR-Qq(B1)", "RR-Qq(B2)"), ("RR-Qq(B1)", "RR-Qq(B6)")]
+             ("RR-q(B0)", "RR-q(B1)"), ("RR-Qq(B1)", "RR-Qq(B2)"), ("RR-Qq(B1)", "RR-Qq(B6)"),
+             ("B0", "B2"), ("B0", "B4q"), ("B4q", "B2q"),
+             ("B0", "B2r"), ("B0", "B3r"), ("B0", "B4r"), ("B0", "B5r"), ("B0", "B6r"), ("B2q", "B2r"), ("B4r", "B2r"), ("B2r", "B6r")]
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -96,8 +104,11 @@ def fmt(Q: str, q: str, ctx: str | None = None) -> str:
     return f"{Q} [SEP] {q} [SEP] {ctx}" if ctx else f"{Q} [SEP] {q}"
 
 
-def build_states(trajs: list[dict], qattn: dict, configs: list[str], L: Lengths, budget: int, seed: int) -> tuple[list[dict], dict]:
+def build_states(trajs: list[dict], qattn: dict, configs: list[str], L: Lengths, budget: int, seed: int,
+                 instructed: bool = False) -> tuple[list[dict], dict]:
     """One state per logged search step, with the raw material of every condition."""
+    from ..retrieval.encoders import REGISTRY
+    reason_prefix = REGISTRY["agentir"].query_prefix          # the instruction AgentIR trains with
     states, skipped = [], {"tag_mismatch": 0, "no_attention": 0}
     pending = []
     for qi, rec in enumerate(trajs):
@@ -157,6 +168,9 @@ def build_states(trajs: list[dict], qattn: dict, configs: list[str], L: Lengths,
             b, _, cfg = c.partition("|")
             st["x"][f"{b}q|{cfg}" if cfg else f"{b}q"] = f"{st['q']} [SEP] {v}" if v else st["q"]
             used[f"{b}q|{cfg}" if cfg else f"{b}q"] = used[c]
+            if instructed:                            # the same history in AgentIR's format, with its instruction
+                st["x"][f"{b}r|{cfg}" if cfg else f"{b}r"] = f"{reason_prefix}Reasoning: {v}\n\nQuery: {st['q']}\n" if v else st["q"]
+                used[f"{b}r|{cfg}" if cfg else f"{b}r"] = used[c]
         st["used"] = {"B0": 0, "B1": 0, **used}
         del st["sents"]
     return states, skipped
@@ -179,7 +193,10 @@ class Searcher:
 
     def prepare(self, texts: list[str]) -> None:
         if self.bm25 is None:
-            self.qrow, qemb = encode_queries(texts, self.cache, self.retriever)
+            from ..retrieval.encoders import REGISTRY
+            # a decoder-size embedder (last-token pooling) is encoded as its index is: device dtype, small batches (8 GB card)
+            big = REGISTRY[self.retriever].pooling == "last"
+            self.qrow, qemb = encode_queries(texts, self.cache, self.retriever, **({"dtype": "auto", "batch_size": 32} if big else {}))
             self.X = torch.from_numpy(qemb).float().to(self.device)
 
     @torch.no_grad()
@@ -258,6 +275,7 @@ def main(argv=None):
     ap.add_argument("--demote", action="store_true", help="add the read-passage demotion conditions (dense or BM25)")
     ap.add_argument("--rerank", default="", help="cross-encoder model id; adds the RR-q / RR-Qq conditions")
     ap.add_argument("--attn-suffix", default="qattn", help="query-attention file suffix (qattn, or qattn_heads for selected heads)")
+    ap.add_argument("--instructed", action="store_true", help="add B2r..B6r (AgentIR's instruction and reasoning format); last-token retrievers only")
     ap.add_argument("--limit", type=int, default=0, help="first n test / dev trajectories (smoke runs)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-boot", type=int, default=2000)
@@ -285,9 +303,14 @@ def main(argv=None):
     configs = sorted(next(t for r in qa_dev.values() for t in r["turns"])["configs"])
 
     cn = corpus_name(d)
-    S = Searcher(a.retriever, DATA / cn, INDEX / cn, ROOT / "results/ours/e3" / f"qcache_{a.retriever}.npz", device)
     from transformers import AutoTokenizer
     from ..retrieval.encoders import REGISTRY
+    conds = CONDS + (INSTRUCTED if a.instructed else ())
+    if a.instructed:
+        assert a.retriever in REGISTRY and REGISTRY[a.retriever].pooling == "last", "--instructed needs an instruction-following retriever"
+    # one query cache per retriever; an instructed run has many more and wider vectors, so it gets one per dataset and tag
+    qcache = f"qcache_{a.retriever}_{d}{'_' + a.tag if a.tag else ''}.npz" if a.instructed else f"qcache_{a.retriever}.npz"
+    S = Searcher(a.retriever, DATA / cn, INDEX / cn, ROOT / "results/ours/e3" / qcache, device)
     L = Lengths(AutoTokenizer.from_pretrained(REGISTRY[a.retriever if a.retriever in REGISTRY else "e5"].hf_id))
 
     def run(states: list[dict], cond: str, exclude: bool = False) -> dict:
@@ -296,8 +319,9 @@ def main(argv=None):
         return score_top(states, top, S.pid2row, [s["used"][cond] for s in states])
 
     # ---- development: choose the head set / entropy direction by B6's NewGoldRecall@3
-    dev_states, dev_skip = build_states(dev, qa_dev, configs, L, a.budget, a.seed)
-    S.prepare([x for s in dev_states for x in s["x"].values()])
+    dev_states, dev_skip = build_states(dev, qa_dev, configs, L, a.budget, a.seed, a.instructed)
+    dev_keys = ["B0", "B1", "B2", "B3", "B4"] + [f"B6|{c}" for c in configs]      # the only inputs scored on development
+    S.prepare([s["x"][k] for s in dev_states for k in (dev_keys if a.instructed else s["x"])])
     dev_scores = {c: {m: float(run(dev_states, f"B6|{c}")[m].mean()) for m in ("ngr3", "r3")} for c in configs}
     best = max(configs, key=lambda c: (dev_scores[c]["ngr3"], dev_scores[c]["r3"]))
     dev_base = {b: float(run(dev_states, b)["ngr3"].mean()) for b in ("B0", "B1", "B2", "B3", "B4")}
@@ -306,12 +330,12 @@ def main(argv=None):
           f" -> {best}; dev baselines {json.dumps({k: round(v, 4) for k, v in dev_base.items()})}", flush=True)
 
     # ---- test states, fixed configuration
-    states, skip = build_states(test, qa_test, [best], L, a.budget, a.seed)
+    states, skip = build_states(test, qa_test, [best], L, a.budget, a.seed, a.instructed)
     for s in states:
-        for b in ("B5", "B6", "B5q", "B6q"):
+        for b in ("B5", "B6", "B5q", "B6q") + (("B5r", "B6r") if a.instructed else ()):
             s["x"][b], s["used"][b] = s["x"].pop(f"{b}|{best}"), s["used"].pop(f"{b}|{best}")
     S.prepare([x for s in states for x in s["x"].values()])
-    pq = {c: run(states, c) for c in CONDS}
+    pq = {c: run(states, c) for c in conds}
     if a.demote:
         pq.update({f"{c}+D": run(states, c, exclude=True) for c in DEMOTED})
     if a.rerank:
@@ -329,13 +353,13 @@ def main(argv=None):
         del ce
     res = {"dataset": d, "retriever": a.retriever, "states_retriever": sr, "provenance": provenance(device),
            "protocol": {"budget": a.budget, "seed": a.seed, "format": "<Q> [SEP] <q> [SEP] <history>", "fraction": 0.6, "words_per_position": 3,
-                        "demote": a.demote, "rerank": a.rerank, "attention_file_suffix": a.attn_suffix},
+                        "demote": a.demote, "rerank": a.rerank, "attention_file_suffix": a.attn_suffix, "instructed": a.instructed},
            "development": {"B6_by_config": dev_scores, "chosen": best, "baselines_ngr3": dev_base, "states": len(dev_states), "skipped": dev_skip},
            "skipped": skip,
            "conditions": {c: {**bootstrap(v, n_boot=a.n_boot), **v["_meta"]} for c, v in pq.items()},
            "contrasts": {f"{cb} - {ca}": bootstrap(pq[ca], pq[cb], a.n_boot) for ca, cb in CONTRASTS if ca in pq and cb in pq}, "secs": None}
     rng = random.Random(a.seed)
-    res["examples"] = [{"qid": s["qid"], "t": s["t"], "remaining_gold": len(s["remain"]), **{c: s["x"][c] for c in CONDS}}
+    res["examples"] = [{"qid": s["qid"], "t": s["t"], "remaining_gold": len(s["remain"]), **{c: s["x"][c] for c in conds}}
                        for s in rng.sample(states, min(12, len(states)))]
     res["secs"] = round(time.time() - t0, 1)
     stem = d if a.retriever == "e5" else f"{d}_{a.retriever}"
@@ -356,7 +380,9 @@ def markdown(res: dict) -> str:
     names = {"B0": "B0 q only", "B1": "B1 Q + q", "B2": "B2 + current reasoning", "B3": "B3 + recent sentences", "B4": "B4 + random sentences",
              "B5": "B5 + attention keywords", "B6": "B6 + attention sentences", "B2q": "q + current reasoning (no Q)",
              "B3q": "q + recent sentences (no Q)", "B4q": "q + random sentences (no Q)", "B5q": "q + attention keywords (no Q)",
-             "B6q": "q + attention sentences (no Q)"}
+             "B6q": "q + attention sentences (no Q)", "B2r": "reasoning format: current reasoning + q",
+             "B3r": "reasoning format: recent sentences + q", "B4r": "reasoning format: random sentences + q",
+             "B5r": "reasoning format: attention keywords + q", "B6r": "reasoning format: attention sentences + q"}
     L = [f"### Table 1c — {res['dataset']}, retriever {res['retriever']} ({p['machine']}, {p['device']}, commit {p['commit']})", "",
          f"{c0['questions']} test questions, {c0['states']} states ({c0['states_with_remaining_gold']} with remaining gold, "
          f"{c0['questions_with_remaining_gold']} questions); B0 reproduces the logged top-3 on {c0['top3_equals_logged']:.1%} of states; "

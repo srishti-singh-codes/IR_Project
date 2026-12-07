@@ -38,6 +38,7 @@ FILE_TAGS = {
     "iter-0.6b": "iter-qwen3-0.6b",
     "iter-4b": "iter-qwen3-4b",
     "agentir": "agentir-4b",
+    "qwen3-0.6b": "qwen3-embedding-0.6b",
 }
 
 
