@@ -287,5 +287,5 @@ The sheet itself, one row per answer: `extended_research/results/lucky_judged.md
 - 10. Attention-weighted adapter on 2Wiki, live
 - 11. Which labels carry the training signal
 - 12. Closed-book rollouts
-- 14. RQ2 with a modern embedder
+- 14. RQ2 with modern embedders
 

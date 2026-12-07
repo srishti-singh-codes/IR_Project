@@ -29,6 +29,7 @@ class EncoderSpec:
     query_prefix: str = ""
     passage_prefix: str = ""
     max_length: int = 256
+    passage_max_length: int | None = None    # when passages are cut shorter than queries (ITER: 512)
     normalize: bool = True
     trust_remote_code: bool = False
     sentence_transformer_prompt: str | None = None   # for stella-style prompt_name models
@@ -51,14 +52,16 @@ REGISTRY: dict[str, EncoderSpec] = {
     "lrat-qwen3": EncoderSpec("Yuqi-Zhou/LRAT-Qwen3-Embedding-0.6B", "last",
                               "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
                               "", 512),
-    # ITER [2]: Qwen3-Embedding fine-tunes, last-token pooling; its i7 history-conditioned query is built by
-    # history/replay.py (ITER/src/memory_utils.py is the reference format).
+    # ITER [2]: Qwen3-Embedding fine-tunes, last-token pooling, passages cut at 512 tokens, trained and served in bf16.
+    # The prefix here is the generic one (ITER's "i0"), for inputs every retriever gets.  The input the checkpoints
+    # were trained on ("i7": question, reasoning, sub-query, earlier sub-queries, with its own instruction) is built
+    # by history/replay.py, iter_query(); the reference is ITER/src/memory_utils.py, build_redesign_query().
     "iter-0.6b": EncoderSpec("ielabgroup/ITER-Qwen3-Embedding-0.6B", "last",
                              "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
-                             "", 2048),
+                             "", 2048, passage_max_length=512),
     "iter-4b": EncoderSpec("ielabgroup/ITER-Qwen3-Embedding-4B", "last",
                            "Instruct: Given a web search query, retrieve relevant passages that answer the query\nQuery:",
-                           "", 2048),
+                           "", 2048, passage_max_length=512),
     # The untuned backbone family of LRAT / ITER / AgentIR, smallest size.  Format of its model card:
     # 'Instruct: {task}\nQuery:{query}' (no space after "Query:"), documents without instruction, last-token pooling
     # with left padding, L2-normalised; the tokenizer appends the end-of-text token itself.
@@ -162,7 +165,8 @@ class DenseEncoder:
                 empty_cache(self.device)  # MPS allocator fragments on varying shapes and slows down over a long run
             batch = self.tok([t if (is_query and t.startswith("Instruct: ")) else prefix + t for t in texts[i:i + self.batch_size]],
                              padding=True, truncation=True,
-                             max_length=self.spec.max_length, return_tensors="pt",
+                             max_length=self.spec.max_length if is_query else (self.spec.passage_max_length or self.spec.max_length),
+                             return_tensors="pt",
                              pad_to_multiple_of=self.pad_multiple).to(self.device)
             h = self.model(**batch, return_dict=True).last_hidden_state
             if self.spec.pooling == "mean":

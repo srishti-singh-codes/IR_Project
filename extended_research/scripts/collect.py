@@ -609,37 +609,64 @@ section("13. Lucky answers read in full by two model judges", judged(),
         "text occurs in another context; read = FULL or PARTIAL. Written by `extended_research/scripts/lucky_sheet.py score`.")
 
 
-# ------------------------------------------------------------------ 14. RQ2 with a modern embedder (job 30d)
-def modern(retr: str = "qwen3-0.6b") -> list[str] | None:
+# ------------------------------------------------------------------ 14. RQ2 with modern embedders (jobs 30d, 30e)
+EMB = {"qwen3-0.6b": "Qwen3-Embedding-0.6B, untuned (job 30d)", "lrat-qwen3": "LRAT fine-tune of it (job 30e)", "iter-0.6b": "ITER fine-tune of it (job 30e)"}
+B_ROWS = ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B2q", "B4q", "B6q", "B2r", "B3r", "B4r", "B5r", "B6r")
+N_ROWS = (("N0", "own format: sub-query only"), ("N1", "own format: question + sub-query"), ("N2", "own format: + the turn's reasoning"),
+          ("N3", "own format: + earlier sub-queries"), ("N7", "own format: reasoning + earlier sub-queries (the trained input)"),
+          ("N7b2", "… reasoning slot = current reasoning at the budget"), ("N7b4", "… reasoning slot = random sentences"),
+          ("N7b6", "… reasoning slot = attention sentences"))
+B_CONTRASTS = (("B1 - B0", "the question"), ("B2 - B1", "current reasoning, on top of the question"), ("B6 - B2", "attention sentences against current reasoning"),
+               ("B2q - B0", "current reasoning, no question"), ("B2q - B4q", "current reasoning against random sentences"),
+               ("B2r - B0", "current reasoning in the reasoning format"), ("B2r - B2q", "the format alone"),
+               ("B2r - B4r", "current reasoning against random sentences, reasoning format"), ("B6r - B2r", "attention sentences against current reasoning, reasoning format"),
+               ("N1 - N0", "own format: the question"), ("N2 - N1", "own format: the turn's reasoning"), ("N3 - N1", "own format: earlier sub-queries"),
+               ("N7 - N1", "own format: reasoning and earlier sub-queries"), ("N7b2 - N7b4", "own format: current reasoning against random sentences"),
+               ("N7b6 - N7b2", "own format: attention sentences against current reasoning"), ("N7 - B0", "the trained input against the sub-query with the generic instruction"),
+               ("N1 - B1", "question + sub-query: own format against the generic one"))
+
+
+def modern() -> list[str] | None:
     body, dss = [], ("hotpotqa", "musique", "twowiki")
     e5 = {64: {x: J(ROOT / f"results/ours/e3/e3_{x}.json") or e3(x, x) for x in dss}, 256: {x: e3("budget256", x) for x in dss}}
-    for B in (64, 256):
-        v = {x: e3(f"qwen3_b{B}", x, retr) for x in dss}
+    cell = lambda r, c: (f"{pts(r['conditions'][c]['ngr3']['value'])} | {pts(r['conditions'][c]['r3']['value'])}"  # noqa: E731
+                         if r and c in r["conditions"] else "— | —")
+    runs = {(B, r): {x: e3(f"qwen3_b{B}", x, r) for x in dss} for B in (64, 256) for r in EMB}
+    runs = {k: v for k, v in runs.items() if any(v.values())}
+    if not runs:
+        return None
+    b64 = {r: v for (B, r), v in runs.items() if B == 64}
+    if len(b64) > 1:                               # the embedders side by side, at the budget of RQ2
+        have = [x for x in dss if any(v[x] for v in b64.values())]
+        body += ["**The embedders side by side**, 64 history tokens, NewGoldRecall@3 in %. B0 = sub-query, B1 = question + sub-query, "
+                 "B2 = + current reasoning, B6 = + attention sentences; N7 = ITER's trained input.", "",
+                 "| embedder | " + " | ".join(f"{NAME[x]} B0 | B1 | B2 | B6 | N7" for x in have) + " |", "|---|" + "---|" * (5 * len(have))]
+        one = lambda r, c: pts(r["conditions"][c]["ngr3"]["value"]) if r and c in r["conditions"] else "—"  # noqa: E731
+        for name, v in [("E5-base (report)", e5[64])] + [(EMB[r], v) for r, v in b64.items()]:
+            body.append(f"| {name} | " + " | ".join(" | ".join(one(v[x], c) for c in ("B0", "B1", "B2", "B6", "N7")) for x in have) + " |")
+        body.append("")
+    for (B, r), v in runs.items():
         have = [x for x in dss if v[x]]
-        if not have:
-            continue
-        cell = lambda r, c: (f"{pts(r['conditions'][c]['ngr3']['value'])} | {pts(r['conditions'][c]['r3']['value'])}"  # noqa: E731
-                             if r and c in r["conditions"] else "— | —")
-        body += [f"**{B} history tokens.** NewGoldRecall@3 / Recall@3 in %. The `r` rows put the same history in the instruction and format AgentIR trains with.", "",
+        body += [f"**{EMB[r]}, {B} history tokens.** NewGoldRecall@3 / Recall@3 in %. `r` rows: the history in the instruction and format AgentIR trains with. "
+                 "`N` rows: ITER's own instruction and input format.", "",
                  "| input | " + " | ".join(f"{NAME[x]} NGR | R@3" for x in have) + " |", "|---|" + "---|" * (2 * len(have))]
         for c in ("B0", "B1"):
             body.append(f"| E5, {c} | " + " | ".join(cell(e5[B][x], c) for x in have) + " |")
-        for c in ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B2q", "B4q", "B6q", "B2r", "B3r", "B4r", "B5r", "B6r"):
-            body.append(f"| {c} | " + " | ".join(cell(v[x], c) for x in have) + " |")
+        ran = set().union(*(v[x]["conditions"] for x in have))
+        body += [f"| {c} | " + " | ".join(cell(v[x], c) for x in have) + " |" for c in B_ROWS if c in ran]
+        body += [f"| {c}, {what} | " + " | ".join(cell(v[x], c) for x in have) + " |" for c, what in N_ROWS if c in ran]
         body += ["", "| contrast | " + " | ".join(f"{NAME[x]} NGR | R@3" for x in have) + " |", "|---|" + "---|" * (2 * len(have))]
-        for k, what in (("B1 - B0", "the question"), ("B2 - B1", "current reasoning, on top of the question"), ("B6 - B2", "attention sentences against current reasoning"),
-                        ("B2q - B0", "current reasoning, no question"), ("B2q - B4q", "current reasoning against random sentences"),
-                        ("B2r - B0", "current reasoning in the reasoning format"), ("B2r - B2q", "the format alone"),
-                        ("B2r - B4r", "current reasoning against random sentences, reasoning format"), ("B6r - B2r", "attention sentences against current reasoning, reasoning format")):
-            body.append(f"| {k} ({what}) | " + " | ".join(f"{d(v[x]['contrasts'].get(k, {}).get('ngr3'))} | {d(v[x]['contrasts'].get(k, {}).get('r3'))}" for x in have) + " |")
+        for k, what in B_CONTRASTS:
+            if any(k in v[x]["contrasts"] for x in have):
+                body.append(f"| {k} ({what}) | " + " | ".join(f"{d(v[x]['contrasts'].get(k, {}).get('ngr3'))} | {d(v[x]['contrasts'].get(k, {}).get('r3'))}" for x in have) + " |")
         body.append("")
-    return body or None
+    return body
 
 
-section("14. RQ2 with a modern embedder", modern(),
-        "Job 30d: the search states of Table 1c replayed with the untuned Qwen/Qwen3-Embedding-0.6B (instruction-following, last-token pooling), "
-        "the family AgentIR, ITER and LRAT build on. The history budget is counted with this embedder's tokenizer. E5 rows are the report's runs at the same budget.")
-
+section("14. RQ2 with modern embedders", modern(),
+        "Jobs 30d and 30e: the search states of Table 1c replayed with Qwen/Qwen3-Embedding-0.6B (instruction-following, last-token pooling), untuned, "
+        "and with the two released fine-tunes of it that were trained on agent trajectories, LRAT and ITER. The history budget is counted with the "
+        "embedder's tokenizer. E5 rows are the report's runs at the same budget.")
 
 if pending:
     L += ["## Not finished yet", ""] + [f"- {p}" for p in pending] + [""]

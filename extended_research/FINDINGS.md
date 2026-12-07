@@ -521,8 +521,29 @@ attention variant its own development questions chose.
       ran through all 17 inputs with the model loaded offline. Not checked: speed and memory on the GPU, which job 30
       was using. The estimate of 1.5 to 3 hours is arithmetic (about 80,000 inputs per dataset and budget), not a
       measurement.
-    - **Not done.** The LRAT and ITER fine-tunes of the same 0.6B model are in the retriever registry but not
-      downloaded; they would be two more downloads from other groups, to be asked first.
+    - **Added 19:35 (the user's decision): job `30e_trajectory_embedders`, after 30d.** The two released fine-tunes of
+      the same 0.6B embedder that were trained on agent trajectories, now on the laptop (LRAT 1.2 GB, ITER 2.4 GB;
+      safetensors weights and tokenizer files only, no custom code). Both are used as released: they were trained on
+      other agents' trajectories and other corpora, so this is transfer, not a retriever trained on ours.
+      - *LRAT* takes the search query alone at search time (its own code: the generic instruction plus the query).
+        It runs the inputs of job 30d.
+      - *ITER* was trained on a structured input of its own: main question, the reasoning of the turn, the
+        sub-query, the earlier sub-queries, under its own instruction. The replay now builds that input (`N7`) and
+        its parts: sub-query only (`N0`), with the question (`N1`), with the reasoning (`N2`), with the earlier
+        sub-queries (`N3`). It also fills ITER's reasoning slot with random sentences and with attention-selected
+        sentences at the 64-token budget (`N7b4`, `N7b6`, against `N7b2`). That is RQ2 asked of a retriever that was
+        trained to use history: which part of the history does it draw on, and does attention selection beat the
+        reasoning in its own slot? ITER also gets B0 to B6 with the generic instruction, as every retriever does.
+      - 64 history tokens only (ITER's own reasoning field is never cut), three datasets. About 2 to 4 hours, an
+        estimate from the number of inputs.
+      - *Checked before queuing.* The ITER input built by the replay is identical to the output of ITER's own
+        `build_redesign_query` on 1,302 search states (0 differences). On the laptop CPU each encoder ranks the
+        relevant passage first for two test queries, with the generic instruction and, for ITER, in its own format.
+        The two fine-tunes ship the same tokenizer file and give the same token ids as the base model on three test
+        strings; transformers prints a "Mistral regex" warning for ITER's tokenizer, which comes from version
+        metadata and changes nothing. The replay's new control flow ran end to end with made-up vectors on the Mac
+        (a code check; it produces no result). This time the laptop check loaded one model and a handful of
+        sentences. Not checked: speed and memory on the GPU.
 
 ## What went wrong on 5 Dec (and what it cost)
 

@@ -34,6 +34,12 @@ Extensions (extended_research/, none changes the default run):
                                             trains with ("Instruct: Given a user's reasoning followed by a web search
                                             query, ...\nQuery:Reasoning: <history>\n\nQuery: <q>").  The other conditions
                                             keep the retriever's default instruction, so B2r - B2q isolates the format.
+  --native iter                             for the ITER checkpoints (iter-0.6b): adds the input they were trained on, with
+                                            ITER's own instruction and template (its "i7"), and its parts:
+                                              N0  sub-query only          N1  + main question        N2  N1 + the turn's reasoning
+                                              N3  N1 + earlier sub-queries                           N7  all of it (the trained input)
+                                              N7b2 / N7b4 / N7b6  as N7 with the reasoning slot filled by the history B2 / B4 / B6
+                                              select at the token budget (current reasoning, random sentences, attention sentences)
 Every run also writes per-state scores (per_state_<dataset>.npz) for the per-hop / per-turn breakdown.
 """
 from __future__ import annotations
@@ -58,6 +64,7 @@ from .sources import clean_word, segments, sentences
 ROOT = Path(__file__).resolve().parents[3]
 CONDS = ("B0", "B1", "B2", "B3", "B4", "B5", "B6", "B2q", "B3q", "B4q", "B5q", "B6q")   # "q" suffix: same history, without Q
 INSTRUCTED = ("B2r", "B3r", "B4r", "B5r", "B6r")                                          # "r" suffix: as "q", in AgentIR's reasoning format
+NATIVE = ("N0", "N1", "N2", "N3", "N7", "N7b2", "N7b4", "N7b6")                            # ITER's own input format and its parts
 DEMOTED = ("B0", "B1", "B2", "B6")
 METRICS = ("ngr3", "ngh3", "r3", "r20")
 CONTRASTS = [("B2", "B6"), ("B3", "B6"), ("B4", "B6"), ("B5", "B6"), ("B1", "B6"), ("B0", "B1"), ("B1", "B2"), ("B1", "B3"), ("B1", "B4"),
@@ -66,7 +73,28 @@ CONTRASTS = [("B2", "B6"), ("B3", "B6"), ("B4", "B6"), ("B5", "B6"), ("B1", "B6"
              ("B0", "RR-q(B0)"), ("RR-q(B0)", "RR-q(B2)"), ("RR-q(B0)", "RR-q(B6)"), ("RR-q(B2)", "RR-q(B6)"),
              ("RR-q(B0)", "RR-q(B1)"), ("RR-Qq(B1)", "RR-Qq(B2)"), ("RR-Qq(B1)", "RR-Qq(B6)"),
              ("B0", "B2"), ("B0", "B4q"), ("B4q", "B2q"),
-             ("B0", "B2r"), ("B0", "B3r"), ("B0", "B4r"), ("B0", "B5r"), ("B0", "B6r"), ("B2q", "B2r"), ("B4r", "B2r"), ("B2r", "B6r")]
+             ("B0", "B2r"), ("B0", "B3r"), ("B0", "B4r"), ("B0", "B5r"), ("B0", "B6r"), ("B2q", "B2r"), ("B4r", "B2r"), ("B2r", "B6r"),
+             ("N0", "N1"), ("N1", "N2"), ("N1", "N3"), ("N1", "N7"), ("N2", "N7"), ("N3", "N7"), ("N7b2", "N7b6"), ("N7b4", "N7b2"),
+             ("N7b4", "N7b6"), ("N7b2", "N7"), ("B0", "N0"), ("B1", "N1"), ("B0", "N7"), ("B2", "N7")]
+
+# ITER's instruction for its "i7" input, and the encoder-side prefix (ITER/src/memory_utils.py REDESIGN_INSTRUCTIONS["i7"],
+# ITER/src/config.py: "Instruct: {}\nQuery: {}", with a space after "Query:").
+ITER_I7 = ("Instruct: Given the main question, the agent's reasoning and the current sub-query it led to, and the sub-queries already "
+           "tried in previous interactions, retrieve documents relevant to the current sub-query that provide NEW information not yet found."
+           "\nQuery: ")
+
+
+def iter_query(Q: str, q: str, reasoning: str, previous: list[str]) -> str:
+    """The query ITER's released checkpoints were trained on (variant i7 of ITER/src/memory_utils.py, build_redesign_query):
+    one field per line; the reasoning is the think text of the turn that issued the search, whitespace collapsed;
+    empty fields are the literal <empty>.  Starts with "Instruct: ", so the encoder adds no prefix of its own."""
+    one = " ".join((reasoning or "").split())
+    lines = [f"Main Question: {Q}", f"Current Reasoning: {one if one else '<empty>'}", f"Current Subquery: {q}"]
+    if previous:
+        lines += ["Previous Interactions:"] + [f"Previous SubQuery {k}: {p}" for k, p in enumerate(previous, 1)]
+    else:
+        lines.append("Previous Interactions: <empty>")
+    return ITER_I7 + "\n".join(lines)
 
 
 def read_jsonl(path: Path) -> list[dict]:
@@ -105,7 +133,7 @@ def fmt(Q: str, q: str, ctx: str | None = None) -> str:
 
 
 def build_states(trajs: list[dict], qattn: dict, configs: list[str], L: Lengths, budget: int, seed: int,
-                 instructed: bool = False) -> tuple[list[dict], dict]:
+                 instructed: bool = False, native: str = "") -> tuple[list[dict], dict]:
     """One state per logged search step, with the raw material of every condition."""
     from ..retrieval.encoders import REGISTRY
     reason_prefix = REGISTRY["agentir"].query_prefix          # the instruction AgentIR trains with
@@ -123,11 +151,15 @@ def build_states(trajs: list[dict], qattn: dict, configs: list[str], L: Lengths,
             sents = sentences(rec["raw"], segments(rec["raw"], spans, k))
             st = {"qid": rec["qid"], "qi": qi, "t": k, "Q": rec["question"], "q": turn.get("retrieval_query") or turn["sub_query"],
                   "gold": list(rec["gold_ids"]), "remain": [g for g in rec["gold_ids"] if g not in shown], "shown": sorted(shown),
-                  "logged": list(turn.get("retrieved_ids") or []), "sents": sents, "att": att.get(k)}
+                  "logged": list(turn.get("retrieved_ids") or []), "sents": sents, "att": att.get(k),
+                  "reason": " ".join((turn.get("reasoning") or "").split()),                        # the think text of this turn
+                  "prev": [t.get("retrieval_query") or t["sub_query"] for t in search[:k]]}       # earlier sub-queries, oldest first
             if st["att"] is None:
                 skipped["no_attention"] += 1
             states.append(st)
             pending.extend(s["text"] for s in sents)
+            if native:
+                pending.extend([st["reason"]] + st["prev"])
             if st["att"]:
                 pending.extend(clean_word(rec["raw"][a:b]) for c in configs for a, b, _ in st["att"]["configs"][c]["seeds"])
             shown.update(turn.get("retrieved_ids") or [])
@@ -171,6 +203,17 @@ def build_states(trajs: list[dict], qattn: dict, configs: list[str], L: Lengths,
             if instructed:                            # the same history in AgentIR's format, with its instruction
                 st["x"][f"{b}r|{cfg}" if cfg else f"{b}r"] = f"{reason_prefix}Reasoning: {v}\n\nQuery: {st['q']}\n" if v else st["q"]
                 used[f"{b}r|{cfg}" if cfg else f"{b}r"] = used[c]
+        if native == "iter":
+            Q_, q_, r_, pv = st["Q"], st["q"], st["reason"], st["prev"]
+            nr, npv = (L(r_) if r_ else 0), sum(L(p) for p in pv)
+            st["x"].update({"N0": iter_query(q_, q_, "", []), "N1": iter_query(Q_, q_, "", []), "N2": iter_query(Q_, q_, r_, []),
+                            "N3": iter_query(Q_, q_, "", pv), "N7": iter_query(Q_, q_, r_, pv)})
+            used.update({"N0": 0, "N1": 0, "N2": nr, "N3": npv, "N7": nr + npv})
+            for c, v in ctx.items():                  # the reasoning slot filled by a selection at the token budget
+                b, _, cfg = c.partition("|")
+                if b in ("B2", "B4", "B6"):
+                    key = f"N7{b.lower()}" + (f"|{cfg}" if cfg else "")
+                    st["x"][key], used[key] = iter_query(Q_, q_, v, pv), used[c] + npv
         st["used"] = {"B0": 0, "B1": 0, **used}
         del st["sents"]
     return states, skipped
@@ -276,6 +319,7 @@ def main(argv=None):
     ap.add_argument("--rerank", default="", help="cross-encoder model id; adds the RR-q / RR-Qq conditions")
     ap.add_argument("--attn-suffix", default="qattn", help="query-attention file suffix (qattn, or qattn_heads for selected heads)")
     ap.add_argument("--instructed", action="store_true", help="add B2r..B6r (AgentIR's instruction and reasoning format); last-token retrievers only")
+    ap.add_argument("--native", default="", choices=["", "iter"], help="add the retriever's own trained input format (iter: N0..N7, ITER's i7)")
     ap.add_argument("--limit", type=int, default=0, help="first n test / dev trajectories (smoke runs)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--n-boot", type=int, default=2000)
@@ -305,11 +349,13 @@ def main(argv=None):
     cn = corpus_name(d)
     from transformers import AutoTokenizer
     from ..retrieval.encoders import REGISTRY
-    conds = CONDS + (INSTRUCTED if a.instructed else ())
-    if a.instructed:
-        assert a.retriever in REGISTRY and REGISTRY[a.retriever].pooling == "last", "--instructed needs an instruction-following retriever"
-    # one query cache per retriever; an instructed run has many more and wider vectors, so it gets one per dataset and tag
-    qcache = f"qcache_{a.retriever}_{d}{'_' + a.tag if a.tag else ''}.npz" if a.instructed else f"qcache_{a.retriever}.npz"
+    conds = CONDS + (INSTRUCTED if a.instructed else ()) + (NATIVE if a.native else ())
+    wide = a.instructed or bool(a.native)
+    if wide:
+        assert a.retriever in REGISTRY and REGISTRY[a.retriever].pooling == "last", "--instructed / --native need an instruction-following retriever"
+    assert not a.native or a.retriever.startswith(a.native), f"--native {a.native} is the input format of the {a.native}-* retrievers"
+    # one query cache per retriever; a run with these inputs has many more and wider vectors, so it gets one per dataset and tag
+    qcache = f"qcache_{a.retriever}_{d}{'_' + a.tag if a.tag else ''}.npz" if wide else f"qcache_{a.retriever}.npz"
     S = Searcher(a.retriever, DATA / cn, INDEX / cn, ROOT / "results/ours/e3" / qcache, device)
     L = Lengths(AutoTokenizer.from_pretrained(REGISTRY[a.retriever if a.retriever in REGISTRY else "e5"].hf_id))
 
@@ -319,9 +365,9 @@ def main(argv=None):
         return score_top(states, top, S.pid2row, [s["used"][cond] for s in states])
 
     # ---- development: choose the head set / entropy direction by B6's NewGoldRecall@3
-    dev_states, dev_skip = build_states(dev, qa_dev, configs, L, a.budget, a.seed, a.instructed)
+    dev_states, dev_skip = build_states(dev, qa_dev, configs, L, a.budget, a.seed, a.instructed, a.native)
     dev_keys = ["B0", "B1", "B2", "B3", "B4"] + [f"B6|{c}" for c in configs]      # the only inputs scored on development
-    S.prepare([s["x"][k] for s in dev_states for k in (dev_keys if a.instructed else s["x"])])
+    S.prepare([s["x"][k] for s in dev_states for k in (dev_keys if wide else s["x"])])
     dev_scores = {c: {m: float(run(dev_states, f"B6|{c}")[m].mean()) for m in ("ngr3", "r3")} for c in configs}
     best = max(configs, key=lambda c: (dev_scores[c]["ngr3"], dev_scores[c]["r3"]))
     dev_base = {b: float(run(dev_states, b)["ngr3"].mean()) for b in ("B0", "B1", "B2", "B3", "B4")}
@@ -330,9 +376,9 @@ def main(argv=None):
           f" -> {best}; dev baselines {json.dumps({k: round(v, 4) for k, v in dev_base.items()})}", flush=True)
 
     # ---- test states, fixed configuration
-    states, skip = build_states(test, qa_test, [best], L, a.budget, a.seed, a.instructed)
+    states, skip = build_states(test, qa_test, [best], L, a.budget, a.seed, a.instructed, a.native)
     for s in states:
-        for b in ("B5", "B6", "B5q", "B6q") + (("B5r", "B6r") if a.instructed else ()):
+        for b in ("B5", "B6", "B5q", "B6q") + (("B5r", "B6r") if a.instructed else ()) + (("N7b6",) if a.native else ()):
             s["x"][b], s["used"][b] = s["x"].pop(f"{b}|{best}"), s["used"].pop(f"{b}|{best}")
     S.prepare([x for s in states for x in s["x"].values()])
     pq = {c: run(states, c) for c in conds}
@@ -353,7 +399,7 @@ def main(argv=None):
         del ce
     res = {"dataset": d, "retriever": a.retriever, "states_retriever": sr, "provenance": provenance(device),
            "protocol": {"budget": a.budget, "seed": a.seed, "format": "<Q> [SEP] <q> [SEP] <history>", "fraction": 0.6, "words_per_position": 3,
-                        "demote": a.demote, "rerank": a.rerank, "attention_file_suffix": a.attn_suffix, "instructed": a.instructed},
+                        "demote": a.demote, "rerank": a.rerank, "attention_file_suffix": a.attn_suffix, "instructed": a.instructed, "native": a.native},
            "development": {"B6_by_config": dev_scores, "chosen": best, "baselines_ngr3": dev_base, "states": len(dev_states), "skipped": dev_skip},
            "skipped": skip,
            "conditions": {c: {**bootstrap(v, n_boot=a.n_boot), **v["_meta"]} for c, v in pq.items()},
@@ -382,7 +428,11 @@ def markdown(res: dict) -> str:
              "B3q": "q + recent sentences (no Q)", "B4q": "q + random sentences (no Q)", "B5q": "q + attention keywords (no Q)",
              "B6q": "q + attention sentences (no Q)", "B2r": "reasoning format: current reasoning + q",
              "B3r": "reasoning format: recent sentences + q", "B4r": "reasoning format: random sentences + q",
-             "B5r": "reasoning format: attention keywords + q", "B6r": "reasoning format: attention sentences + q"}
+             "B5r": "reasoning format: attention keywords + q", "B6r": "reasoning format: attention sentences + q",
+             "N0": "native: sub-query only", "N1": "native: question + sub-query", "N2": "native: + the turn's reasoning",
+             "N3": "native: + earlier sub-queries", "N7": "native: reasoning + earlier sub-queries (trained input)",
+             "N7b2": "native, reasoning slot = current reasoning at the budget", "N7b4": "native, reasoning slot = random sentences",
+             "N7b6": "native, reasoning slot = attention sentences"}
     L = [f"### Table 1c — {res['dataset']}, retriever {res['retriever']} ({p['machine']}, {p['device']}, commit {p['commit']})", "",
          f"{c0['questions']} test questions, {c0['states']} states ({c0['states_with_remaining_gold']} with remaining gold, "
          f"{c0['questions_with_remaining_gold']} questions); B0 reproduces the logged top-3 on {c0['top3_equals_logged']:.1%} of states; "
