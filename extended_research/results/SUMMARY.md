@@ -78,7 +78,7 @@ One change at a time from the report's setting (rank 16, 16 negatives from the f
 | 50 % | 63.9 | **-0.6 [-1.1, -0.2]** | -0.2 [-0.6, +0.3] | +0.1 [-0.1, +0.3] | 31.5 | **+1.7 [+1.2, +2.3]** | **+2.4 [+1.8, +3.1]** | -0.2 [-0.4, +0.0] |
 | 4 negatives per step | 63.9 | **-0.4 [-0.7, -0.1]** | +0.1 [-0.3, +0.5] | +0.1 [-0.1, +0.2] | 31.5 | **+1.6 [+1.1, +2.3]** | **+1.6 [+0.9, +2.2]** | **-0.6 [-0.8, -0.3]** |
 | 64 negatives per step | 63.9 | **-0.5 [-0.9, -0.1]** | +0.4 [-0.1, +0.9] | **+0.2 [+0.0, +0.5]** | 31.5 | **+2.0 [+1.4, +2.6]** | **+2.5 [+1.8, +3.1]** | **-0.3 [-0.6, -0.1]** |
-| 8 negatives from the top 20 | pending | pending | pending | pending | pending | pending | pending | pending |
+| 8 negatives from the top 20 | 63.9 | -0.2 [-0.6, +0.1] | -0.0 [-0.4, +0.4] | -0.2 [-0.4, +0.0] | 31.5 | **+1.5 [+1.0, +2.1]** | **+2.2 [+1.5, +2.8]** | +0.2 [-0.1, +0.5] |
 | negatives from the top 1,000 | 63.9 | -0.3 [-0.6, +0.1] | -0.3 [-0.7, +0.1] | -0.1 [-0.3, +0.1] | 31.5 | **+1.9 [+1.4, +2.5]** | **+2.7 [+2.1, +3.4]** | **-0.3 [-0.6, -0.1]** |
 | random negatives | 63.9 | +0.2 [-0.1, +0.4] | **+0.4 [+0.1, +0.7]** | **-0.2 [-0.4, -0.0]** | 31.5 | **+0.9 [+0.5, +1.4]** | **+1.9 [+1.3, +2.4]** | -0.0 [-0.2, +0.1] |
 | faithful = at least 50 % coverage | 63.9 | **-0.5 [-1.0, -0.1]** | +0.1 [-0.4, +0.6] | +0.0 [-0.2, +0.2] | 31.5 | **+2.3 [+1.7, +2.8]** | **+2.6 [+1.9, +3.3]** | -0.1 [-0.3, +0.1] |
@@ -89,6 +89,7 @@ The encoder itself is trained (1 positive + 15 negatives + in-batch negatives, T
 
 | dataset | encoder | towers trained | data share | frozen R@3 | C1 (Δ frozen) | C1 size-matched | C2 | G1 | C2 − C1 | C2 − C1 size-matched |
 |---|---|---|---|---|---|---|---|---|---|---|
+| MuSiQue | e5-base-v2 | both | 1 | 31.5 | 33.7 (**+2.2 [+1.7, +2.6]**) | 33.7 (**+2.2 [+1.7, +2.6]**) | 33.6 (**+2.0 [+1.6, +2.5]**) | 36.3 (**+4.8 [+4.2, +5.4]**) | -0.1 [-0.5, +0.3] | -0.1 [-0.5, +0.3] |
 | HotpotQA | e5-base-v2 | query | 1 | 63.9 | 64.3 (+0.4 [-0.0, +0.7]) | 64.1 (+0.2 [-0.2, +0.5]) | 64.1 (+0.2 [-0.2, +0.5]) | 64.9 (**+1.0 [+0.5, +1.4]**) | -0.2 [-0.4, +0.1] | +0.0 [-0.2, +0.3] |
 | MuSiQue | e5-base-v2 | query | 1 | 31.5 | 33.4 (**+1.8 [+1.5, +2.2]**) | 33.4 (**+1.9 [+1.5, +2.3]**) | 33.4 (**+1.9 [+1.5, +2.3]**) | 35.7 (**+4.1 [+3.6, +4.7]**) | +0.1 [-0.2, +0.3] | -0.0 [-0.3, +0.2] |
 | 2Wiki | e5-base-v2 | query | 1 | 56.5 | 57.1 (**+0.6 [+0.3, +0.9]**) | 57.3 (**+0.8 [+0.5, +1.1]**) | 57.3 (**+0.8 [+0.5, +1.1]**) | 58.2 (**+1.7 [+1.2, +2.1]**) | +0.2 [-0.0, +0.4] | -0.0 [-0.2, +0.2] |
@@ -159,6 +160,31 @@ The same logged search states as Table 1c. Demotion raises NewGoldRecall mechani
 | agentic-r | 52.2 | 71.2 | 72.9 | 71.8 | 72.4 | **-0.5 [-1.0, -0.0]** | 22.2 | 33.6 | 32.6 | 33.7 | 32.9 | +0.3 [-0.2, +0.7] |
 | critic-embed | 67.2 | 70.2 | 71.4 | 69.3 | 70.9 | **-0.5 [-0.9, -0.1]** | 33.9 | 30.6 | 31.9 | 30.7 | 31.7 | -0.2 [-0.6, +0.2] |
 
+**Reranking** (top-20 of the first-stage input re-ranked to top-3 by `BAAI/bge-reranker-base`; RR-q gives the reranker the sub-query, RR-Qq the question + sub-query). NewGoldRecall@3 / Recall@3.
+
+| pipeline | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 |
+|---|---|---|---|---|
+| B0 | 69.7 | 64.2 | 32.2 | 32.2 |
+| B1 | 74.5 | 78.5 | 25.2 | 33.8 |
+| RR-q(B0) | 74.5 | 69.6 | 35.4 | 35.1 |
+| RR-Qq(B0) | 77.1 | 73.4 | 36.3 | 37.8 |
+| RR-q(B1) | 76.2 | 73.1 | 30.8 | 33.4 |
+| RR-Qq(B1) | 82.7 | 85.6 | 32.7 | 41.3 |
+| RR-q(B2) | 76.1 | 73.0 | 32.6 | 34.7 |
+| RR-Qq(B2) | 82.2 | 84.8 | 33.9 | 42.2 |
+| RR-q(B6) | 75.8 | 72.8 | 33.0 | 34.8 |
+| RR-Qq(B6) | 82.1 | 84.8 | 34.3 | 42.0 |
+
+| contrast (NewGoldRecall@3) | HotpotQA | MuSiQue |
+|---|---|---|
+| RR-q(B0) - B0 | **+4.8 [+3.9, +5.8]** | **+3.2 [+2.2, +4.1]** |
+| RR-q(B2) - RR-q(B0) | **+1.7 [+1.1, +2.3]** | **-2.8 [-3.5, -2.1]** |
+| RR-q(B6) - RR-q(B0) | **+1.3 [+0.7, +2.0]** | **-2.4 [-3.2, -1.7]** |
+| RR-q(B6) - RR-q(B2) | **-0.3 [-0.6, -0.1]** | **+0.4 [+0.0, +0.8]** |
+| RR-q(B1) - RR-q(B0) | **+1.7 [+1.2, +2.3]** | **-4.7 [-5.4, -4.0]** |
+| RR-Qq(B2) - RR-Qq(B1) | **-0.5 [-1.0, -0.1]** | **+1.1 [+0.5, +1.7]** |
+| RR-Qq(B6) - RR-Qq(B1) | **-0.6 [-1.1, -0.1]** | **+1.5 [+0.9, +2.2]** |
+
 
 ## 5. Evidence-blocked rollouts
 
@@ -168,8 +194,9 @@ The gold passages of each question can never be retrieved (the protocol of LiveB
 |---|---|---|---|---|---|---|---|---|---|---|
 | HotpotQA | 3B | 2000 | 46.0 | 14.7 | -31.3 [-33.5, -29.2] | 32 % | 26.1 (n = 794) | 31.7 (n = 126) | 4.4 (n = 1080) | 2.68 |
 | MuSiQue | 3B | 2000 | 19.4 | 4.7 | -14.8 [-16.7, -13.1] | 24 % | 8.1 (n = 235) | 26.6 (n = 154) | 2.0 (n = 1611) | 2.83 |
+| 2Wiki | 3B | 2000 | 45.1 | 18.1 | -27.0 [-29.4, -24.6] | 40 % | 28.5 (n = 801) | 33.0 (n = 100) | 9.1 (n = 1099) | 2.66 |
 
-Check: blocked runs in which a gold passage was retrieved after all: HotpotQA (3B) 0, MuSiQue (3B) 0. Not run yet: 2Wiki (3B), HotpotQA (7B, 4-bit), MuSiQue (7B, 4-bit).
+Check: blocked runs in which a gold passage was retrieved after all: HotpotQA (3B) 0, MuSiQue (3B) 0, 2Wiki (3B) 0. Not run yet: HotpotQA (7B, 4-bit), MuSiQue (7B, 4-bit).
 
 **Three kinds of question.** A yes/no answer can be guessed. So can an answer that is named in the question ("which of A and B …"), and for those the string test below is close to automatic. Both are counted apart. Cells are EM normal → EM evidence-blocked.
 
@@ -177,6 +204,7 @@ Check: blocked runs in which a gold passage was retrieved after all: HotpotQA (3
 |---|---|---|---|---|---|
 | HotpotQA | 3B | 72.7 → 57.8 (n = 128) | 74.8 → 44.1 (n = 202) | 40.5 → 7.8 (n = 1670) | 163 of 294 (55 %) |
 | MuSiQue | 3B | — → — (n = 0) | 16.7 → 6.2 (n = 48) | 19.5 → 4.6 (n = 1952) | 3 of 93 (3 %) |
+| 2Wiki | 3B | 63.9 → 33.2 (n = 205) | 57.9 → 33.8 (n = 718) | 32.9 → 4.6 (n = 1077) | 311 of 361 (86 %) |
 
 **The other questions: read or recalled?** Does a gold answer string occur in any passage the agent was shown? This is a normalised substring test on the logged prompt: it can match by accident, and it does not show that the passage supports the answer.
 
@@ -186,6 +214,8 @@ Check: blocked runs in which a gold passage was retrieved after all: HotpotQA (3
 | HotpotQA | 3B | evidence-blocked | 21.4 % | 34.1 (n = 358) | 0.7 (n = 1312) | 122 of 131 (93 %) |
 | MuSiQue | 3B | normal | 50.4 % | 38.1 (n = 983) | 0.6 (n = 969) | 375 of 381 (98 %) |
 | MuSiQue | 3B | evidence-blocked | 16.3 % | 25.8 (n = 318) | 0.5 (n = 1634) | 82 of 90 (91 %) |
+| 2Wiki | 3B | normal | 82.4 % | 39.9 (n = 887) | 0.0 (n = 190) | 354 of 354 (100 %) |
+| 2Wiki | 3B | evidence-blocked | 17.7 % | 25.1 (n = 191) | 0.2 (n = 886) | 48 of 50 (96 %) |
 
 **Lucky answers of the normal run** (correct, annotated evidence incomplete), by the same kinds.
 
@@ -193,6 +223,7 @@ Check: blocked runs in which a gold passage was retrieved after all: HotpotQA (3
 |---|---|---|---|---|---|---|---|
 | HotpotQA | 3B | 126 | 1 | 14 | 111 | 104 (94 %) | 28.8 |
 | MuSiQue | 3B | 154 | 0 | 6 | 148 | 142 (96 %) | 27.0 |
+| 2Wiki | 3B | 100 | 23 | 73 | 4 | 4 (100 %) | 75.0 |
 
 ## 6. Third dataset: 2WikiMultiHopQA
 
@@ -260,6 +291,17 @@ Replay Recall@3 against uniform weights on the same steps (sub-query input). Fir
 | 2Wiki | **-0.29 [-0.56, -0.03]**; 1 of 10 seeds up | -0.23 [-0.57, +0.10]; 3 of 10 seeds up | +0.01 [-0.27, +0.30]; 6 of 10 seeds up |
 | HotpotQA | +0.09 [-0.10, +0.27]; 7 of 10 seeds up | **+0.29 [+0.04, +0.54]**; 8 of 10 seeds up | **+0.59 [+0.41, +0.78]**; 10 of 10 seeds up |
 | MuSiQue | -0.00 [-0.36, +0.35]; 6 of 10 seeds up | -0.09 [-0.32, +0.14]; 3 of 10 seeds up | **+0.43 [+0.01, +0.85]**; 8 of 10 seeds up |
+
+## 10. Attention-weighted adapter on 2Wiki, live
+
+2,000 test questions, the frozen agent searching through an adapter trained with uniform weights (`C2-matched`) or with attention weights only (`R3-A-full`), same steps and seed, attention variant chosen on the 2Wiki development questions.
+
+### twowiki (test) — live runs against `e5_subquery`
+| run | n (paired) | EM | Δ EM | F1 | Δ F1 | Rec. | Δ Rec. | Full | Δ Full | lucky/correct | turns |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| e5_subquery | 2000 | 0.451 | — | 0.538 | — | 0.893 | — | 0.773 | — | 0.111 | 2.27 |
+| e5_subquery_adapter-C2-matched_seed0 | 2000 | 0.466 | +0.015 [-0.005, +0.036] | 0.560 | +0.021 [+0.002, +0.041] | 0.915 | +0.022 [+0.013, +0.031] | 0.818 | +0.044 [+0.026, +0.062] | 0.074 | 2.35 |
+| e5_subquery_adapter-R3-A-full_seed0 | 2000 | 0.484 | +0.034 [+0.011, +0.055] | 0.572 | +0.034 [+0.012, +0.054] | 0.923 | +0.030 [+0.021, +0.039] | 0.831 | +0.058 [+0.040, +0.075] | 0.076 | 2.29 |
 
 ## 11. Which labels carry the training signal
 
@@ -344,7 +386,7 @@ Job 30c: every search returns nothing, the loop is otherwise unchanged. A correc
 |---|---|---|---|---|---|---|---|
 | HotpotQA | 2000 | 46.0 | 14.7 | 15.8 | -30.2 [-32.5, -28.0] | 96.7 % | 2.55 |
 | MuSiQue | 2000 | 19.4 | 4.7 | 3.4 | -16.1 [-18.1, -14.3] | 92.9 % | 2.77 |
-| 2Wiki | 2000 | 45.1 | — | 18.4 | -26.6 [-29.1, -24.1] | 92.0 % | 2.87 |
+| 2Wiki | 2000 | 45.1 | 18.1 | 18.4 | -26.6 [-29.1, -24.1] | 92.0 % | 2.87 |
 
 Check: closed-book trajectories in which a passage was returned after all: HotpotQA 0, MuSiQue 0, 2Wiki 0.
 
@@ -354,7 +396,7 @@ Check: closed-book trajectories in which a passage was returned after all: Hotpo
 |---|---|---|---|---|
 | HotpotQA | 72.7 → 57.8 → 63.3 (n = 128) | 74.8 → 44.1 → 56.4 (n = 202) | 40.5 → 7.8 → 7.2 (n = 1670) | 195 of 315 |
 | MuSiQue | — → — → — (n = 0) | 16.7 → 6.2 → 4.2 (n = 48) | 19.5 → 4.6 → 3.3 (n = 1952) | 2 of 67 |
-| 2Wiki | 63.9 → — → 34.1 (n = 205) | 57.9 → — → 36.8 (n = 718) | 32.9 → — → 3.2 (n = 1077) | 334 of 369 |
+| 2Wiki | 63.9 → 33.2 → 34.1 (n = 205) | 57.9 → 33.8 → 36.8 (n = 718) | 32.9 → 4.6 → 3.2 (n = 1077) | 334 of 369 |
 
 **Can the agent recall the answers it got in the normal run?** Questions of the third kind only (no yes/no answer, answer not named in the question).
 
@@ -370,6 +412,7 @@ Check: closed-book trajectories in which a passage was returned after all: Hotpo
 |---|---|---|---|---|---|---|---|---|
 | HotpotQA | 131 | 51 (38.9 %) | 358 | 34.1 | 21.8 | 1312 | 0.7 | 3.2 |
 | MuSiQue | 90 | 26 (28.9 %) | 318 | 25.8 | 9.4 | 1634 | 0.5 | 2.1 |
+| 2Wiki | 50 | 4 (8.0 %) | 191 | 25.1 | 10.5 | 886 | 0.2 | 1.7 |
 
 ## 13. Lucky answers read in full by two model judges
 
@@ -588,5 +631,4 @@ Jobs 30d and 30e: the search states of Table 1c replayed with Qwen/Qwen3-Embeddi
 ## Not finished yet
 
 - 7. Larger agent (Search-R1 7B, 4-bit)
-- 10. Attention-weighted adapter on 2Wiki, live
 

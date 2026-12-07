@@ -669,6 +669,69 @@ attention variant its own development questions chose.
       holds with a second, stronger embedder. The report's statement that the input format is the largest effect
       and that its direction depends on the dataset needs "with E5" added.
 
+## 7 Dec, 17:15 — jobs 31 (other retrievers, reranking), 32 (top-20 negatives), 32c and 32d (2Wiki live)
+
+27. **"Attention selection does not beat the latest reasoning" holds for three more retrievers, and a reranker does
+    not turn history into a top-3 gain on MuSiQue.** (Job 31, replay of the Table 1c search states of HotpotQA and
+    MuSiQue, 6 h 13 min; SUMMARY section 4. NewGoldRecall@3.)
+    - **Other retrievers, B6 − B2.** BM25 −1.1 [−1.6, −0.6] / −0.4 (n.s.); Agentic-R −0.5 [−1.0, −0.0] / +0.3
+      (n.s.); Critic-Embed −0.5 [−0.9, −0.1] / −0.2 (n.s.). E5 was −0.2 / +0.3, both n.s. So with every retriever
+      attention sentences are level with the latest reasoning on MuSiQue and slightly below it on HotpotQA.
+    - **Adding the question, B1 − B0.** BM25 +2.7 / −0.7 (n.s.); Critic-Embed +2.9 / −3.3; Agentic-R +19.0 / +11.4.
+      Agentic-R was trained with the question in its input, and its sub-query-only score (52.2 / 22.2) is far
+      below E5's. The MuSiQue loss from adding the question appears with E5 (−7.0) and Critic-Embed, not with
+      BM25, Agentic-R or Qwen3 (point 26).
+    - **Reranking** (`BAAI/bge-reranker-base`, top 20 → top 3). Reranking the sub-query's own top 20 with the
+      sub-query: +4.8 [+3.9, +5.8] / +3.2 [+2.2, +4.1]. First stage with history, same reranker input: B2 against
+      B0 +1.7 / −2.8, B6 against B0 +1.3 / −2.4. Giving the reranker the question as well: 82.7 / 32.7 from B1's
+      top 20, 77.1 / 36.3 from B0's top 20. Best MuSiQue pipeline for new evidence: sub-query first stage,
+      question + sub-query reranker (36.3, against 32.2 for B0). Best for Recall@3: history first stage and
+      question in the reranker (85.6 / 42.2). B6 against B2 after reranking: −0.3 / +0.4, at the edge of
+      significance, in opposite directions.
+    - **Limits.** Replay only; the states come from the E5 agent, so the other retrievers see states they did not
+      produce. One reranker, one run per cell. Job 31 took twice its estimate (6.2 h against 3 h).
+
+28. **Negatives from the top 20 (the cell that had stopped in job 02): C2 = C1 on both datasets.** (Job 32, 2 min;
+    SUMMARY section 2. Replay Recall@3, 8 negatives per step.) HotpotQA: frozen 63.9, C1 −0.2, C2 −0.0, C2 − C1
+    −0.2 [−0.4, +0.0]: the adapter does not improve on the frozen retriever. MuSiQue: frozen 31.5, C1 +1.5
+    [+1.0, +2.1], C2 +2.2 [+1.5, +2.8], C2 − C1 +0.2 [−0.1, +0.5]. The RQ1 tie holds with the hardest negatives.
+
+29. **The attention-weighted adapter on 2Wiki, live: better than no adapter, and not separable from the
+    uniform-weight adapter on EM.** (Job 32c, 2,000 test questions per run, 1 h 48 min; SUMMARY section 10.)
+    - EM: no adapter 45.1; uniform weights (`C2-matched`) 46.6, +1.5 [−0.5, +3.6]; attention weights (`R3-A-full`)
+      48.4, +3.4 [+1.1, +5.5]. All gold passages retrieved: 77.3 / 81.8 / 83.1 %.
+    - **Attention against uniform, paired on the same questions:** EM +1.8 [−0.1, +3.6], F1 +1.2 [−0.6, +2.9],
+      evidence recall +0.8 [+0.1, +1.5], searches −0.06 [−0.09, −0.03]. The replay gain (point 18, +1.3 on
+      Recall@3) carries over to the live agent as more evidence; the EM gain is as large as the adapter's own
+      gain and its interval touches zero.
+    - **Limits.** One training seed, one live run per adapter, greedy decoding; 2Wiki only. Point 18 showed the
+      replay gain does not generalise to HotpotQA or MuSiQue, and no live run tested that there.
+
+30. **Gold passages blocked on 2Wiki: 40 % of EM survives, and 86 % of what survives is a choice between two
+    options.** (Job 32d, 2,000 questions, 1 h 05 min; SUMMARY sections 5 and 12.)
+    - EM 45.1 → 18.1 (−27.0 [−29.4, −24.6]); closed-book it is 18.4. No gold passage was retrieved in the blocked
+      run (checked).
+    - By kind of question, normal → blocked → closed-book: yes/no 63.9 → 33.2 → 34.1 (n = 205); answer named in
+      the question 57.9 → 33.8 → 36.8 (n = 718); all others 32.9 → 4.6 → 3.2 (n = 1,077). 311 of the 361
+      blocked-correct answers are of the first two kinds. Without the evidence the agent does as well with
+      searching as without it: on these questions the blocked score is a guess between two options.
+    - The other questions: 50 correct with gold blocked, 48 of them with the answer string in a passage shown
+      (string test, not a judgement of support); 4 of the 50 are also correct closed-book.
+    - **For point 25.** The reading for HotpotQA and MuSiQue (mostly two options or reading another passage; a
+      minority recalled) holds on a third dataset, with the two-option share at its largest.
+    - **Limits.** One run, no seeds. No model judge read the 2Wiki answers.
+
+**Job 32b (7B agent, 4-bit) failed** after 15 minutes: the vLLM server stopped with "Engine core initialization
+failed" before serving a request, and the queue's log does not show the root cause. No 7B number exists.
+Likely cause, not proven: current vLLM needs the separate `vllm-bnb-plugin` package for BitsAndBytes, and the job
+installed only `bitsandbytes`. The job also waited its full 15 minutes on a server that may have died at once, and
+the server log was overwritten by the next job. Job `36_bigger_agent_retry` installs the plugin, stops waiting when
+the server process is gone and keeps the log of each attempt; it runs after job 35 and is untested until then.
+
+**The pull of 7 Dec failed once** (connection dropped; a truncated copy, and the summary was then rebuilt from old
+files before the error was noticed). `todo/pull_results.sh` now tries each copy three times and exits 1 if one
+never succeeded.
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about
