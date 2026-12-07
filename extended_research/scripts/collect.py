@@ -77,6 +77,61 @@ section("1. Live rollouts against a single-machine baseline", live_table("e5_sub
     "baseline used in the report, so its difference here is the machine effect itself. `_norepeat` = read-passage demotion; "
     "`_blockgold` = gold passages can never be retrieved; `seed1/2` = other adapter training seeds.")
 
+
+# ------------------------------------------------------------------ 1b. the live adapter runs over three training seeds (job 30)
+SEED_METRICS = (("em", "EM"), ("rec", "evidence recall"), ("full", "evidence complete"), ("faithful", "faithful answers"), ("lucky", "lucky answers"))
+
+
+def _labels(f: Path) -> dict:
+    """qid -> the per-question outcomes of one live run"""
+    out = {}
+    with gzip.open(f, "rt", encoding="utf-8") as fh:
+        for r in map(json.loads, (l for l in fh if l.strip())):
+            t = label_trajectory(r)
+            out[r["qid"]] = {"em": float(t["em"]), "rec": t["recall_traj"], "full": float(t["recall_traj"] >= 1.0),
+                             "faithful": float(t["label"] == "faithful"), "lucky": float(t["label"] == "lucky")}
+    return out
+
+
+def live_seeds(seeds=(0, 1, 2)) -> list[str] | None:
+    body = []
+    iv = lambda a, b: d({"value": float(np.mean(b) - np.mean(a)), "ci95": paired_bootstrap(list(a), list(b))["ci95"]})  # noqa: E731  (b minus a)
+    for x in ("hotpotqa", "musique", "twowiki"):
+        fb = next((f for f in (AGG / f"{x}_test_e5_subquery_laptop.jsonl.gz", AGG / f"{x}_test_e5_subquery.jsonl.gz") if f.exists()), None)
+        fs = {c: [AGG / f"{x}_test_e5_subquery_adapter-{c}_seed{s}.jsonl.gz" for s in seeds] for c in ("C1", "C2")}
+        if fb is None or not all(f.exists() for c in fs for f in fs[c]):
+            continue
+        base, runs = _labels(fb), {c: [_labels(f) for f in fs[c]] for c in fs}
+        q = sorted(set(base).intersection(*(set(r) for c in runs for r in runs[c])))
+        col = lambda lab, k: np.array([lab[i][k] for i in q])  # noqa: E731
+        B = {k: col(base, k) for k, _ in SEED_METRICS}
+        S = {c: {k: np.stack([col(r, k) for r in runs[c]]) for k, _ in SEED_METRICS} for c in runs}   # seeds x questions
+        share = lambda m: 100 * m["lucky"].mean() / max(1e-9, m["em"].mean())  # noqa: E731
+        body += [f"### {NAME[x]} (test), {len(q)} questions, seeds {', '.join(map(str, seeds))}", "",
+                 "Each condition as the mean of its three runs; in brackets the three seeds one by one. Change against the laptop baseline: the per-question mean over the seeds "
+                 "minus the baseline, bootstrap over questions.", "",
+                 "| condition | EM (seeds) | change | evidence recall (seeds) | change | faithful per 100 questions | change | lucky per 100 questions | change | lucky share of correct (seeds) |",
+                 "|---|---|---|---|---|---|---|---|---|---|",
+                 f"| no adapter | {pts(B['em'].mean())} | — | {pts(B['rec'].mean())} | — | {pts(B['faithful'].mean())} | — | {pts(B['lucky'].mean())} | — | {share(B):.1f} % |"]
+        for c in ("C1", "C2"):
+            each = lambda k: ", ".join(pts(v) for v in S[c][k].mean(1))  # noqa: E731
+            sh = ", ".join(f"{100 * S[c]['lucky'][s].mean() / max(1e-9, S[c]['em'][s].mean()):.1f}" for s in range(len(seeds)))
+            body.append(f"| {c} | {pts(S[c]['em'].mean())} ({each('em')}) | {iv(B['em'], S[c]['em'].mean(0))} | {pts(S[c]['rec'].mean())} ({each('rec')}) | {iv(B['rec'], S[c]['rec'].mean(0))} | "
+                        f"{pts(S[c]['faithful'].mean())} | {iv(B['faithful'], S[c]['faithful'].mean(0))} | {pts(S[c]['lucky'].mean())} | {iv(B['lucky'], S[c]['lucky'].mean(0))} | "
+                        f"{100 * S[c]['lucky'].mean() / max(1e-9, S[c]['em'].mean()):.1f} % ({sh}) |")
+        body += ["", "**C2 minus C1**, seed by seed (each C2 run against the C1 run of the same seed) and pooled (per-question mean over the three seeds). The pooled interval "
+                 "covers the choice of questions only; three seeds are too few for an interval over seeds, so the three values are shown.", "",
+                 "| measure | seed " + " | seed ".join(map(str, seeds)) + " | pooled over seeds |", "|---|" + "---|" * (len(seeds) + 1)]
+        for k, lab in SEED_METRICS:
+            body.append(f"| {lab} | " + " | ".join(iv(S["C1"][k][s], S["C2"][k][s]) for s in range(len(seeds))) + f" | {iv(S['C1'][k].mean(0), S['C2'][k].mean(0))} |")
+        body.append("")
+    return body or None
+
+
+section("1b. Adapter seeds, live", live_seeds(),
+        "Job 30: the C1 and C2 adapters trained with two more seeds and run live on all 2,000 test questions, next to the seed-0 runs. The single-seed comparison "
+        "of the report (C2 ahead of C1 by 0.9 points of EM on MuSiQue) is checked here against the spread between seeds.")
+
 # ------------------------------------------------------------------ 2. adapter ablations
 def e2_rows(tags: list[tuple[str, str]], sub: str = "e2") -> list[str] | None:
     rows, any_ = [], False

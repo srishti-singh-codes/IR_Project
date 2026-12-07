@@ -32,7 +32,35 @@ Baseline `e5_subquery_laptop`: all 2,000 questions from the laptop, like every o
 | e5_Qq_norepeat | 2000 | 0.142 | -0.052 [-0.068, -0.035] | 0.212 | -0.062 [-0.079, -0.045] | 0.454 | -0.074 [-0.087, -0.062] | 0.199 | -0.054 [-0.071, -0.037] | 0.425 | 2.78 |
 | e5_subquery_norepeat | 2000 | 0.184 | -0.010 [-0.025, +0.005] | 0.264 | -0.011 [-0.026, +0.005] | 0.553 | +0.025 [+0.014, +0.034] | 0.284 | +0.030 [+0.017, +0.045] | 0.344 | 2.72 |
 | e5_subquery_blockgold | 2000 | 0.046 | -0.148 [-0.166, -0.132] | 0.099 | -0.176 [-0.194, -0.158] | 0.000 | -0.529 [-0.544, -0.514] | 0.000 | -0.254 [-0.274, -0.234] | 1.000 | 2.83 |
-| e5_subquery_adapter-C1_seed1 | 1172 | 0.207 | +0.009 [-0.012, +0.031] | 0.284 | +0.009 [-0.012, +0.031] | 0.563 | +0.025 [+0.009, +0.041] | 0.271 | +0.010 [-0.011, +0.032] | 0.453 | 2.61 |
+| e5_subquery_adapter-C1_seed1 | 2000 | 0.211 | +0.017 [+0.001, +0.034] | 0.292 | +0.018 [+0.002, +0.034] | 0.557 | +0.028 [+0.017, +0.040] | 0.274 | +0.020 [+0.004, +0.037] | 0.411 | 2.61 |
+| e5_subquery_adapter-C1_seed2 | 2000 | 0.213 | +0.018 [+0.002, +0.035] | 0.292 | +0.018 [+0.002, +0.035] | 0.551 | +0.022 [+0.011, +0.034] | 0.268 | +0.014 [-0.001, +0.030] | 0.390 | 2.59 |
+| e5_subquery_adapter-C2_seed1 | 2000 | 0.215 | +0.021 [+0.005, +0.037] | 0.294 | +0.020 [+0.004, +0.037] | 0.547 | +0.018 [+0.006, +0.030] | 0.269 | +0.015 [-0.001, +0.033] | 0.378 | 2.59 |
+| e5_subquery_adapter-C2_seed2 | 2000 | 0.201 | +0.006 [-0.009, +0.022] | 0.282 | +0.008 [-0.009, +0.024] | 0.550 | +0.021 [+0.009, +0.033] | 0.269 | +0.015 [-0.001, +0.032] | 0.359 | 2.63 |
+
+## 1b. Adapter seeds, live
+
+Job 30: the C1 and C2 adapters trained with two more seeds and run live on all 2,000 test questions, next to the seed-0 runs. The single-seed comparison of the report (C2 ahead of C1 by 0.9 points of EM on MuSiQue) is checked here against the spread between seeds.
+
+### MuSiQue (test), 2000 questions, seeds 0, 1, 2
+
+Each condition as the mean of its three runs; in brackets the three seeds one by one. Change against the laptop baseline: the per-question mean over the seeds minus the baseline, bootstrap over questions.
+
+| condition | EM (seeds) | change | evidence recall (seeds) | change | faithful per 100 questions | change | lucky per 100 questions | change | lucky share of correct (seeds) |
+|---|---|---|---|---|---|---|---|---|---|
+| no adapter | 19.4 | — | 52.9 | — | 11.8 | — | 7.7 | — | 39.6 % |
+| C1 | 20.9 (20.2, 21.1, 21.3) | **+1.4 [+0.0, +2.8]** | 55.3 (55.2, 55.7, 55.1) | **+2.5 [+1.4, +3.5]** | 12.6 | +0.8 [-0.3, +1.9] | 8.3 | +0.6 [-0.5, +1.7] | 39.9 % (39.5, 41.1, 39.0) |
+| C2 | 20.9 (21.2, 21.6, 20.1) | **+1.5 [+0.1, +2.8]** | 54.8 (54.6, 54.7, 55.0) | **+1.9 [+0.8, +2.9]** | 13.4 | **+1.6 [+0.5, +2.7]** | 7.6 | -0.1 [-1.2, +0.9] | 36.3 % (35.1, 37.8, 35.9) |
+
+**C2 minus C1**, seed by seed (each C2 run against the C1 run of the same seed) and pooled (per-question mean over the three seeds). The pooled interval covers the choice of questions only; three seeds are too few for an interval over seeds, so the three values are shown.
+
+| measure | seed 0 | seed 1 | seed 2 | pooled over seeds |
+|---|---|---|---|---|
+| EM | +1.0 [-0.5, +2.6] | +0.4 [-1.1, +2.0] | -1.2 [-2.8, +0.4] | +0.1 [-0.8, +1.0] |
+| evidence recall | -0.6 [-1.6, +0.4] | **-1.0 [-2.0, -0.1]** | -0.1 [-1.2, +0.9] | -0.6 [-1.2, +0.1] |
+| evidence complete | -0.1 [-1.7, +1.4] | -0.5 [-1.9, +1.0] | +0.2 [-1.4, +1.7] | -0.1 [-1.0, +0.8] |
+| faithful answers | **+1.6 [+0.3, +2.9]** | +1.0 [-0.3, +2.1] | -0.2 [-1.4, +1.1] | **+0.8 [+0.0, +1.5]** |
+| lucky answers | -0.6 [-1.8, +0.7] | -0.5 [-1.7, +0.7] | -1.1 [-2.2, +0.1] | -0.7 [-1.4, +0.0] |
+
 
 ## 2. Adapter capacity, data size, negatives, label threshold (replay Recall@3)
 
@@ -224,6 +252,81 @@ Replay Recall@3 against uniform weights on the same steps (sub-query input). Fir
 | HotpotQA | +0.09 [-0.10, +0.27]; 7 of 10 seeds up | **+0.29 [+0.04, +0.54]**; 8 of 10 seeds up | **+0.59 [+0.41, +0.78]**; 10 of 10 seeds up |
 | MuSiQue | -0.00 [-0.36, +0.35]; 6 of 10 seeds up | -0.09 [-0.32, +0.14]; 3 of 10 seeds up | **+0.43 [+0.01, +0.85]**; 8 of 10 seeds up |
 
+## 11. Which labels carry the training signal
+
+Job 30b: replay Recall@3 on the held-out search states, rank-16 adapter, every condition with the settings, negatives and seeds of C1 / C2 / G1 in the same run.
+
+Seeds per condition: 10. Intervals are Student t over seeds (each seed against the same seed of the reference), bold when they exclude 0.
+
+**1. Label noise.** G1 with a share of its positives replaced by a passage that is not gold. Cells: change of Recall@3 against G1.
+
+| dataset | input | wrong passage from | frozen E5 | G1 | 10 % replaced | 25 % replaced | 50 % replaced | 100 % replaced |
+|---|---|---|---|---|---|---|---|---|
+| HotpotQA | sub-query | ranks 11 to 50 | 63.9 | 64.0 | **-0.55 [-0.94, -0.16]** | **-1.02 [-1.28, -0.76]** | **-2.39 [-2.71, -2.07]** | **-4.93 [-5.24, -4.62]** |
+| HotpotQA | sub-query | whole corpus | 63.9 | 64.0 | **-24.37 [-26.84, -21.90]** | **-57.58 [-58.53, -56.64]** | **-63.94 [-64.10, -63.78]** | **-64.01 [-64.15, -63.88]** |
+| HotpotQA | question + sub-query | ranks 11 to 50 | 78.2 | 77.7 | -0.05 [-0.27, +0.16] | -0.24 [-0.56, +0.08] | **-0.39 [-0.69, -0.08]** | **-3.15 [-4.04, -2.26]** |
+| HotpotQA | question + sub-query | whole corpus | 78.2 | 77.7 | **-8.89 [-13.77, -4.01]** | **-52.79 [-68.21, -37.37]** | **-77.73 [-77.93, -77.54]** | **-77.73 [-77.93, -77.54]** |
+| MuSiQue | sub-query | ranks 11 to 50 | 31.5 | 34.1 | +0.11 [-0.11, +0.32] | -0.05 [-0.37, +0.27] | -0.57 [-1.17, +0.02] | **-8.91 [-10.77, -7.04]** |
+| MuSiQue | sub-query | whole corpus | 31.5 | 34.1 | **-3.84 [-4.41, -3.27]** | **-24.76 [-25.81, -23.71]** | **-34.05 [-34.36, -33.73]** | **-33.98 [-34.28, -33.68]** |
+| MuSiQue | question + sub-query | ranks 11 to 50 | 33.2 | 39.4 | **+0.90 [+0.45, +1.34]** | **+1.23 [+0.54, +1.92]** | **+0.89 [+0.11, +1.66]** | **-6.84 [-7.65, -6.03]** |
+| MuSiQue | question + sub-query | whole corpus | 33.2 | 39.4 | **-15.46 [-18.68, -12.25]** | **-36.16 [-37.61, -34.72]** | **-39.40 [-40.04, -38.77]** | **-39.40 [-40.04, -38.77]** |
+| 2Wiki | sub-query | ranks 11 to 50 | 56.5 | 56.9 | **+0.12 [+0.02, +0.21]** | +0.15 [-0.13, +0.42] | +0.01 [-0.23, +0.26] | **-8.10 [-10.13, -6.07]** |
+| 2Wiki | sub-query | whole corpus | 56.5 | 56.9 | **-7.99 [-10.05, -5.93]** | **-36.82 [-38.86, -34.78]** | **-56.36 [-56.61, -56.11]** | **-56.86 [-57.10, -56.61]** |
+| 2Wiki | question + sub-query | ranks 11 to 50 | 71.6 | 74.2 | **-0.32 [-0.50, -0.14]** | **-0.82 [-0.98, -0.65]** | **-1.64 [-1.80, -1.47]** | **-3.28 [-3.47, -3.10]** |
+| 2Wiki | question + sub-query | whole corpus | 71.6 | 74.2 | **-2.45 [-2.83, -2.07]** | **-28.26 [-30.01, -26.52]** | **-70.88 [-71.38, -70.38]** | **-74.04 [-74.15, -73.94]** |
+
+**2. Which trajectories.** Weak positives (the passages shown), trained on different trajectories. Cells: change of Recall@3 against C1 (correct answers). `equal size`: the larger of the two groups is cut down to the smaller.
+
+| dataset | input | correct / wrong trajectories | C1 | C2 − C1 | wrong − C1 | wrong − C1, equal size | no filter − C1 | evidence complete, any answer − C1 | G1 − C1 |
+|---|---|---|---|---|---|---|---|---|---|
+| HotpotQA | sub-query | 2829 / 1960 | 63.4 | +0.09 [-0.10, +0.27] | -0.09 [-0.39, +0.20] | +0.18 [-0.12, +0.48] | **+0.30 [+0.10, +0.51]** | **+0.36 [+0.07, +0.66]** | **+0.59 [+0.41, +0.78]** |
+| HotpotQA | question + sub-query | 2829 / 1960 | 74.6 | +0.92 [-2.02, +3.87] | +0.49 [-2.30, +3.29] | +1.25 [-1.12, +3.63] | +1.16 [-2.29, +4.62] | +0.28 [-2.13, +2.69] | **+3.17 [+0.60, +5.75]** |
+| MuSiQue | sub-query | 1392 / 3400 | 33.6 | -0.00 [-0.36, +0.35] | **-0.41 [-0.68, -0.13]** | **-0.55 [-0.91, -0.20]** | +0.05 [-0.32, +0.41] | +0.27 [-0.12, +0.65] | **+0.43 [+0.01, +0.85]** |
+| MuSiQue | question + sub-query | 1392 / 3400 | 40.6 | **-0.73 [-1.33, -0.14]** | **-0.89 [-1.18, -0.60]** | **-0.72 [-0.85, -0.58]** | **-0.47 [-0.71, -0.22]** | -0.18 [-0.58, +0.22] | **-1.20 [-1.93, -0.48]** |
+| 2Wiki | sub-query | 3256 / 1540 | 56.8 | **-0.29 [-0.56, -0.03]** | **-0.32 [-0.64, -0.00]** | +0.27 [-0.05, +0.60] | -0.06 [-0.33, +0.22] | -0.05 [-0.20, +0.11] | +0.01 [-0.27, +0.30] |
+| 2Wiki | question + sub-query | 3256 / 1540 | 70.5 | -0.37 [-1.20, +0.46] | **-1.66 [-2.16, -1.17]** | **-1.06 [-1.80, -0.32]** | **-0.50 [-0.93, -0.07]** | -0.19 [-0.76, +0.38] | **+3.73 [+3.46, +4.01]** |
+
+The four cells answer × evidence, each cut down to the size of the smallest. Cells: change against the faithful cell.
+
+| dataset | input | trajectories per cell | faithful | lucky − faithful | wrong, evidence complete − faithful | wrong, evidence incomplete − faithful |
+|---|---|---|---|---|---|---|
+| HotpotQA | sub-query | 459 | 61.3 | **-1.35 [-1.66, -1.05]** | **+0.88 [+0.62, +1.15]** | +0.32 [-0.08, +0.71] |
+| HotpotQA | question + sub-query | 459 | 70.6 | +1.45 [-1.74, +4.65] | +1.70 [-2.19, +5.59] | +1.64 [-1.54, +4.83] |
+| MuSiQue | sub-query | 380 | 32.4 | **-0.95 [-1.19, -0.71]** | +0.31 [-0.02, +0.64] | **-1.27 [-1.54, -1.01]** |
+| MuSiQue | question + sub-query | 380 | 39.0 | -0.15 [-0.58, +0.27] | +0.13 [-0.61, +0.86] | -0.07 [-0.75, +0.61] |
+| 2Wiki | sub-query | 433 | 54.5 | **-1.27 [-1.82, -0.72]** | -0.21 [-0.57, +0.14] | -0.03 [-0.43, +0.37] |
+| 2Wiki | question + sub-query | 433 | 67.4 | **-1.86 [-2.71, -1.01]** | -0.33 [-1.41, +0.74] | **-1.40 [-2.62, -0.18]** |
+
+Share of the positive slots that are annotated evidence (counted from the training trajectories, no training involved); last column: share of G1's positives that contain the answer string.
+
+| dataset | C1 | C2 | wrong | no filter | evidence complete | lucky cell | wrong, evidence complete | wrong, evidence incomplete | G1 positives with the answer string |
+|---|---|---|---|---|---|---|---|---|---|
+| HotpotQA | 45.5 % | 48.1 % | 34.5 % | 40.5 % | 48.1 % | 28.9 % | 48.2 % | 21.2 % | 60 % |
+| MuSiQue | 33.0 % | 36.5 % | 22.0 % | 24.8 % | 36.0 % | 24.4 % | 35.6 % | 17.7 % | 41 % |
+| 2Wiki | 40.9 % | 41.5 % | 35.8 % | 39.1 % | 41.3 % | 37.0 % | 41.1 % | 26.0 % | 27 % |
+
+**3. Answer-bearing labels.** A1: positives are the newly shown passages that contain a gold answer string (whole words), annotated or not.
+
+| dataset | input | A1 steps | A1 positives that are annotated evidence | G1 | A1 − G1 | A1 − C1 | A1, not annotated only − A1 |
+|---|---|---|---|---|---|---|---|
+| HotpotQA | sub-query | 4618 | 74 % | 64.0 | -0.23 [-0.48, +0.02] | +0.36 [-0.03, +0.75] | **-2.43 [-2.70, -2.16]** |
+| HotpotQA | question + sub-query | 4618 | 74 % | 77.7 | **-1.60 [-2.75, -0.44]** | +1.58 [-1.06, +4.21] | -1.40 [-3.20, +0.41] |
+| MuSiQue | sub-query | 3404 | 62 % | 34.1 | **-1.61 [-1.96, -1.26]** | **-1.18 [-1.58, -0.78]** | **-2.11 [-2.49, -1.73]** |
+| MuSiQue | question + sub-query | 3404 | 62 % | 39.4 | **-1.42 [-2.12, -0.72]** | **-2.63 [-3.04, -2.21]** | **-1.72 [-2.43, -1.00]** |
+| 2Wiki | sub-query | 3053 | 70 % | 56.9 | **-1.21 [-1.57, -0.84]** | **-1.19 [-1.47, -0.92]** | **-6.26 [-6.86, -5.65]** |
+| 2Wiki | question + sub-query | 3053 | 70 % | 74.2 | **-1.15 [-1.32, -0.97]** | **+2.58 [+2.24, +2.93]** | **-3.00 [-3.42, -2.58]** |
+
+**Answer-hit@3** (a top-3 passage contains the answer string; questions with a yes/no answer left out), the same contrasts.
+
+| dataset | input | frozen E5 | C1 | C2 − C1 | wrong − C1, equal size | G1 − C1 | A1 − C1 | A1 − G1 |
+|---|---|---|---|---|---|---|---|---|
+| HotpotQA | sub-query | 67.1 | 66.5 | +0.09 [-0.14, +0.32] | +0.03 [-0.22, +0.29] | **+0.34 [+0.15, +0.52]** | **+0.43 [+0.07, +0.79]** | +0.10 [-0.16, +0.35] |
+| HotpotQA | question + sub-query | 74.8 | 71.7 | +0.72 [-1.80, +3.24] | +1.18 [-0.88, +3.24] | **+2.40 [+0.11, +4.70]** | +1.45 [-0.85, +3.76] | **-0.95 [-1.79, -0.11]** |
+| MuSiQue | sub-query | 30.8 | 33.9 | +0.37 [-0.21, +0.94] | **-1.00 [-1.78, -0.22]** | **+0.59 [+0.20, +0.98]** | **+1.39 [+0.90, +1.88]** | **+0.80 [+0.21, +1.40]** |
+| MuSiQue | question + sub-query | 26.9 | 38.4 | +0.30 [-0.16, +0.77] | -0.71 [-1.67, +0.26] | -0.39 [-1.17, +0.39] | **+1.36 [+0.70, +2.02]** | **+1.75 [+1.16, +2.33]** |
+| 2Wiki | sub-query | 54.3 | 54.4 | **-0.51 [-0.81, -0.22]** | +0.20 [-0.22, +0.62] | +0.43 [-0.03, +0.88] | +0.16 [-0.28, +0.61] | -0.26 [-0.70, +0.17] |
+| 2Wiki | question + sub-query | 67.1 | 66.0 | -0.17 [-0.97, +0.64] | **-1.33 [-2.32, -0.35]** | **+4.02 [+3.72, +4.33]** | **+3.11 [+2.69, +3.53]** | **-0.92 [-1.19, -0.64]** |
+
 ## 13. Lucky answers read in full by two model judges
 
 100 lucky answers of the laptop baseline (50 per dataset), read by two language models with blind control items; no person checked the labels. FULL = the passages state every fact needed; PARTIAL = the fact that gives the answer is there, an earlier step is not; MENTION = the answer text occurs in another context; read = FULL or PARTIAL. Written by `extended_research/scripts/lucky_sheet.py score`.
@@ -285,7 +388,6 @@ The sheet itself, one row per answer: `extended_research/results/lucky_judged.md
 
 - 7. Larger agent (Search-R1 7B, 4-bit)
 - 10. Attention-weighted adapter on 2Wiki, live
-- 11. Which labels carry the training signal
 - 12. Closed-book rollouts
 - 14. RQ2 with modern embedders
 

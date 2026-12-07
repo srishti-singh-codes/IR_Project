@@ -380,7 +380,8 @@ attention variant its own development questions chose.
       the project defines it (correct, annotated evidence incomplete), is mostly an answer supported by text the
       annotation does not list, or a choice between two options (point 12 for 2Wiki), not a recalled fact. That would
       explain the RQ1 tie: the passages retrieved in lucky trajectories were useful to the agent, so filtering those
-      trajectories out removes usable training signal and little noise. This link is not tested.
+      trajectories out removes usable training signal and little noise. This link is not tested. (Tested later, point 24: not
+      supported; at equal size lucky trajectories are the weakest training data.)
       **Corrected in point 21:** "supported by text the annotation does not list" was more than the string test
       showed. Read in full, the support sits mostly in the annotated passages the agent did retrieve.
     - **Limits.** The string test is a normalised substring match: it can match by accident and does not show that the
@@ -502,6 +503,8 @@ attention variant its own development questions chose.
     - **For RQ1 (reading, mine; not tested).** It fits the tie better than point 19 did: in a lucky trajectory the
       retrieved passages are mostly annotated evidence or enough to answer, so its positives are no worse than a
       faithful trajectory's. Job 30b's four-cell comparison tests this directly.
+      **Tested in point 24 (22:20): not supported.** At equal size the lucky cell trains 1.0 to 1.9 points below the
+      faithful cell in four of six cells. The tie has another reason: lucky trajectories are too few to matter.
 
 22. **Queued: RQ2 with a modern embedder (job `30d_modern_embedder`, after 30c).** No result yet.
     - **Why.** Every retriever in RQ2 so far (E5, and Agentic-R and Critic-Embed in job 31) is a BERT-size encoder
@@ -544,6 +547,75 @@ attention variant its own development questions chose.
         metadata and changes nothing. The replay's new control flow ran end to end with made-up vectors on the Mac
         (a code check; it produces no result). This time the laptop check loaded one model and a handful of
         sentences. Not checked: speed and memory on the GPU.
+
+## 6 Dec, 22:20 — job 30 (adapter seeds, live) and job 30b (label ablations)
+
+23. **Live, over three training seeds, C1 and C2 give the same exact match; the report's 0.9-point lead of C2 was seed
+    noise** (job 30; MuSiQue, 2,000 test questions per run, adapters of seeds 1 and 2 next to seed 0; `SUMMARY.md`
+    section 1b).
+    - **Against no adapter (EM 19.4).** C1: 20.2, 21.1, 21.3 by seed, mean 20.9, +1.4 [+0.0, +2.8]. C2: 21.2, 21.6,
+      20.1, mean 20.9, +1.5 [+0.1, +2.8]. Evidence recall: +2.5 [+1.4, +3.5] and +1.9 [+0.8, +2.9]. So the adapter
+      gain is real and about 1.5 points, whichever filter.
+    - **C2 minus C1, EM.** +1.0, +0.4, −1.2 by seed; +0.1 [−0.8, +1.0] pooled (per-question mean over the seeds). One
+      seed in three has C1 ahead by more than the report had C2 ahead. Which single adapter's interval excludes zero
+      against the baseline also changes with the seed: C2 at seeds 0 and 1, C1 at seeds 1 and 2.
+    - **A small difference in what the correct answers are.** Per 100 questions C2 gives +0.8 faithful answers
+      [+0.0, +1.5] and −0.7 lucky ones [−1.4, +0.0] against C1; the lucky share of correct answers is 35 to 38 % for
+      C2 and 39 to 41 % for C1 in every seed (no adapter: 39.6 %). Both intervals touch zero, the faithful one is
+      absent in seed 2 (−0.2), and C2 does not retrieve more evidence (evidence complete: −0.1 [−1.0, +0.8]). I report
+      it and do not build on it.
+    - **Limits.** One dataset, three seeds; the pooled interval covers the choice of questions, not of seeds.
+    - **For the report.** Its live table had C2 as the one adapter with a significant EM gain on MuSiQue. With three
+      seeds that reads: both adapters gain about 1.5 points and do not differ.
+
+24. **Which labels carry the training signal: plausible wrong positives barely matter, wrong-answer trajectories train
+    almost as well as correct ones, and at equal size lucky trajectories are the worst training data** (job 30b;
+    replay Recall@3, rank-16 adapter, ten seeds, three datasets, both inputs; settings chosen once on C1's development
+    states and shared by every condition; `SUMMARY.md` section 11).
+    - **Label noise on gold labels.** A share of G1's positives replaced by a passage from ranks 11 to 50 of the
+      frozen retriever (wrong but plausible): at 10, 25 and 50 % replaced the change is between −2.4 and +1.2 points
+      over the six cells (HotpotQA sub-query is the most sensitive: −0.6, −1.0, −2.4; MuSiQue and 2Wiki sub-query stay
+      within ±0.6). At 100 % it is −3.2 to −8.9, below the frozen retriever. So the adapter tolerates a large share of
+      plausible wrong positives.
+    - **Why that matters for RQ1 (reading, mine).** Evidence filtering changes the share of positives that are
+      annotated evidence by 0.6 to 3.5 points (C1 45.5 / 33.0 / 40.9 %, C2 48.1 / 36.5 / 41.5 % on HotpotQA / MuSiQue /
+      2Wiki). The adapter does not react to a change of 25 points. The filter moves label quality by far too little to
+      be felt; this is the most direct explanation of the tie so far, and it is measured on gold labels with injected
+      noise, not on C1 and C2 themselves.
+    - **Wrong positives from the whole corpus destroy the adapter** (−2.5 to −24.4 at 10 %; at 50 % Recall@3 is below 1 point in five cells and
+      3.3 in the sixth). This is not ordinary noise tolerance: the negatives are the frozen retriever's top passages, so a random
+      positive tells the adapter to move every query away from its own neighbourhood, and because its loss is large it
+      dominates the update. There is no per-condition early stopping. I read these rows as a check that the
+      replacement works, not as a finding.
+    - **Wrong-answer trajectories** (the comparison of LRAT's Table 3). At equal size, training on trajectories with a
+      wrong answer is +0.2 / +1.3 on HotpotQA, −0.6 / −0.7 on MuSiQue and +0.3 / −1.1 on 2Wiki against C1 (sub-query
+      / question + sub-query; three of the six significantly below). No filter at all against C1: −0.5 to +1.2.
+      Answer correctness is worth at most about one point of Recall@3 and often nothing, as in LRAT.
+    - **The four cells answer × evidence, each cut to the smallest (380 to 459 trajectories).** Against the faithful
+      cell: lucky −1.4, +1.5 (n.s.), −1.0, −0.2 (n.s.), −1.3, −1.9: significantly below in four of six cells. Wrong
+      answer with complete evidence: never significantly below (+0.9 on HotpotQA sub-query, the rest within noise).
+      Wrong answer with incomplete evidence: below in two of six (−1.3 MuSiQue sub-query, −1.4 2Wiki question +
+      sub-query). So, per trajectory, evidence coverage separates good from bad training data better than answer
+      correctness does, and lucky trajectories are the weakest cell. **This is the first result in the project that
+      goes in the direction of the hypothesis.**
+    - **Why it does not rescue RQ1.** Lucky trajectories are 16 %, 27 % and 13 % of the correct ones, so C1 is mostly
+      faithful trajectories already, and C2 − C1 at full size stays at +0.1, −0.0 and −0.3 (sub-query). Training on
+      complete evidence whatever the answer (`E`) against C1: −0.2 to +0.4. And at about 400 trajectories every cell
+      is below the frozen retriever on HotpotQA and 2Wiki (faithful cell 61.3 against 63.9, 54.5 against 56.5), so the
+      cells differ in how much they hurt there. The share of annotated positives does not explain the order: the
+      wrong-and-incomplete cell has the lowest share (21 / 18 / 26 %) and trains better than the lucky cell on two
+      datasets. Eighteen contrasts were tested here.
+    - **Answer-bearing labels (`A1`: the newly shown passages that contain a gold answer string; needs the answers
+      only, like C1).** 62 to 74 % of these positives are annotated evidence. On Recall@3 of annotated evidence A1 is
+      0.2 to 1.6 points below gold labels (five of six significant). On answer-hit@3 (a top-3 passage contains the
+      answer string, which does not depend on the annotation, but is the criterion A1 is trained on) A1 is ahead of
+      C1 in all six cells, +0.2 to +3.1, four significant, and level with gold labels (−1.0 to +1.8, mixed sign). The
+      answer-bearing passages that are *not* annotated are clearly worse positives (−1.4 to −6.3 against A1).
+    - **Limits.** Replay only; one adapter size; the answer-hit measure favours A1 by construction; the cells are
+      small and the adapter hurts at that size on two datasets; no live run of any of these adapters.
+    - **For the three questions.** RQ1's tie now has a measured reason (the filter changes label quality by 1 to 4
+      points, the adapter needs tens of points to notice) and a measured exception at equal size (lucky is the worst
+      cell). A live test of an A1 adapter would be the natural next step and is not queued.
 
 ## What went wrong on 5 Dec (and what it cost)
 
@@ -589,3 +661,6 @@ queue (jobs 33 to 35, about 13 hours), so they no longer block anything.
   test of the new embedder loaded the whole corpus and the training trajectories next to the model, and the queue's
   processes were partly swapped out. The chunk that overlapped took 4.4 minutes, against 3.9 to 4.3 for the twelve
   before it; no result depends on timing. A check on the queue's machine should load only what it needs.
+- **Two time estimates of mine were off in opposite directions.** Job 30: I wrote 3.7 hours; it took 5.0 (16:31 to
+  21:30), because a run of 2,000 questions takes about 75 minutes with its overhead and not 55. Job 30b: I wrote
+  about 50 minutes; it took 18. Neither changed a result; the user was told 20:15 for job 30 and then 21:30.
