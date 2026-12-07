@@ -21,6 +21,7 @@
 | hotpotqa | test | e5_subquery_agentB2 | 500 / 2000 | 0.482 ± 0.044 | 0.611 | 0.863 ± 0.022 | 0.758 | 0.000 | 2.26 | 0.116 | tanush-laptop-rtx3070-wsl2 8.2 | 1 |
 | hotpotqa | test | e5_subquery_agentB2_adapter-C2_seed0 | 500 / 2000 | 0.474 ± 0.044 | 0.608 | 0.862 ± 0.023 | 0.764 | 0.002 | 2.26 | 0.122 | tanush-laptop-rtx3070-wsl2 8.2 | 1 |
 | hotpotqa | test | e5_subquery_blockgold | 2000 / 2000 | 0.147 ± 0.016 | 0.200 | 0.000 ± 0.000 | 0.000 | 0.147 | 2.68 | 1.000 | tanush-laptop-rtx3070-wsl2 14.6 | 1 |
+| hotpotqa | test | e5_subquery_emptysearch | 2000 / 2000 | 0.158 ± 0.016 | 0.218 | 0.000 ± 0.000 | 0.000 | 0.158 | 2.55 | 1.000 | tanush-laptop-rtx3070-wsl2 9.1 | 1 |
 | hotpotqa | test | e5_subquery_laptop | 2000 / 2000 | 0.460 ± 0.022 | 0.578 | 0.841 ± 0.012 | 0.716 | 0.001 | 2.00 | 0.137 | tanush-laptop-rtx3070-wsl2 8.9 | 1 |
 | hotpotqa | test | e5_subquery_norepeat | 2000 / 2000 | 0.447 ± 0.022 | 0.559 | 0.863 ± 0.011 | 0.750 | 0.001 | 2.13 | 0.120 | tanush-laptop-rtx3070-wsl2 11.5 | 1 |
 | hotpotqa | train | e5_subquery | 5000 / 5000 | 0.591 ± 0.014 | 0.670 | 0.835 ± 0.007 | 0.706 | 0.003 | 1.91 | 0.165 | tanush-laptop-rtx3070-wsl2 6.8 | 1 |
@@ -47,6 +48,7 @@
 | musique | test | e5_subquery_agentB2 | 500 / 2000 | 0.230 ± 0.037 | 0.319 | 0.494 ± 0.033 | 0.274 | 0.008 | 2.83 | 0.374 | tanush-laptop-rtx3070-wsl2 10.1 | 1 |
 | musique | test | e5_subquery_agentB2_adapter-C2_seed0 | 500 / 2000 | 0.230 ± 0.037 | 0.318 | 0.536 ± 0.031 | 0.274 | 0.002 | 2.85 | 0.330 | tanush-laptop-rtx3070-wsl2 10.3 | 1 |
 | musique | test | e5_subquery_blockgold | 2000 / 2000 | 0.046 ± 0.009 | 0.099 | 0.000 ± 0.000 | 0.000 | 0.046 | 2.83 | 1.000 | tanush-laptop-rtx3070-wsl2 16.7 | 1 |
+| musique | test | e5_subquery_emptysearch | 2000 / 2000 | 0.034 ± 0.008 | 0.087 | 0.000 ± 0.000 | 0.000 | 0.034 | 2.77 | 1.000 | tanush-laptop-rtx3070-wsl2 11.2 | 1 |
 | musique | test | e5_subquery_laptop | 2000 / 2000 | 0.195 ± 0.017 | 0.274 | 0.529 ± 0.015 | 0.254 | 0.006 | 2.62 | 0.396 | tanush-laptop-rtx3070-wsl2 12.1 | 1 |
 | musique | test | e5_subquery_norepeat | 2000 / 2000 | 0.184 ± 0.017 | 0.264 | 0.553 ± 0.015 | 0.284 | 0.004 | 2.72 | 0.344 | tanush-laptop-rtx3070-wsl2 15.7 | 1 |
 | musique | train | e5_subquery | 5000 / 5000 | 0.290 ± 0.013 | 0.370 | 0.630 ± 0.010 | 0.401 | 0.004 | 2.49 | 0.271 | tanush-laptop-rtx3070-wsl2 9.1 | 1 |

@@ -617,6 +617,58 @@ attention variant its own development questions chose.
       points, the adapter needs tens of points to notice) and a measured exception at equal size (lucky is the worst
       cell). A live test of an A1 adapter would be the natural next step and is not queued.
 
+## 7 Dec, 10:45 — job 30c (closed-book rollouts), jobs 30d and 30e (RQ2 with modern embedders)
+
+25. **With every search empty the agent still gets 15.8 % EM on HotpotQA, 3.4 % on MuSiQue and 18.4 % on 2Wiki; most
+    of that is choosing between two options, but 7.2 %, 3.3 % and 3.2 % of the other questions are answered from the
+    weights alone. "Not from memory" (points 19 and 21, the supplement) was too strong.** (Job 30c, 2,000 questions
+    per dataset, 2 h 25 min; SUMMARY section 12. Check: no passage was returned in any closed-book trajectory.)
+    - **Totals.** Normal EM 46.0 / 19.4 / 45.1; closed-book change −30.2 [−32.5, −28.0], −16.1 [−18.1, −14.3],
+      −26.6 [−29.1, −24.1]. The agent still searches 2.6 to 2.9 times and writes an answer in 92 to 97 % of cases.
+    - **Choices.** Yes/no questions and questions that name their answer: 63.3 % and 56.4 % closed-book on HotpotQA,
+      34.1 % and 36.8 % on 2Wiki. They are 195 of the 315 closed-book correct answers on HotpotQA and 334 of 369 on
+      2Wiki (2 of 67 on MuSiQue, which has 48 such questions).
+    - **Closed-book against gold blocked.** 15.8 against 14.7 on HotpotQA, 3.4 against 4.7 on MuSiQue: passages
+      without the annotated evidence are worth about as much as no passages at all.
+    - **The correction.** On the other questions the blocked agent had 0.7 % and 0.5 % EM when no shown passage held
+      the answer string, and I read that as "no recall". Closed-book, the same questions give 3.2 % and 2.1 %: the
+      agent recalls more when it is shown nothing than when it is shown passages without the answer. And where the
+      string was shown, closed-book EM is 21.8 % and 9.4 % (blocked: 34.1 % and 25.8 %), so those are questions the
+      agent more often knows anyway. Of the blocked-correct answers of this kind, 51 of 131 (39 %) and 26 of 90
+      (29 %) are also correct closed-book. For those the string test cannot tell reading from recall.
+    - **Lucky answers.** Of the lucky answers of the normal run (other questions only), 22.5 % (25 of 111) and 17.6 %
+      (26 of 148) are correct closed-book, against 11.7 % and 4.3 % of the faithful ones. So memory plays a larger
+      part in lucky answers than in faithful ones, and about four in five lucky answers still need the passages.
+      This fits the judges' count (point 21): about a third rest on a step that is not in the passages.
+    - **Limits.** One run per dataset, no seeds. "Correct closed-book" on a single greedy run undercounts what the
+      agent could recall on another sampling and counts guesses. 2Wiki has no blocked run yet (job 32d).
+
+26. **A modern embedder does not lose new evidence when the question is added, and attention-selected history still
+    does not beat the latest reasoning. The two embedders fine-tuned on agent trajectories (LRAT, ITER) are worse
+    than the untuned model they start from, on all three datasets and every input.** (Jobs 30d and 30e, replay of
+    the Table 1c search states, 2 h 02 min and 2 h 39 min; SUMMARY section 14. NewGoldRecall@3 unless said.)
+    - **Untuned Qwen3-Embedding-0.6B, 64 history tokens.** Sub-query alone: 63.9 / 34.6 / 68.3 (E5: 69.7 / 32.2 /
+      68.5). Adding the question: +3.4 [+2.6, +4.2], +0.1 [−0.6, +0.8], +1.1 [+0.4, +1.9]; with E5 it was +4.8,
+      −7.0 and −2.5. So the loss on MuSiQue and 2Wiki that the report called the largest effect is a property of
+      E5, not of the input. On Recall@3 the question adds 7 to 17 points on every dataset.
+    - **History.** The latest reasoning on top of the question: +2.0, −0.6 (n.s.), +1.1. Against random sentences
+      of the history it is +7.5, +7.5, +11.3, so the content matters. Attention sentences against the latest
+      reasoning: −0.3, +0.2, −0.3 (none significant) at 64 tokens, and −1.0, −0.6, −1.0 (all significant) at 256
+      tokens; on Recall@3 they are 0.5 to 1.6 below at 64 tokens. RQ2 is a tie or a small loss with this embedder
+      too. AgentIR's instruction format changes NewGoldRecall by −0.4, +1.2, −0.0 and lowers Recall@3 by 1.7 to 3.7.
+    - **LRAT and ITER.** Sub-query alone: LRAT 62.7 / 31.0 / 61.5, ITER 58.8 / 28.8 / 52.8, against 63.9 / 34.6 /
+      68.3 untuned. With the question LRAT loses 4.8 on MuSiQue and 8.1 on 2Wiki, like E5. ITER in its own trained
+      input (reasoning and earlier sub-queries): 62.9 / 27.4 / 51.7; against question + sub-query in the same
+      format it is −0.2, −0.4, +0.1 on NewGoldRecall and −4.7, −2.5, −3.9 on Recall@3, and attention sentences in
+      its reasoning slot change nothing (+0.1, −0.3, −0.1).
+    - **Limits.** Replay on logged search states of one agent, one run per cell, no retraining. LRAT and ITER were
+      trained on other agents, other corpora and longer documents, so this is an out-of-domain test of the
+      released weights and says nothing about their own benchmarks. Budgets are counted with each embedder's
+      tokenizer. No live run with any of these embedders.
+    - **For the three questions.** RQ2's conclusion (attention selection adds nothing over the latest reasoning)
+      holds with a second, stronger embedder. The report's statement that the input format is the largest effect
+      and that its direction depends on the dataset needs "with E5" added.
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about
@@ -664,3 +716,9 @@ queue (jobs 33 to 35, about 13 hours), so they no longer block anything.
 - **Two time estimates of mine were off in opposite directions.** Job 30: I wrote 3.7 hours; it took 5.0 (16:31 to
   21:30), because a run of 2,000 questions takes about 75 minutes with its overhead and not 55. Job 30b: I wrote
   about 50 minutes; it took 18. Neither changed a result; the user was told 20:15 for job 30 and then 21:30.
+- **"Not from memory" went further than the blocked run showed** (points 19 and 21, the supplement, a slide note).
+  The blocked run had 0.7 % and 0.5 % EM where no shown passage held the answer, and I concluded the agent does not
+  recall. That subset is selected (questions whose answer turns up elsewhere in the corpus were removed from it) and
+  the agent was reading unhelpful passages. The closed-book run (point 25) gives 3 to 7 % from the weights alone, and
+  29 to 39 % of the blocked-correct answers are also correct closed-book. Corrected on 7 Dec in the supplement, the
+  poster and the slide note.

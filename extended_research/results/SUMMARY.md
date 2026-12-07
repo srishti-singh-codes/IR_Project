@@ -150,6 +150,15 @@ The same logged search states as Table 1c. Demotion raises NewGoldRecall mechani
 | 128 | 72.9 | 72.9 | -0.0 [-0.6, +0.5] | 27.1 | 26.9 | -0.3 [-0.7, +0.3] |
 | 256 | 72.9 | 72.2 | **-0.7 [-1.3, -0.2]** | 27.1 | 26.8 | -0.4 [-0.9, +0.2] |
 
+**Other retrievers on the same search states** (NewGoldRecall@3).
+
+| retriever | HotpotQA B0 | B1 | B2 | B5 | B6 | B6 − B2 | MuSiQue B0 | B1 | B2 | B5 | B6 | B6 − B2 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| e5 (report) | 69.7 | 74.5 | 73.3 | 74.2 | 73.1 | -0.2 [-0.7, +0.3] | 32.2 | 25.2 | 26.8 | 25.7 | 27.1 | +0.3 [-0.2, +0.8] |
+| bm25 | 56.7 | 59.4 | 60.0 | 61.1 | 58.9 | **-1.1 [-1.6, -0.6]** | 29.5 | 28.8 | 29.7 | 30.6 | 29.3 | -0.4 [-0.9, +0.1] |
+| agentic-r | 52.2 | 71.2 | 72.9 | 71.8 | 72.4 | **-0.5 [-1.0, -0.0]** | 22.2 | 33.6 | 32.6 | 33.7 | 32.9 | +0.3 [-0.2, +0.7] |
+| critic-embed | 67.2 | 70.2 | 71.4 | 69.3 | 70.9 | **-0.5 [-0.9, -0.1]** | 33.9 | 30.6 | 31.9 | 30.7 | 31.7 | -0.2 [-0.6, +0.2] |
+
 
 ## 5. Evidence-blocked rollouts
 
@@ -327,6 +336,41 @@ Share of the positive slots that are annotated evidence (counted from the traini
 | 2Wiki | sub-query | 54.3 | 54.4 | **-0.51 [-0.81, -0.22]** | +0.20 [-0.22, +0.62] | +0.43 [-0.03, +0.88] | +0.16 [-0.28, +0.61] | -0.26 [-0.70, +0.17] |
 | 2Wiki | question + sub-query | 67.1 | 66.0 | -0.17 [-0.97, +0.64] | **-1.33 [-2.32, -0.35]** | **+4.02 [+3.72, +4.33]** | **+3.11 [+2.69, +3.53]** | **-0.92 [-1.19, -0.64]** |
 
+## 12. Closed-book rollouts
+
+Job 30c: every search returns nothing, the loop is otherwise unchanged. A correct answer can only come from the agent's own weights or from a guess. Paired with the laptop baseline and with the evidence-blocked run of the same questions.
+
+| dataset | questions | EM normal | EM gold passages blocked | EM every search empty | change against normal | wrote an answer | searches |
+|---|---|---|---|---|---|---|---|
+| HotpotQA | 2000 | 46.0 | 14.7 | 15.8 | -30.2 [-32.5, -28.0] | 96.7 % | 2.55 |
+| MuSiQue | 2000 | 19.4 | 4.7 | 3.4 | -16.1 [-18.1, -14.3] | 92.9 % | 2.77 |
+| 2Wiki | 2000 | 45.1 | — | 18.4 | -26.6 [-29.1, -24.1] | 92.0 % | 2.87 |
+
+Check: closed-book trajectories in which a passage was returned after all: HotpotQA 0, MuSiQue 0, 2Wiki 0.
+
+**By kind of question.** Cells are EM normal → gold passages blocked → every search empty.
+
+| dataset | yes/no answer | answer named in the question | all other questions | closed-book correct answers of the first two kinds |
+|---|---|---|---|---|
+| HotpotQA | 72.7 → 57.8 → 63.3 (n = 128) | 74.8 → 44.1 → 56.4 (n = 202) | 40.5 → 7.8 → 7.2 (n = 1670) | 195 of 315 |
+| MuSiQue | — → — → — (n = 0) | 16.7 → 6.2 → 4.2 (n = 48) | 19.5 → 4.6 → 3.3 (n = 1952) | 2 of 67 |
+| 2Wiki | 63.9 → — → 34.1 (n = 205) | 57.9 → — → 36.8 (n = 718) | 32.9 → — → 3.2 (n = 1077) | 334 of 369 |
+
+**Can the agent recall the answers it got in the normal run?** Questions of the third kind only (no yes/no answer, answer not named in the question).
+
+| dataset | lucky in the normal run | of those, correct closed-book | faithful in the normal run | of those, correct closed-book | correct closed-book, all | of those, also correct in the normal run |
+|---|---|---|---|---|---|---|
+| HotpotQA | 111 | 25 (22.5 %) | 565 | 66 (11.7 %) | 120 of 1670 | 91 |
+| MuSiQue | 148 | 26 (17.6 %) | 233 | 10 (4.3 %) | 65 of 1952 | 36 |
+| 2Wiki | 4 | 1 (25.0 %) | 350 | 23 (6.6 %) | 35 of 1077 | 24 |
+
+**Blocked run against closed-book, same questions of the third kind.** "String shown" = a gold answer string occurs in a passage the blocked agent was shown.
+
+| dataset | correct with gold blocked | of those, correct closed-book | string shown: questions | EM blocked | EM closed-book | string not shown: questions | EM blocked | EM closed-book |
+|---|---|---|---|---|---|---|---|---|
+| HotpotQA | 131 | 51 (38.9 %) | 358 | 34.1 | 21.8 | 1312 | 0.7 | 3.2 |
+| MuSiQue | 90 | 26 (28.9 %) | 318 | 25.8 | 9.4 | 1634 | 0.5 | 2.1 |
+
 ## 13. Lucky answers read in full by two model judges
 
 100 lucky answers of the laptop baseline (50 per dataset), read by two language models with blind control items; no person checked the labels. FULL = the passages state every fact needed; PARTIAL = the fact that gives the answer is there, an earlier step is not; MENTION = the answer text occurs in another context; read = FULL or PARTIAL. Written by `extended_research/scripts/lucky_sheet.py score`.
@@ -384,10 +428,165 @@ Annotated passages the trajectory retrieved, in the sample: HotpotQA 1 of 2: 50;
 
 The sheet itself, one row per answer: `extended_research/results/lucky_judged.md`.
 
+## 14. RQ2 with modern embedders
+
+Jobs 30d and 30e: the search states of Table 1c replayed with Qwen/Qwen3-Embedding-0.6B (instruction-following, last-token pooling), untuned, and with the two released fine-tunes of it that were trained on agent trajectories, LRAT and ITER. The history budget is counted with the embedder's tokenizer. E5 rows are the report's runs at the same budget.
+
+**The embedders side by side**, 64 history tokens, NewGoldRecall@3 in %. B0 = sub-query, B1 = question + sub-query, B2 = + current reasoning, B6 = + attention sentences; N7 = ITER's trained input.
+
+| embedder | HotpotQA B0 | B1 | B2 | B6 | N7 | MuSiQue B0 | B1 | B2 | B6 | N7 | 2Wiki B0 | B1 | B2 | B6 | N7 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| E5-base (report) | 69.7 | 74.5 | 73.3 | 73.1 | — | 32.2 | 25.2 | 26.8 | 27.1 | — | 68.5 | 66.0 | 63.9 | 62.9 | — |
+| Qwen3-Embedding-0.6B, untuned (job 30d) | 63.9 | 67.2 | 69.3 | 69.0 | — | 34.6 | 34.8 | 34.2 | 34.4 | — | 68.3 | 69.4 | 70.5 | 70.2 | — |
+| LRAT fine-tune of it (job 30e) | 62.7 | 63.4 | 64.1 | 63.8 | — | 31.0 | 26.3 | 26.2 | 26.1 | — | 61.5 | 53.4 | 52.9 | 52.9 | — |
+| ITER fine-tune of it (job 30e) | 58.8 | 60.4 | 61.3 | 60.5 | 62.9 | 28.8 | 27.4 | 27.4 | 27.2 | 27.4 | 52.8 | 44.2 | 45.8 | 46.0 | 51.7 |
+
+**Qwen3-Embedding-0.6B, untuned (job 30d), 64 history tokens.** NewGoldRecall@3 / Recall@3 in %. `r` rows: the history in the instruction and format AgentIR trains with. `N` rows: ITER's own instruction and input format.
+
+| input | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 | 2Wiki NGR | R@3 |
+|---|---|---|---|---|---|---|
+| E5, B0 | 69.7 | 64.2 | 32.2 | 32.2 | 68.5 | 56.8 |
+| E5, B1 | 74.5 | 78.5 | 25.2 | 33.8 | 66.0 | 71.9 |
+| B0 | 63.9 | 59.5 | 34.6 | 33.9 | 68.3 | 56.6 |
+| B1 | 67.2 | 72.1 | 34.8 | 41.0 | 69.4 | 73.1 |
+| B2 | 69.3 | 73.2 | 34.2 | 40.8 | 70.5 | 73.5 |
+| B3 | 67.3 | 70.8 | 31.9 | 38.4 | 68.1 | 70.4 |
+| B4 | 62.9 | 69.7 | 26.8 | 36.7 | 59.8 | 67.8 |
+| B5 | 67.7 | 71.9 | 34.8 | 39.8 | 69.9 | 71.9 |
+| B6 | 69.0 | 72.7 | 34.4 | 39.8 | 70.2 | 71.9 |
+| B2q | 67.9 | 71.7 | 33.6 | 40.1 | 70.6 | 71.6 |
+| B4q | 60.4 | 66.3 | 26.1 | 35.4 | 59.3 | 64.7 |
+| B6q | 67.5 | 70.2 | 33.7 | 38.2 | 70.3 | 69.0 |
+| B2r | 67.5 | 68.9 | 34.8 | 38.4 | 70.6 | 67.9 |
+| B3r | 66.6 | 67.5 | 33.7 | 37.2 | 69.7 | 66.7 |
+| B4r | 65.0 | 67.6 | 30.7 | 36.3 | 67.4 | 66.3 |
+| B5r | 65.1 | 61.3 | 34.7 | 34.2 | 68.8 | 57.7 |
+| B6r | 67.2 | 67.9 | 34.8 | 37.2 | 70.5 | 66.6 |
+
+| contrast | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 | 2Wiki NGR | R@3 |
+|---|---|---|---|---|---|---|
+| B1 - B0 (the question) | **+3.4 [+2.6, +4.2]** | **+12.6 [+11.8, +13.5]** | +0.1 [-0.6, +0.8] | **+7.2 [+6.5, +7.9]** | **+1.1 [+0.4, +1.9]** | **+16.5 [+15.8, +17.3]** |
+| B2 - B1 (current reasoning, on top of the question) | **+2.0 [+1.3, +2.7]** | **+1.1 [+0.5, +1.7]** | -0.6 [-1.2, +0.1] | -0.3 [-0.8, +0.3] | **+1.1 [+0.6, +1.7]** | **+0.4 [+0.0, +0.9]** |
+| B6 - B2 (attention sentences against current reasoning) | -0.3 [-0.7, +0.2] | **-0.5 [-0.9, -0.2]** | +0.2 [-0.3, +0.7] | **-1.0 [-1.4, -0.6]** | -0.3 [-0.7, +0.1] | **-1.6 [-2.0, -1.3]** |
+| B2q - B0 (current reasoning, no question) | **+4.1 [+3.3, +4.9]** | **+12.2 [+11.4, +13.1]** | **-1.0 [-1.8, -0.3]** | **+6.2 [+5.6, +6.9]** | **+2.3 [+1.6, +3.1]** | **+15.0 [+14.3, +15.8]** |
+| B2q - B4q (current reasoning against random sentences) | **+7.5 [+6.7, +8.4]** | **+5.4 [+4.8, +6.1]** | **+7.5 [+6.7, +8.3]** | **+4.7 [+4.1, +5.3]** | **+11.3 [+10.4, +12.2]** | **+6.9 [+6.3, +7.6]** |
+| B2r - B0 (current reasoning in the reasoning format) | **+3.6 [+2.9, +4.4]** | **+9.4 [+8.7, +10.1]** | +0.2 [-0.4, +0.8] | **+4.5 [+3.9, +5.2]** | **+2.3 [+1.7, +2.9]** | **+11.3 [+10.7, +12.0]** |
+| B2r - B2q (the format alone) | -0.4 [-1.0, +0.2] | **-2.8 [-3.4, -2.3]** | **+1.2 [+0.7, +1.8]** | **-1.7 [-2.2, -1.2]** | -0.0 [-0.6, +0.5] | **-3.7 [-4.2, -3.2]** |
+| B2r - B4r (current reasoning against random sentences, reasoning format) | **+2.5 [+1.9, +3.1]** | **+1.3 [+0.7, +1.9]** | **+4.1 [+3.5, +4.7]** | **+2.1 [+1.5, +2.6]** | **+3.1 [+2.6, +3.7]** | **+1.6 [+1.0, +2.1]** |
+| B6r - B2r (attention sentences against current reasoning, reasoning format) | -0.3 [-0.7, +0.1] | **-1.0 [-1.4, -0.6]** | -0.0 [-0.4, +0.3] | **-1.2 [-1.5, -0.8]** | -0.0 [-0.3, +0.3] | **-1.3 [-1.7, -0.9]** |
+
+**LRAT fine-tune of it (job 30e), 64 history tokens.** NewGoldRecall@3 / Recall@3 in %. `r` rows: the history in the instruction and format AgentIR trains with. `N` rows: ITER's own instruction and input format.
+
+| input | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 | 2Wiki NGR | R@3 |
+|---|---|---|---|---|---|---|
+| E5, B0 | 69.7 | 64.2 | 32.2 | 32.2 | 68.5 | 56.8 |
+| E5, B1 | 74.5 | 78.5 | 25.2 | 33.8 | 66.0 | 71.9 |
+| B0 | 62.7 | 58.6 | 31.0 | 30.4 | 61.5 | 53.6 |
+| B1 | 63.4 | 68.5 | 26.3 | 32.4 | 53.4 | 59.1 |
+| B2 | 64.1 | 69.4 | 26.2 | 33.6 | 52.9 | 60.5 |
+| B3 | 60.4 | 65.9 | 23.2 | 30.9 | 47.2 | 55.0 |
+| B4 | 57.3 | 65.1 | 20.1 | 29.5 | 43.1 | 52.6 |
+| B5 | 63.4 | 68.8 | 26.2 | 32.6 | 52.6 | 59.0 |
+| B6 | 63.8 | 68.5 | 26.1 | 32.9 | 52.9 | 59.4 |
+| B2q | 61.5 | 66.7 | 26.0 | 33.5 | 53.6 | 59.3 |
+| B4q | 55.4 | 61.5 | 20.3 | 28.9 | 44.2 | 51.7 |
+| B6q | 61.7 | 64.5 | 26.4 | 31.8 | 54.3 | 57.5 |
+| B2r | 63.4 | 67.5 | 27.5 | 33.4 | 57.0 | 60.5 |
+| B3r | 60.8 | 64.0 | 25.8 | 31.4 | 52.6 | 56.0 |
+| B4r | 58.2 | 63.1 | 22.5 | 30.0 | 50.1 | 54.7 |
+| B5r | 62.0 | 58.8 | 28.1 | 28.8 | 57.4 | 51.5 |
+| B6r | 63.1 | 65.3 | 27.7 | 32.1 | 57.5 | 58.9 |
+
+| contrast | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 | 2Wiki NGR | R@3 |
+|---|---|---|---|---|---|---|
+| B1 - B0 (the question) | +0.7 [-0.5, +1.9] | **+9.8 [+8.8, +10.8]** | **-4.8 [-5.7, -3.8]** | **+2.0 [+1.2, +2.7]** | **-8.1 [-9.2, -7.1]** | **+5.5 [+4.6, +6.4]** |
+| B2 - B1 (current reasoning, on top of the question) | +0.8 [-0.1, +1.6] | **+0.9 [+0.2, +1.6]** | -0.1 [-0.8, +0.6] | **+1.2 [+0.6, +1.8]** | -0.5 [-1.2, +0.2] | **+1.4 [+0.8, +2.0]** |
+| B6 - B2 (attention sentences against current reasoning) | -0.3 [-0.8, +0.2] | **-0.9 [-1.3, -0.5]** | -0.1 [-0.6, +0.4] | **-0.7 [-1.1, -0.3]** | +0.1 [-0.5, +0.6] | **-1.1 [-1.5, -0.6]** |
+| B2q - B0 (current reasoning, no question) | **-1.1 [-2.3, -0.0]** | **+8.0 [+7.0, +9.0]** | **-5.0 [-5.9, -4.2]** | **+3.1 [+2.4, +3.9]** | **-7.9 [-8.9, -6.8]** | **+5.7 [+4.8, +6.6]** |
+| B2q - B4q (current reasoning against random sentences) | **+6.1 [+5.2, +6.9]** | **+5.1 [+4.4, +5.8]** | **+5.7 [+5.0, +6.5]** | **+4.6 [+3.9, +5.2]** | **+9.4 [+8.5, +10.3]** | **+7.6 [+6.8, +8.3]** |
+| B2r - B0 (current reasoning in the reasoning format) | +0.8 [-0.3, +1.8] | **+8.8 [+7.9, +9.8]** | **-3.5 [-4.4, -2.7]** | **+3.0 [+2.4, +3.7]** | **-4.5 [-5.4, -3.6]** | **+6.9 [+6.1, +7.7]** |
+| B2r - B2q (the format alone) | **+1.9 [+1.1, +2.7]** | **+0.8 [+0.2, +1.5]** | **+1.5 [+0.8, +2.1]** | -0.1 [-0.6, +0.4] | **+3.4 [+2.6, +4.2]** | **+1.2 [+0.6, +1.8]** |
+| B2r - B4r (current reasoning against random sentences, reasoning format) | **+5.2 [+4.5, +6.0]** | **+4.4 [+3.7, +5.0]** | **+5.0 [+4.3, +5.8]** | **+3.4 [+2.8, +4.1]** | **+6.9 [+6.0, +7.7]** | **+5.7 [+5.1, +6.4]** |
+| B6r - B2r (attention sentences against current reasoning, reasoning format) | -0.3 [-0.9, +0.2] | **-2.2 [-2.7, -1.8]** | +0.2 [-0.3, +0.7] | **-1.3 [-1.7, -0.8]** | +0.5 [-0.1, +1.1] | **-1.5 [-2.0, -1.1]** |
+
+**ITER fine-tune of it (job 30e), 64 history tokens.** NewGoldRecall@3 / Recall@3 in %. `r` rows: the history in the instruction and format AgentIR trains with. `N` rows: ITER's own instruction and input format.
+
+| input | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 | 2Wiki NGR | R@3 |
+|---|---|---|---|---|---|---|
+| E5, B0 | 69.7 | 64.2 | 32.2 | 32.2 | 68.5 | 56.8 |
+| E5, B1 | 74.5 | 78.5 | 25.2 | 33.8 | 66.0 | 71.9 |
+| B0 | 58.8 | 53.7 | 28.8 | 27.3 | 52.8 | 43.5 |
+| B1 | 60.4 | 64.0 | 27.4 | 30.8 | 44.2 | 48.0 |
+| B2 | 61.3 | 62.7 | 27.4 | 30.1 | 45.8 | 48.0 |
+| B3 | 59.0 | 60.2 | 25.9 | 28.6 | 43.5 | 44.6 |
+| B4 | 54.5 | 60.7 | 20.8 | 28.0 | 36.3 | 44.3 |
+| B5 | 60.2 | 64.5 | 27.3 | 31.0 | 43.8 | 48.2 |
+| B6 | 60.5 | 61.6 | 27.2 | 29.6 | 46.0 | 47.2 |
+| B2q | 59.5 | 61.2 | 26.7 | 30.3 | 46.0 | 47.7 |
+| B4q | 52.6 | 57.3 | 20.3 | 27.1 | 36.2 | 43.0 |
+| B6q | 58.8 | 59.1 | 26.7 | 28.8 | 46.1 | 46.0 |
+| N0, own format: sub-query only | 58.6 | 53.2 | 27.6 | 25.9 | 50.8 | 41.6 |
+| N1, own format: question + sub-query | 63.1 | 62.8 | 27.8 | 28.8 | 51.6 | 48.5 |
+| N2, own format: + the turn's reasoning | 63.2 | 61.4 | 27.0 | 27.7 | 51.3 | 47.8 |
+| N3, own format: + earlier sub-queries | 63.1 | 58.4 | 27.8 | 26.4 | 52.0 | 44.6 |
+| N7, own format: reasoning + earlier sub-queries (the trained input) | 62.9 | 58.0 | 27.4 | 26.3 | 51.7 | 44.5 |
+| N7b2, … reasoning slot = current reasoning at the budget | 63.0 | 58.1 | 27.7 | 26.6 | 51.8 | 44.6 |
+| N7b4, … reasoning slot = random sentences | 62.4 | 59.3 | 26.4 | 26.7 | 50.9 | 46.0 |
+| N7b6, … reasoning slot = attention sentences | 63.1 | 58.1 | 27.4 | 26.2 | 51.7 | 44.5 |
+
+| contrast | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 | 2Wiki NGR | R@3 |
+|---|---|---|---|---|---|---|
+| B1 - B0 (the question) | **+1.5 [+0.5, +2.7]** | **+10.3 [+9.4, +11.4]** | **-1.4 [-2.3, -0.5]** | **+3.5 [+2.8, +4.2]** | **-8.6 [-9.6, -7.5]** | **+4.5 [+3.6, +5.4]** |
+| B2 - B1 (current reasoning, on top of the question) | +0.9 [-0.0, +1.8] | **-1.4 [-2.1, -0.6]** | -0.1 [-0.8, +0.7] | **-0.6 [-1.3, -0.0]** | **+1.6 [+0.8, +2.5]** | +0.0 [-0.6, +0.7] |
+| B6 - B2 (attention sentences against current reasoning) | **-0.8 [-1.4, -0.3]** | **-1.1 [-1.6, -0.7]** | -0.2 [-0.7, +0.3] | **-0.5 [-1.0, -0.1]** | +0.1 [-0.4, +0.7] | **-0.8 [-1.3, -0.4]** |
+| B2q - B0 (current reasoning, no question) | +0.7 [-0.3, +1.8] | **+7.5 [+6.6, +8.5]** | **-2.1 [-2.9, -1.3]** | **+3.0 [+2.3, +3.7]** | **-6.8 [-7.8, -5.8]** | **+4.2 [+3.3, +5.0]** |
+| B2q - B4q (current reasoning against random sentences) | **+6.9 [+6.0, +7.8]** | **+3.9 [+3.2, +4.7]** | **+6.4 [+5.6, +7.2]** | **+3.2 [+2.5, +3.8]** | **+9.8 [+8.9, +10.7]** | **+4.7 [+4.0, +5.5]** |
+| N1 - N0 (own format: the question) | **+4.5 [+3.7, +5.4]** | **+9.6 [+8.7, +10.5]** | +0.2 [-0.4, +0.8] | **+2.9 [+2.3, +3.5]** | **+0.8 [+0.0, +1.6]** | **+6.9 [+6.1, +7.6]** |
+| N2 - N1 (own format: the turn's reasoning) | +0.1 [-0.6, +0.8] | **-1.3 [-2.0, -0.7]** | **-0.8 [-1.4, -0.2]** | **-1.1 [-1.6, -0.6]** | -0.3 [-0.8, +0.4] | **-0.6 [-1.1, -0.1]** |
+| N3 - N1 (own format: earlier sub-queries) | -0.0 [-0.4, +0.3] | **-4.4 [-4.9, -4.0]** | -0.0 [-0.4, +0.4] | **-2.4 [-2.8, -2.0]** | **+0.4 [+0.1, +0.8]** | **-3.8 [-4.2, -3.4]** |
+| N7 - N1 (own format: reasoning and earlier sub-queries) | -0.2 [-0.9, +0.5] | **-4.7 [-5.5, -4.0]** | -0.4 [-1.0, +0.2] | **-2.5 [-3.0, -1.9]** | +0.1 [-0.5, +0.7] | **-3.9 [-4.5, -3.3]** |
+| N7b2 - N7b4 (own format: current reasoning against random sentences) | **+0.7 [+0.2, +1.2]** | **-1.2 [-1.8, -0.7]** | **+1.3 [+0.8, +1.8]** | -0.1 [-0.5, +0.3] | **+0.9 [+0.4, +1.4]** | **-1.4 [-1.9, -0.9]** |
+| N7b6 - N7b2 (own format: attention sentences against current reasoning) | +0.1 [-0.3, +0.5] | -0.0 [-0.4, +0.4] | -0.3 [-0.7, +0.1] | **-0.4 [-0.7, -0.1]** | -0.1 [-0.4, +0.3] | -0.1 [-0.4, +0.3] |
+| N7 - B0 (the trained input against the sub-query with the generic instruction) | **+4.1 [+3.0, +5.1]** | **+4.3 [+3.4, +5.3]** | **-1.4 [-2.2, -0.6]** | **-0.9 [-1.6, -0.3]** | **-1.1 [-2.0, -0.3]** | **+1.0 [+0.3, +1.8]** |
+| N1 - B1 (question + sub-query: own format against the generic one) | **+2.7 [+1.8, +3.6]** | **-1.2 [-2.0, -0.4]** | +0.4 [-0.3, +1.2] | **-2.0 [-2.6, -1.3]** | **+7.3 [+6.4, +8.2]** | +0.5 [-0.3, +1.2] |
+
+**Qwen3-Embedding-0.6B, untuned (job 30d), 256 history tokens.** NewGoldRecall@3 / Recall@3 in %. `r` rows: the history in the instruction and format AgentIR trains with. `N` rows: ITER's own instruction and input format.
+
+| input | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 | 2Wiki NGR | R@3 |
+|---|---|---|---|---|---|---|
+| E5, B0 | 69.7 | 64.2 | 32.2 | 32.2 | — | — |
+| E5, B1 | 74.5 | 78.5 | 25.2 | 33.8 | — | — |
+| B0 | 63.9 | 59.5 | 34.6 | 33.8 | 68.3 | 56.6 |
+| B1 | 67.2 | 72.1 | 34.9 | 41.1 | 69.4 | 73.1 |
+| B2 | 69.5 | 73.1 | 34.4 | 40.6 | 70.6 | 73.4 |
+| B3 | 63.3 | 68.3 | 27.7 | 35.4 | 63.6 | 68.1 |
+| B4 | 63.8 | 70.7 | 26.7 | 37.4 | 60.8 | 70.1 |
+| B5 | 67.7 | 71.9 | 34.8 | 39.9 | 70.2 | 72.2 |
+| B6 | 68.5 | 72.8 | 33.7 | 39.6 | 69.7 | 73.7 |
+| B2q | 68.4 | 71.9 | 33.7 | 39.8 | 70.8 | 71.6 |
+| B4q | 62.3 | 69.5 | 26.9 | 37.5 | 60.8 | 68.8 |
+| B6q | 67.4 | 71.0 | 33.2 | 38.4 | 69.3 | 72.6 |
+| B2r | 67.6 | 68.8 | 35.0 | 38.2 | 70.5 | 67.8 |
+| B3r | 65.2 | 67.1 | 30.9 | 35.8 | 67.7 | 66.4 |
+| B4r | 65.1 | 69.4 | 30.4 | 37.7 | 67.3 | 69.1 |
+| B5r | 65.2 | 61.4 | 34.5 | 34.1 | 69.0 | 57.9 |
+| B6r | 67.3 | 69.1 | 34.3 | 37.4 | 70.0 | 70.9 |
+
+| contrast | HotpotQA NGR | R@3 | MuSiQue NGR | R@3 | 2Wiki NGR | R@3 |
+|---|---|---|---|---|---|---|
+| B1 - B0 (the question) | **+3.3 [+2.5, +4.2]** | **+12.6 [+11.8, +13.5]** | +0.3 [-0.4, +1.0] | **+7.3 [+6.6, +8.0]** | **+1.0 [+0.3, +1.8]** | **+16.5 [+15.7, +17.2]** |
+| B2 - B1 (current reasoning, on top of the question) | **+2.3 [+1.5, +3.0]** | **+1.0 [+0.4, +1.6]** | -0.6 [-1.2, +0.1] | **-0.6 [-1.1, -0.0]** | **+1.3 [+0.7, +1.8]** | +0.4 [-0.1, +0.8] |
+| B6 - B2 (attention sentences against current reasoning) | **-1.0 [-1.5, -0.6]** | **-0.3 [-0.7, -0.0]** | **-0.6 [-1.1, -0.2]** | **-0.9 [-1.3, -0.6]** | **-1.0 [-1.4, -0.6]** | +0.3 [-0.1, +0.6] |
+| B2q - B0 (current reasoning, no question) | **+4.6 [+3.8, +5.4]** | **+12.4 [+11.6, +13.2]** | **-1.0 [-1.7, -0.3]** | **+5.9 [+5.3, +6.6]** | **+2.5 [+1.8, +3.2]** | **+15.1 [+14.3, +15.8]** |
+| B2q - B4q (current reasoning against random sentences) | **+6.1 [+5.3, +6.9]** | **+2.4 [+1.9, +3.0]** | **+6.7 [+6.0, +7.5]** | **+2.2 [+1.7, +2.8]** | **+10.0 [+9.2, +10.8]** | **+2.9 [+2.3, +3.4]** |
+| B2r - B0 (current reasoning in the reasoning format) | **+3.7 [+3.0, +4.5]** | **+9.3 [+8.5, +10.0]** | +0.4 [-0.3, +1.0] | **+4.3 [+3.7, +4.9]** | **+2.1 [+1.5, +2.8]** | **+11.3 [+10.6, +11.9]** |
+| B2r - B2q (the format alone) | **-0.8 [-1.4, -0.2]** | **-3.2 [-3.7, -2.6]** | **+1.3 [+0.8, +1.8]** | **-1.6 [-2.1, -1.1]** | -0.3 [-0.8, +0.2] | **-3.8 [-4.3, -3.3]** |
+| B2r - B4r (current reasoning against random sentences, reasoning format) | **+2.6 [+2.0, +3.2]** | **-0.7 [-1.2, -0.1]** | **+4.6 [+4.0, +5.2]** | **+0.5 [+0.0, +1.0]** | **+3.2 [+2.7, +3.7]** | **-1.2 [-1.7, -0.7]** |
+| B6r - B2r (attention sentences against current reasoning, reasoning format) | -0.3 [-0.7, +0.1] | +0.3 [-0.1, +0.7] | **-0.7 [-1.1, -0.3]** | **-0.8 [-1.1, -0.4]** | **-0.4 [-0.8, -0.0]** | **+3.1 [+2.7, +3.5]** |
+
+
 ## Not finished yet
 
 - 7. Larger agent (Search-R1 7B, 4-bit)
 - 10. Attention-weighted adapter on 2Wiki, live
-- 12. Closed-book rollouts
-- 14. RQ2 with modern embedders
 

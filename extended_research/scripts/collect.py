@@ -602,7 +602,7 @@ section("11. Which labels carry the training signal", labels(),
 
 # ------------------------------------------------------------------ 12. closed-book rollouts (job 30c)
 def closed_book() -> list[str] | None:
-    rows, kinds, mem, leaks, missing = [], [], [], [], []
+    rows, kinds, mem, blk, leaks, missing = [], [], [], [], [], []
     pct = lambda a: f"{100 * a.mean():.1f}" if len(a) else "—"  # noqa: E731
     for x in ("hotpotqa", "musique", "twowiki"):
         files = {"empty": AGG / f"{x}_test_e5_subquery_emptysearch.jsonl.gz", "blocked": AGG / f"{x}_test_e5_subquery_blockgold.jsonl.gz",
@@ -633,6 +633,11 @@ def closed_book() -> list[str] | None:
         lk, fa = (kind == "lucky") & rest, (kind == "faithful") & rest
         mem.append(f"| {NAME[x]} | {int(lk.sum())} | {int(eme[lk].sum())} ({pct(eme[lk])} %) | {int(fa.sum())} | {int(eme[fa].sum())} ({pct(eme[fa])} %) | "
                    f"{int(eme[rest].sum())} of {int(rest.sum())} | {int((eme[rest] * emn[rest]).sum())} |")
+        if emb is not None:                                        # the blocked run of the same questions, split by the string test
+            sh = np.array([_shown(rec["blocked"][i]) for i in q])
+            bc = (emb == 1) & rest
+            blk.append(f"| {NAME[x]} | {int(bc.sum())} | {int(eme[bc].sum())} ({pct(eme[bc])} %) | {int((rest & sh).sum())} | {pct(emb[rest & sh])} | {pct(eme[rest & sh])} | "
+                       f"{int((rest & ~sh).sum())} | {pct(emb[rest & ~sh])} | {pct(eme[rest & ~sh])} |")
     if not rows:
         return None
     return ["| dataset | questions | EM normal | EM gold passages blocked | EM every search empty | change against normal | wrote an answer | searches |", "|---|---|---|---|---|---|---|---|"] + rows + [
@@ -641,7 +646,10 @@ def closed_book() -> list[str] | None:
             "| dataset | yes/no answer | answer named in the question | all other questions | closed-book correct answers of the first two kinds |", "|---|---|---|---|---|"] + kinds + [
             "", "**Can the agent recall the answers it got in the normal run?** Questions of the third kind only (no yes/no answer, answer not named in the question).", "",
             "| dataset | lucky in the normal run | of those, correct closed-book | faithful in the normal run | of those, correct closed-book | correct closed-book, all | of those, also correct in the normal run |",
-            "|---|---|---|---|---|---|---|"] + mem
+            "|---|---|---|---|---|---|---|"] + mem + ([
+            "", "**Blocked run against closed-book, same questions of the third kind.** \"String shown\" = a gold answer string occurs in a passage the blocked agent was shown.", "",
+            "| dataset | correct with gold blocked | of those, correct closed-book | string shown: questions | EM blocked | EM closed-book | string not shown: questions | EM blocked | EM closed-book |",
+            "|---|---|---|---|---|---|---|---|---|"] + blk if blk else [])
 
 
 section("12. Closed-book rollouts", closed_book(),
