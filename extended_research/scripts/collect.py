@@ -731,6 +731,60 @@ section("14. RQ2 with modern embedders", modern(),
         "and with the two released fine-tunes of it that were trained on agent trajectories, LRAT and ITER. The history budget is counted with the "
         "embedder's tokenizer. E5 rows are the report's runs at the same budget.")
 
+# ------------------------------------------------------------------ 15. equivalence: is "not significant" also "the same"?
+T90 = {2: 6.314, 3: 2.920, 4: 2.353, 5: 2.132, 6: 2.015, 7: 1.943, 8: 1.895, 9: 1.860, 10: 1.833}   # Student t, 95 %, by number of values
+EPS_R3, EPS_EM = 0.5, 1.0                              # margins in points, taken from the methodological audit of 7 Dec
+
+
+def equivalence() -> list[str] | None:
+    verdict = lambda lo, hi, e: "equivalent" if (lo > -e and hi < e) else ("different" if (lo > 0 or hi < 0) and (lo >= e or hi <= -e) else "undecided")  # noqa: E731
+    rows = []
+    for x in DS + ("twowiki",):
+        r = J(XR / "e2_seeds10_all0" / f"e2_{x}.json")
+        if not r:
+            continue
+        c = r["modes"]["q"]["conditions"]
+        for a_, b_ in (("C1", "C2"), ("C1-size-matched", "C2")):
+            ca, cb = find(c, a_), find(c, b_)
+            if not ca or not cb:
+                continue
+            sa = {run["seed"]: run["r3"] for run in ca["runs"]}
+            df = np.array([100 * (run["r3"] - sa[run["seed"]]) for run in cb["runs"] if run["seed"] in sa])
+            if len(df) < 2:
+                continue
+            se = df.std(ddof=1) / np.sqrt(len(df))
+            lo, hi = df.mean() - T90[len(df)] * se, df.mean() + T90[len(df)] * se
+            rows.append(f"| {NAME[x]} | adapter, Recall@3, {len(df)} seeds | {b_} − {a_} | {df.mean():+.2f} | [{lo:+.2f}, {hi:+.2f}] | ±{EPS_R3} | "
+                        f"**{verdict(lo, hi, EPS_R3)}** | {2.8 * df.std(ddof=1) / np.sqrt(len(df)):.2f} |")
+    # live exact match, MuSiQue, three training seeds: resample seeds, then questions
+    em = {}
+    for cnd in ("C1", "C2"):
+        for sd in range(10):
+            f = AGG / f"musique_test_e5_subquery_adapter-{cnd}_seed{sd}.jsonl.gz"
+            if f.exists():
+                with gzip.open(f, "rt", encoding="utf-8") as fh:
+                    em[(cnd, sd)] = {r["qid"]: label_trajectory(r)["em"] for r in map(json.loads, (l for l in fh if l.strip()))}
+    seeds = sorted(sd for (cnd, sd) in em if cnd == "C1" and ("C2", sd) in em)
+    if len(seeds) >= 2:
+        q = sorted(set.intersection(*[set(em[(cnd, sd)]) for cnd in ("C1", "C2") for sd in seeds]))
+        D = np.array([[100 * (em[("C2", sd)][i] - em[("C1", sd)][i]) for i in q] for sd in seeds])     # seeds x questions
+        rng = np.random.default_rng(0)
+        bs = np.array([D[rng.integers(0, len(seeds), len(seeds))][:, rng.integers(0, len(q), len(q))].mean() for _ in range(4000)])
+        lo, hi = np.percentile(bs, [5, 95])
+        rows.append(f"| MuSiQue | live, exact match, {len(seeds)} seeds × {len(q)} questions | C2 − C1 | {D.mean():+.2f} | [{lo:+.2f}, {hi:+.2f}] | ±{EPS_EM} | "
+                    f"**{verdict(lo, hi, EPS_EM)}** | {2.8 * bs.std():.2f} |")
+    if not rows:
+        return None
+    return ["| dataset | comparison | contrast | mean (points) | 90 % interval | margin | verdict | smallest detectable effect |", "|---|---|---|---|---|---|---|---|"] + rows
+
+
+section("15. Equivalence tests for RQ1", equivalence(),
+        "Two one-sided tests: C2 and C1 are called equivalent when the 90 % interval of their difference lies inside the margin (±0.5 points of "
+        "Recall@3 in replay, ±1.0 point of exact match live; the margins come from the audit of 7 Dec and were fixed before this table was computed, "
+        "but after the results were known, so this is not a pre-registered test). Replay intervals are over training seeds (Student t); the live "
+        "interval resamples training seeds and then questions. `undecided` = the interval is too wide to call the two the same or different. "
+        "Smallest detectable effect = 2.8 standard errors (5 % two-sided, 80 % power).")
+
 if pending:
     L += ["## Not finished yet", ""] + [f"- {p}" for p in pending] + [""]
 OUT.mkdir(parents=True, exist_ok=True)

@@ -732,6 +732,37 @@ the server process is gone and keeps the log of each attempt; it runs after job 
 files before the error was noticed). `todo/pull_results.sh` now tries each copy three times and exits 1 if one
 never succeeded.
 
+## 8 Dec, 02:00 — job 36 failed; a methodological audit; equivalence tests; jobs 38 to 40 queued
+
+**Job 36 (7B agent retry) failed after one minute, and the 7B agent is recorded as not feasible on this setup.**
+`vllm-bnb-plugin` 0.0.3 does not import under the laptop's vLLM 0.22.1 (`cannot import name 'hf_api'`), and because
+vLLM loads plugins at start-up no agent server could start while it was installed, the 3B one included. The plugin
+was removed by hand on 8 Dec (`uv pip uninstall vllm-bnb-plugin`); `vllm serve` starts again. Why job 32b failed
+is still unknown. Running the 7B agent would need a newer vLLM, which would change the engine version against
+every earlier results table. No larger agent was tested; this stays the main open limit.
+
+31. **C1 and C2 are equivalent within half a point on HotpotQA and MuSiQue; on 2Wiki and in the live comparison the
+    data cannot say.** (Analysis of existing runs, no new training; SUMMARY section 15.) An outside audit of the
+    project (7 Dec) pointed out that "the interval contains zero" is not "the two are the same". Two one-sided
+    tests with its margins, ±0.5 points of Recall@3 in replay and ±1.0 point of exact match live, 90 % intervals:
+    - Adapter, ten training seeds, interval over seeds. HotpotQA: C2 − C1 +0.09 [−0.06, +0.23], against
+      size-matched C1 +0.29 [+0.09, +0.49]. MuSiQue: −0.00 [−0.29, +0.28] and −0.09 [−0.28, +0.10]. All four inside
+      ±0.5: equivalent. 2Wiki: −0.29 [−0.51, −0.08] and −0.23 [−0.50, +0.04]: undecided, the lower ends touch the
+      margin (C2 is if anything slightly worse there).
+    - Live exact match on MuSiQue, three training seeds, resampling seeds and then questions: +0.05
+      [−1.30, +1.38] against ±1.0: undecided. Three seeds resolve about 2.3 points, not one.
+    - **Limits.** The margins were fixed before this table was computed but after the results were known, so this
+      is not a pre-registered test. One adapter size; replay.
+    - **For the report.** "Tie" can be replaced by "equivalent within 0.5 points of Recall@3" for the adapter on
+      HotpotQA and MuSiQue, and by nothing stronger than "no difference detected" for 2Wiki and for live EM.
+
+**Queued from the audit (cheap ones only):** job 38, the earlier sub-queries as retrieval history (ITER's
+recommendation; new inputs B7 and B7q in `history/replay.py`, smoke-tested on 60 questions); job 39, two more
+training seeds of the 2Wiki live comparison of job 32c; job 40, three more seeds of both-tower fine-tuning on
+MuSiQue. **Not queued:** a human evidence audit (nobody on the team can annotate), BrowseComp-Plus (another team's
+study), a Wikipedia-scale corpus, trajectories regenerated per retriever, MuSiQue-Full, and the 7B agent: each
+needs days, new data or other hardware.
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about
