@@ -30,6 +30,7 @@ Questions per stratum: bridge = 1601, comparison = 399.
 | e5_Qq_norepeat − e5_Qq | **-3.4 [-5.1, -1.7]** | **-3.0 [-5.0, -1.1]** | **-4.8 [-8.5, -1.3]** |
 | e5_Qq_norepeat − e5_subquery_laptop | **-2.8 [-4.6, -0.9]** | **-2.9 [-5.1, -0.7]** | -2.5 [-6.5, +1.3] |
 | e5_subquery_norepeat − e5_subquery_laptop | -1.3 [-2.9, +0.4] | -1.4 [-3.2, +0.6] | -1.0 [-4.3, +2.0] |
+| e5_subquery_blockgold − e5_subquery_laptop | **-31.3 [-33.5, -29.1]** | **-33.9 [-36.4, -31.3]** | **-21.1 [-26.1, -16.3]** |
 
 #### Live rollouts, trajectory recall (baseline run: `e5_subquery_laptop`)
 
@@ -43,6 +44,7 @@ Questions per stratum: bridge = 1601, comparison = 399.
 | e5_Qq_norepeat − e5_Qq | **+4.5 [+3.7, +5.3]** | **+5.2 [+4.2, +6.2]** | **+1.8 [+0.8, +2.9]** |
 | e5_Qq_norepeat − e5_subquery_laptop | **+4.5 [+3.6, +5.5]** | **+5.2 [+4.0, +6.4]** | **+2.0 [+0.8, +3.1]** |
 | e5_subquery_norepeat − e5_subquery_laptop | **+2.2 [+1.5, +3.0]** | **+2.6 [+1.7, +3.6]** | +0.8 [+0.0, +1.6] |
+| e5_subquery_blockgold − e5_subquery_laptop | **-84.1 [-85.3, -83.0]** | **-80.9 [-82.2, -79.5]** | **-97.0 [-98.1, -95.9]** |
 
 #### Retrieval inputs, replay NewGoldRecall@3
 
@@ -97,6 +99,7 @@ Questions per stratum: 2-hop = 1035, 3-hop = 630, 4-hop = 335.
 | e5_Qq_norepeat − e5_Qq | +0.4 [-1.0, +1.7] | -0.2 [-2.3, +1.9] | +1.0 [-1.3, +3.0] | +0.9 [-1.8, +3.6] |
 | e5_Qq_norepeat − e5_subquery_laptop | **-5.2 [-6.8, -3.5]** | **-4.8 [-7.4, -2.4]** | **-7.1 [-10.2, -4.3]** | -2.7 [-5.4, +0.0] |
 | e5_subquery_norepeat − e5_subquery_laptop | -1.0 [-2.5, +0.5] | -0.2 [-2.4, +2.0] | -1.9 [-4.4, +0.8] | -1.8 [-4.8, +1.2] |
+| e5_subquery_blockgold − e5_subquery_laptop | **-14.8 [-16.6, -13.2]** | **-20.2 [-22.9, -17.5]** | **-11.3 [-14.0, -8.4]** | **-4.8 [-7.8, -1.8]** |
 
 #### Live rollouts, trajectory recall (baseline run: `e5_subquery_laptop`)
 
@@ -110,6 +113,7 @@ Questions per stratum: 2-hop = 1035, 3-hop = 630, 4-hop = 335.
 | e5_Qq_norepeat − e5_Qq | **+5.8 [+5.0, +6.7]** | **+7.3 [+6.0, +8.6]** | **+5.1 [+3.7, +6.5]** | **+2.8 [+1.5, +4.0]** |
 | e5_Qq_norepeat − e5_subquery_laptop | **-7.4 [-8.7, -6.2]** | **-6.2 [-8.1, -4.3]** | **-8.1 [-10.2, -5.9]** | **-10.1 [-12.5, -7.8]** |
 | e5_subquery_norepeat − e5_subquery_laptop | **+2.5 [+1.4, +3.4]** | **+2.6 [+1.2, +4.0]** | **+3.7 [+1.8, +5.4]** | -0.2 [-2.2, +1.7] |
+| e5_subquery_blockgold − e5_subquery_laptop | **-52.9 [-54.4, -51.4]** | **-65.0 [-67.1, -62.9]** | **-45.8 [-47.9, -43.6]** | **-28.9 [-31.4, -26.6]** |
 
 #### Retrieval inputs, replay NewGoldRecall@3
 
@@ -151,6 +155,18 @@ Questions per stratum: bridge_comparison = 436, comparison = 484, compositional 
 | C2 − identity | +0.2 [-0.2, +0.6] | **+1.1 [+0.5, +1.7]** | -0.8 [-1.7, +0.1] | +0.1 [-0.6, +0.9] | +0.8 [-0.6, +2.1] |
 | R3-A-mixed − C2-matched | **-0.2 [-0.3, -0.1]** | -0.1 [-0.2, +0.0] | -0.2 [-0.4, +0.0] | **-0.3 [-0.5, -0.1]** | **-0.4 [-0.7, -0.0]** |
 | R3-A-mixed − R3-C | **-0.4 [-0.5, -0.2]** | -0.1 [-0.3, +0.0] | **-0.4 [-0.7, -0.1]** | **-0.4 [-0.6, -0.2]** | **-0.7 [-1.1, -0.2]** |
+
+#### Live rollouts, EM (baseline run: `e5_subquery`)
+
+| comparison (b − a) | all | bridge_comparison | comparison | compositional | inference |
+|---|---|---|---|---|---|
+| e5_subquery_blockgold − e5_subquery | **-27.0 [-29.3, -24.6]** | **-19.0 [-25.0, -13.3]** | **-31.2 [-36.2, -25.8]** | **-33.3 [-36.8, -29.8]** | **-12.2 [-17.3, -7.5]** |
+
+#### Live rollouts, trajectory recall (baseline run: `e5_subquery`)
+
+| comparison (b − a) | all | bridge_comparison | comparison | compositional | inference |
+|---|---|---|---|---|---|
+| e5_subquery_blockgold − e5_subquery | **-89.3 [-90.2, -88.4]** | **-80.5 [-82.8, -78.4]** | **-98.6 [-99.3, -97.7]** | **-92.4 [-93.7, -91.1]** | **-76.7 [-80.0, -73.1]** |
 
 #### Retrieval inputs, replay NewGoldRecall@3
 
