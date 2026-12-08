@@ -628,6 +628,20 @@ Jobs 30d and 30e: the search states of Table 1c replayed with Qwen/Qwen3-Embeddi
 | B6r - B2r (attention sentences against current reasoning, reasoning format) | -0.3 [-0.7, +0.1] | +0.3 [-0.1, +0.7] | **-0.7 [-1.1, -0.3]** | **-0.8 [-1.1, -0.4]** | **-0.4 [-0.8, -0.0]** | **+3.1 [+2.7, +3.5]** |
 
 
+## 15. Equivalence tests for RQ1
+
+Two one-sided tests: C2 and C1 are called equivalent when the 90 % interval of their difference lies inside the margin (±0.5 points of Recall@3 in replay, ±1.0 point of exact match live; the margins come from the audit of 7 Dec and were fixed before this table was computed, but after the results were known, so this is not a pre-registered test). Replay intervals are over training seeds (Student t); the live interval resamples training seeds and then questions. `undecided` = the interval is too wide to call the two the same or different. Smallest detectable effect = 2.8 standard errors (5 % two-sided, 80 % power).
+
+| dataset | comparison | contrast | mean (points) | 90 % interval | margin | verdict | smallest detectable effect |
+|---|---|---|---|---|---|---|---|
+| HotpotQA | adapter, Recall@3, 10 seeds | C2 − C1 | +0.09 | [-0.06, +0.23] | ±0.5 | **equivalent** | 0.23 |
+| HotpotQA | adapter, Recall@3, 10 seeds | C2 − C1-size-matched | +0.29 | [+0.09, +0.49] | ±0.5 | **equivalent** | 0.31 |
+| MuSiQue | adapter, Recall@3, 10 seeds | C2 − C1 | -0.00 | [-0.29, +0.28] | ±0.5 | **equivalent** | 0.44 |
+| MuSiQue | adapter, Recall@3, 10 seeds | C2 − C1-size-matched | -0.09 | [-0.28, +0.10] | ±0.5 | **equivalent** | 0.29 |
+| 2Wiki | adapter, Recall@3, 10 seeds | C2 − C1 | -0.29 | [-0.51, -0.08] | ±0.5 | **undecided** | 0.33 |
+| 2Wiki | adapter, Recall@3, 10 seeds | C2 − C1-size-matched | -0.23 | [-0.50, +0.04] | ±0.5 | **undecided** | 0.41 |
+| MuSiQue | live, exact match, 3 seeds × 2000 questions | C2 − C1 | +0.05 | [-1.30, +1.38] | ±1.0 | **undecided** | 2.26 |
+
 ## Not finished yet
 
 - 7. Larger agent (Search-R1 7B, 4-bit)
