@@ -45,14 +45,14 @@ Work done after the course submission, on the branch `extended-research`. The su
 | `32b_bigger_agent` | Search-R1 7B as the agent, 4-bit (it does not fit 8 GB otherwise): E5, question + sub-query, C2 adapter, and E5 with the gold passages blocked, on 500 questions. An attempt; fails cleanly if the server does not start or the 30.5 GB checkpoint has not finished downloading. Was job 12. | internet, agent server | 2.7 h |
 | `32c_twowiki_attention_live` | The same finding live: 2,000 2Wiki test questions with the uniform-weight adapter and with the attention-weight adapter. | agent server | 1.8 h (measured; 1.9 estimated) |
 | `32d_twowiki_blockgold` | Evidence-blocked rollouts on 2Wiki, where lucky answers sit in two-option questions: how much of the blocked score is a choice between two options? | agent server | 1.1 h (measured; 1.3 estimated) |
-| `33_finetune_both` | Fine-tuning in the cited paper's own setting: the passage side learns too and the corpus is re-encoded after every run. Batch of 8 queries (16 do not fit 8 GB), seed 0. | GPU | 5.5 h |
-| `34_bigger_encoder_both` | An attempt: the same with e5-large-v2 on MuSiQue, C1 against C2, batch of 4. | GPU | 2.5 h |
-| `35_finetune_both_seed1` | Second seed of job 33. | GPU | 5 h |
+| `33_finetune_both` | Fine-tuning in the cited paper's own setting: the passage side learns too and the corpus is re-encoded after every run. Batch of 8 queries (16 do not fit 8 GB), seed 0. | GPU | 5.8 h (measured; 5.5 estimated) |
+| `34_bigger_encoder_both` | An attempt: the same with e5-large-v2 on MuSiQue, C1 against C2, batch of 4. | GPU | failed after 90 s (batch 4 does not fit; see job 37) |
+| `35_finetune_both_seed1` | Second seed of job 33. | GPU | 4.9 h (measured; 5 estimated) |
 | `36_bigger_agent_retry` | FAILED 8 Dec (plugin 0.0.3 does not import under vLLM 0.22.1; removed again). Repair of job 32b: installs vLLM's BitsAndBytes plugin, stops waiting when the server process is gone, keeps each attempt's server log (`logs/xr/36_server_attempt<N>.log`); two attempts, then the runs of job 32b. | internet (one small package), agent server | 4 h, or 10 min if no server starts |
-| `37_bigger_encoder_both_b2` | Repair of job 34 (batch 4 did not fit the card): e5-large-v2, both towers, MuSiQue, C1 against C2 with a batch of 2. Not comparable with the batch-8 runs of job 33. | GPU | 4 to 5 h (estimate) |
-| `38_prev_queries` | RQ2 against the history ITER recommends: the earlier sub-queries of the trajectory (new inputs B7, B7q), with E5 and Qwen3-Embedding-0.6B on three datasets. | GPU | 1 h (estimate) |
-| `39_twowiki_attention_live_seeds` | Seeds 1 and 2 of the uniform-weight and attention-weight adapters, live on 2Wiki, so that the live RQ3 comparison has three seeds. | agent server | 3.6 h (estimate) |
-| `40_finetune_both_seeds` | Seeds 2 to 4 of both-tower fine-tuning on MuSiQue (C1, size-matched C1, C2), for an interval over five training seeds. | GPU | 4 h (estimate) |
+| `37_bigger_encoder_both_b2` | Repair of job 34 (batch 4 did not fit the card): e5-large-v2, both towers, MuSiQue, C1 against C2 with a batch of 2. Not comparable with the batch-8 runs of job 33. | GPU | 2.8 h (measured; 4 to 5 estimated) |
+| `38_prev_queries` | RQ2 against the history ITER recommends: the earlier sub-queries of the trajectory (new inputs B7, B7q), with E5 and Qwen3-Embedding-0.6B on three datasets. | GPU | 0.7 h (measured; 1 estimated) |
+| `39_twowiki_attention_live_seeds` | Seeds 1 and 2 of the uniform-weight and attention-weight adapters, live on 2Wiki, so that the live RQ3 comparison has three seeds. | agent server | 3.5 h (measured; 3.6 estimated) |
+| `40_finetune_both_seeds` | Seeds 2 to 4 of both-tower fine-tuning on MuSiQue (C1, size-matched C1, C2), for an interval over five training seeds. | GPU | 3.7 h (measured; 4 estimated) |
 
 About 34 hours up to job 32d, and 13 more for jobs 33 to 35 (the expensive fine-tuning runs, placed last on purpose).
 Jobs are independent: a failed job is recorded and the queue goes on.

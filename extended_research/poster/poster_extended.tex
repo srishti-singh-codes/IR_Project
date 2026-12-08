@@ -154,13 +154,13 @@ Question + sub-query \textminus{} sub-query & \textbf{+4.8} & \textbf{\textminus
 
 \begin{darkcard}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries WHAT THIS ADDS\par}\vspace{8pt}
-{\color{white}\fontsize{29}{38}\selectfont The report's conclusions keep their direction with broader support: evidence filtering ties answer filtering at every adapter rank, under full fine-tuning, with a larger encoder, on a third dataset and live over three seeds. New: demotion buys evidence and not answers; comparisons between training sets are noisier than their intervals say; attention weights gain 0.4 points on 2Wiki (live: $+1.8$ EM, not significant); selected attention heads identify evidence better than retriever rank and help neither use; with the gold passages blocked the agent keeps 32\% and 24\% of its exact match: mostly by choosing between two options and by reading (closed-book: 3 to 7\% of the other questions); two model judges found 55 of 100 lucky answers fully supported; an adapter tolerates half-wrong plausible labels, and at equal size lucky trajectories are the worst training data; with a modern embedder the question no longer costs evidence.\par}
+{\color{white}\fontsize{29}{38}\selectfont The report's conclusions keep their direction with broader support: evidence filtering ties answer filtering at every adapter rank, under full fine-tuning, with a larger encoder, on a third dataset and live over three seeds. New: demotion buys evidence and not answers; comparisons between training sets are noisier than their intervals say; attention weights gain 0.4 points on 2Wiki in replay and nothing measurable live (three seeds); selected attention heads identify evidence better than retriever rank and help neither use; with the gold passages blocked the agent keeps 32\% and 24\% of its exact match: mostly by choosing between two options and by reading (closed-book: 3 to 7\% of the other questions); two model judges found 55 of 100 lucky answers fully supported; an adapter tolerates half-wrong plausible labels, and at equal size lucky trajectories are the worst training data; with a modern embedder the question no longer costs evidence.\par}
 \vspace{12pt}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries STILL RUNNING\par}\vspace{6pt}
-{\color{white}\fontsize{24}{31}\selectfont Both-tower fine-tuning. The 7B agent did not start.\par}
+{\color{white}\fontsize{24}{31}\selectfont Nothing. The 7B agent could not be run on this setup.\par}
 \vspace{12pt}
 {\color{sand}\fontsize{24}{28}\selectfont\bfseries LIMITS\par}\vspace{6pt}
-{\color{white}\fontsize{24}{31}\selectfont Passage side frozen in every fine-tuning run so far. Larger-encoder runs reuse trajectories logged with the smaller one. Lucky answers were judged by language models, not by people.\par}
+{\color{white}\fontsize{24}{31}\selectfont One agent size. Larger-encoder runs reuse trajectories logged with the smaller one. Lucky answers were judged by language models, not by people.\par}
 \end{darkcard}
 \end{minipage}
 \end{posterpage}

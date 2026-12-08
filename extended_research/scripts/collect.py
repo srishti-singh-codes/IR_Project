@@ -514,9 +514,33 @@ section("9. RQ3 with ten seeds and both attention variants", seeds10(),
         "questions of the seed-averaged difference, the interval every other table uses. Section 3b showed the second kind can exclude zero by chance.")
 
 # ------------------------------------------------------------------ 10. the RQ3 lead on 2Wiki, live
-TW_LIVE = ["e5_subquery_adapter-C2-matched_seed0", "e5_subquery_adapter-R3-A-full_seed0"]
-section("10. Attention-weighted adapter on 2Wiki, live",
-        live_table("e5_subquery", TW_LIVE, datasets=("twowiki",)) if any((AGG / f"twowiki_test_{r}.jsonl.gz").exists() for r in TW_LIVE) else None,
+TW_LIVE = [f"e5_subquery_adapter-{c}_seed{k}" for k in (0, 1, 2) for c in ("C2-matched", "R3-A-full") if (AGG / f"twowiki_test_e5_subquery_adapter-{c}_seed{k}.jsonl.gz").exists()]
+
+
+def tw_live() -> list[str] | None:
+    body = live_table("e5_subquery", TW_LIVE, datasets=("twowiki",)) if TW_LIVE else None
+    if not body:
+        return None
+    lab = {}
+    for r in TW_LIVE:
+        with gzip.open(AGG / f"twowiki_test_{r}.jsonl.gz", "rt", encoding="utf-8") as fh:
+            lab[r] = {x["qid"]: label_trajectory(x) for x in map(json.loads, (l for l in fh if l.strip()))}
+    seeds = [k for k in (0, 1, 2) if all(f"e5_subquery_adapter-{c}_seed{k}" in lab for c in ("C2-matched", "R3-A-full"))]
+    if len(seeds) >= 2:
+        q = sorted(set.intersection(*[set(v) for v in lab.values()]))
+        rng = np.random.default_rng(0)
+        body += ["", f"**Attention weights against uniform weights, paired by training seed** ({len(seeds)} seeds, {len(q)} questions; the interval "
+                 "resamples training seeds and then questions).", "", "| measure | " + " | ".join(f"seed {k}" for k in seeds) + " | mean | 95 % interval |",
+                 "|---|" + "---|" * (len(seeds) + 2)]
+        for m, name in (("em", "exact match"), ("f1", "F1"), ("recall_traj", "evidence recall")):
+            D = np.array([[100 * (lab[f"e5_subquery_adapter-R3-A-full_seed{k}"][i][m] - lab[f"e5_subquery_adapter-C2-matched_seed{k}"][i][m]) for i in q] for k in seeds])
+            bs = np.array([D[rng.integers(0, len(seeds), len(seeds))][:, rng.integers(0, len(q), len(q))].mean() for _ in range(4000)])
+            lo, hi = np.percentile(bs, [2.5, 97.5])
+            body.append(f"| {name} | " + " | ".join(f"{v:+.1f}" for v in D.mean(1)) + f" | {D.mean():+.1f} | [{lo:+.1f}, {hi:+.1f}] |")
+    return body
+
+
+section("10. Attention-weighted adapter on 2Wiki, live", tw_live(),
         "2,000 test questions, the frozen agent searching through an adapter trained with uniform weights (`C2-matched`) or with attention "
         "weights only (`R3-A-full`), same steps and seed, attention variant chosen on the 2Wiki development questions.")
 
@@ -756,6 +780,18 @@ def equivalence() -> list[str] | None:
             lo, hi = df.mean() - T90[len(df)] * se, df.mean() + T90[len(df)] * se
             rows.append(f"| {NAME[x]} | adapter, Recall@3, {len(df)} seeds | {b_} − {a_} | {df.mean():+.2f} | [{lo:+.2f}, {hi:+.2f}] | ±{EPS_R3} | "
                         f"**{verdict(lo, hi, EPS_R3)}** | {2.8 * df.std(ddof=1) / np.sqrt(len(df)):.2f} |")
+    # both-tower fine-tuning: one result file per training seed (jobs 33, 35, 40)
+    for x in DS:
+        per = [r for r in (J(XR / "ft" / t / f"ft_{x}.json") for t in ["e5-base-v2_both_q"] + [f"e5-base-v2_both_q_seed{k}" for k in range(1, 10)]) if r]
+        for a_, b_ in (("C1", "C2"), ("C1-size-matched", "C2")):
+            df = np.array([100 * (r["conditions"][b_]["mean"]["r3"] - r["conditions"][a_]["mean"]["r3"]) for r in per
+                           if a_ in r["conditions"] and b_ in r["conditions"]])
+            if len(df) < 3:
+                continue
+            se = df.std(ddof=1) / np.sqrt(len(df))
+            lo, hi = df.mean() - T90[len(df)] * se, df.mean() + T90[len(df)] * se
+            rows.append(f"| {NAME[x]} | both-tower fine-tuning, Recall@3, {len(df)} seeds ({', '.join(f'{v:+.1f}' for v in df)}) | {b_} − {a_} | {df.mean():+.2f} | "
+                        f"[{lo:+.2f}, {hi:+.2f}] | ±{EPS_R3} | **{verdict(lo, hi, EPS_R3)}** | {2.8 * se:.2f} |")
     # live exact match, MuSiQue, three training seeds: resample seeds, then questions
     em = {}
     for cnd in ("C1", "C2"):
@@ -784,6 +820,28 @@ section("15. Equivalence tests for RQ1", equivalence(),
         "but after the results were known, so this is not a pre-registered test). Replay intervals are over training seeds (Student t); the live "
         "interval resamples training seeds and then questions. `undecided` = the interval is too wide to call the two the same or different. "
         "Smallest detectable effect = 2.8 standard errors (5 % two-sided, 80 % power).")
+
+# ------------------------------------------------------------------ 16. earlier sub-queries as the history (job 38)
+def prevq() -> list[str] | None:
+    rows, cons = [], []
+    for tag, suf, lab in (("prevq", "", "E5-base-v2"), ("prevq_qwen3", "_qwen3-0.6b", "Qwen3-Embedding-0.6B")):
+        for x in ("hotpotqa", "musique", "twowiki"):
+            r = J(XR / f"e3_{tag}" / f"e3_{x}{suf}.json")
+            if not r:
+                continue
+            c, k = r["conditions"], r["contrasts"]
+            rows.append(f"| {lab} | {NAME[x]} | " + " | ".join(pts(c[n]["ngr3"]["value"]) for n in ("B0", "B1", "B2", "B6", "B7", "B7q")) +
+                        f" | {pts(c['B1']['r3']['value'])} | {pts(c['B7']['r3']['value'])} | {c['B7']['mean_added_tokens']:.1f} |")
+            cons.append(f"| {lab} | {NAME[x]} | " + " | ".join(d(k[n]["ngr3"]) for n in ("B7 - B1", "B7 - B2", "B7 - B6", "B7q - B0", "B7q - B2q")) + " |")
+    if not rows:
+        return None
+    return ["| retriever | dataset | B0 | B1 | B2 | B6 | B7 | B7q | Recall@3 B1 | Recall@3 B7 | tokens added by B7 |", "|---|" + "---|" * 10] + rows + \
+           ["", "| retriever | dataset | B7 − B1 | B7 − B2 | B7 − B6 | B7q − B0 | B7q − B2q |", "|---|---|---|---|---|---|---|"] + cons
+
+
+section("16. Earlier sub-queries as the retrieval history", prevq(),
+        "B7 = question + sub-query + the earlier sub-queries of the same trajectory (most recent first under the 64-token budget), B7q = the same "
+        "without the question; the history ITER recommends, in our input format, with untuned retrievers. NewGoldRecall@3 on the Table 1c states.")
 
 if pending:
     L += ["## Not finished yet", ""] + [f"- {p}" for p in pending] + [""]

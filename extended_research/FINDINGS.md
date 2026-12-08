@@ -763,6 +763,61 @@ MuSiQue. **Not queued:** a human evidence audit (nobody on the team can annotate
 study), a Wikipedia-scale corpus, trajectories regenerated per retriever, MuSiQue-Full, and the 7B agent: each
 needs days, new data or other hardware.
 
+## 8 Dec, 13:40 — jobs 33, 35, 40 (both towers), 37 (larger encoder), 38 (earlier sub-queries), 39 (2Wiki live seeds)
+
+32. **Training the passage side too changes nothing for RQ1: over five seeds C2 and C1 differ by 0.1 points.**
+    (Jobs 33, 35, 40; E5-base-v2, shared encoder, corpus re-encoded after every run, batch 8; replay Recall@3;
+    5.8 h, 4.9 h and 3.7 h; SUMMARY sections 3 and 15.)
+    - **MuSiQue, five training seeds** (frozen 31.5). C2 − C1 by seed: −0.1, +0.1, +0.9, −0.4, +0.0; mean +0.10,
+      95 % interval over seeds [−0.51, +0.70]. Against size-matched C1: −0.2, +0.7, +0.6, −0.2, +0.1; mean +0.20
+      [−0.30, +0.71]. Single seeds have per-question intervals that exclude zero in both directions (+0.9
+      [+0.5, +1.3] at seed 2, −0.4 [−0.9, −0.0] at seed 3): the warning of point 11 again.
+    - **Equivalence at ±0.5.** The 90 % intervals are [−0.37, +0.56] and [−0.18, +0.59]: undecided by a hair.
+      Five seeds resolve about 0.6 points here.
+    - **Gold labels** (two seeds): +4.8 and +4.7 over the frozen retriever on MuSiQue, +1.1 and +1.1 on HotpotQA;
+      2.7 points ahead of C1 on MuSiQue. With the passage index frozen the same recipe gave +4.1 and +1.0, so
+      training the passage side adds about half a point for gold labels and nothing for trajectory labels
+      (C1 +1.9 here, +1.8 there).
+    - **HotpotQA, two seeds:** C2 − C1 +0.0 and +0.2.
+    - **A quarter of the data** (one subset, one seed): C2 − C1 +0.7 [+0.4, +1.1] on MuSiQue, +0.2 on HotpotQA.
+      This is the same random subset that was the favourable draw in point 11, so I do not count it.
+    - **For the report.** The limitation "the passage side was frozen in every fine-tuning run" is closed for
+      E5-base: the tie holds in the cited setting too.
+
+33. **The larger encoder with both towers (batch 2): C2 ahead of C1 by 0.8 points in the one seed that ran.**
+    (Job 37, e5-large-v2, MuSiQue, 2.8 h; batch 4 did not fit the 8 GB card, job 34.) C1 +1.4 [+0.7, +2.0], C2
+    +2.2 [+1.5, +2.9] over the frozen 33.1; C2 − C1 +0.8 [+0.3, +1.3]. One seed, a batch of 2 (a different
+    training setup from every other run), and E5-base seeds differ by up to 0.9 points in the same comparison
+    (point 32). I report it as not interpretable without more seeds; it is not evidence for filtering.
+
+34. **The earlier sub-queries as history (ITER's recommendation) do not help an untuned retriever: they are below
+    question + sub-query in all six cells.** (Job 38, replay of the Table 1c states, 64-token budget, 41 min;
+    SUMMARY section 16. NewGoldRecall@3. B7 = question + sub-query + earlier sub-queries.)
+    - **B7 against no history (B1).** E5: −0.9 [−1.2, −0.5], −1.1 [−1.5, −0.8], −2.7 [−3.2, −2.3] on HotpotQA /
+      MuSiQue / 2Wiki. Qwen3-Embedding-0.6B: −0.7, −1.8, −2.0, all significant.
+    - **B7 against the latest reasoning (B2).** E5: +0.4 (n.s.), −2.8 [−3.6, −2.0], −0.6 (n.s.). Qwen3: −2.7,
+      −1.3, −3.2, all significant.
+    - **B7 against attention sentences (B6).** E5: +0.5 (n.s.), −3.1, +0.4 (n.s.). Qwen3: −2.4, −1.5, −2.8.
+    - Without the question the earlier sub-queries cost 1.1 to 5.7 points against the sub-query alone.
+    - On Recall@3 (gold passages whether new or not) B7 is within a point of B1: the earlier sub-queries pull
+      the search back to passages already found.
+    - **Limits.** Replay; untuned retrievers. ITER trains its retriever on this input and demotes seen passages;
+      this test says the input alone, without that training, is not useful here. Earlier sub-queries are short
+      (8 to 14 tokens added on average), since trajectories have at most four searches.
+
+35. **The live RQ3 gain on 2Wiki does not hold over three training seeds.** (Job 39, 2,000 questions per run,
+    3.5 h; with job 32c; SUMMARY section 10.)
+    - Exact match: no adapter 45.1; uniform weights 46.6, 46.6, 46.8 by seed; attention weights 48.4, 47.5, 46.2.
+    - **Attention against uniform, paired by seed:** EM +1.8, +0.9, −0.6; mean +0.7, 95 % interval over seeds
+      and questions [−1.1, +2.6]. F1 +0.7 [−0.9, +2.3]. Evidence recall +0.8, +0.3, −0.1; mean +0.3
+      [−0.4, +1.1]. Seed 0 (job 32c, point 29) was the most favourable of the three on every measure.
+    - **Against no adapter** (mean of three seeds, interval over questions): uniform +1.6 EM [−0.1, +3.4],
+      attention +2.3 [+0.6, +4.1]; evidence recall +2.3 and +2.6, both clearly above zero.
+    - **What I now believe about RQ3.** The replay gain on 2Wiki is real (ten of ten seeds, +0.4 to +0.65 points
+      of Recall@3) and too small to show in the agent's answers: live, attention weights and uniform weights
+      cannot be told apart. Point 29's "the gain reaches evidence recall" was one seed and is withdrawn.
+    - **Limits.** Three seeds; 2Wiki only; greedy decoding.
+
 ## What went wrong on 5 Dec (and what it cost)
 
 The first version of job 03 trained both towers with a batch of 16 queries (256 passages per update). That needs about
