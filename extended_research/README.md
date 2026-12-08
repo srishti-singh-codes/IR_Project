@@ -49,6 +49,7 @@ Work done after the course submission, on the branch `extended-research`. The su
 | `34_bigger_encoder_both` | An attempt: the same with e5-large-v2 on MuSiQue, C1 against C2, batch of 4. | GPU | 2.5 h |
 | `35_finetune_both_seed1` | Second seed of job 33. | GPU | 5 h |
 | `36_bigger_agent_retry` | Repair of job 32b: installs vLLM's BitsAndBytes plugin, stops waiting when the server process is gone, keeps each attempt's server log (`logs/xr/36_server_attempt<N>.log`); two attempts, then the runs of job 32b. | internet (one small package), agent server | 4 h, or 10 min if no server starts |
+| `37_bigger_encoder_both_b2` | Repair of job 34 (batch 4 did not fit the card): e5-large-v2, both towers, MuSiQue, C1 against C2 with a batch of 2. Not comparable with the batch-8 runs of job 33. | GPU | 4 to 5 h (estimate) |
 
 About 34 hours up to job 32d, and 13 more for jobs 33 to 35 (the expensive fine-tuning runs, placed last on purpose).
 Jobs are independent: a failed job is recorded and the queue goes on.
