@@ -36,7 +36,9 @@ base = (ROOT / "report/final_v2/report_base.tex").read_text(encoding="utf-8")
 ext = (ROOT / "report/final_v2/report_extended.tex").read_text(encoding="utf-8")
 ad = [r for r in rows_between(base, "Frozen E5, no adapter")]
 cmp("base adapter table", ad, macro_rows("tabAdapterRows"))
-cmp("ext  adapter table", rows_between(ext, "Frozen E5, no adapter"), macro_rows("tabAdapterRows"))
+# the extended report shows the main-setting adapter results as Recall@3 only (lower right panel of its wide table)
+r3 = lambda rows: ["x & " + " & ".join((n[0], n[len(n) // 2])) + " \\\\" for n in map(nums, rows)]
+cmp("ext  adapter panel (Recall@3)", rows_between(ext, "Frozen E5, no adapter"), r3(macro_rows("tabAdapterRows")))
 cmp("base history table", rows_between(base, "B0: sub-query $q_t$ & 69.7"), macro_rows("tabHistoryRows"))
 # base live rows: E5 block from generated.tex (it has no Lucky column), frozen retrievers from TABLE_E4.json
 live = rows_between(base, "BM25 & 43.6")
